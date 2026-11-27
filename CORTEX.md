@@ -11,7 +11,8 @@ Roda no navegador (inclusive no celular Android) e publica no Cloudflare Pages.
 | **Meu estilo**: ritmo dos cortes, visual da legenda, cor, zoom e anotações que a IA segue | `apps/web/src/services/cortex/style.ts` |
 | Transcrição no Cloudflare Workers AI (Whisper), sem baixar modelo no celular | `apps/web/functions/api/transcribe.ts`, `apps/web/src/workers/cloud-transcribe.ts` |
 | Chat “Córtex IA” gratuito (Gemini), com a chave guardada no Cloudflare | `apps/web/functions/api/ai/[[path]].ts` |
-| Código de acesso opcional para proteger a cota gratuita | `apps/web/functions-lib/cortex-access.ts`, `apps/web/functions/api/acesso.ts` |
+| Login único (um usuário e uma senha para o casal, sem cadastro) protegendo o site inteiro | `apps/web/functions/_middleware.ts`, `apps/web/functions-lib/cortex-login.ts` |
+| Código de acesso opcional (alternativa ao login) | `apps/web/functions-lib/cortex-access.ts`, `apps/web/functions/api/acesso.ts` |
 | Leitura do áudio em streaming (vídeos de 20 min sem estourar a memória do celular) | `apps/web/src/services/cortex/speech-audio.ts` |
 
 Só o **áudio** sai do aparelho (em pedaços de 1 minuto). O vídeo nunca é enviado.
@@ -26,6 +27,8 @@ Só o **áudio** sai do aparelho (em pedaços de 1 minuto). O vídeo nunca é en
    - `GEMINI_API_KEY` (secret): a chave do passo 1.
    - `CORTEX_ACCESS_CODE` (secret, opcional): uma senha qualquer. Se usar, abra uma vez no celular `https://SEU-SITE/api/acesso?codigo=SUA-SENHA`.
    - `GEMINI_MODEL` (opcional): troca o modelo sem mexer no código. Padrão `gemini-flash-latest`.
+   - `CORTEX_LOGIN_USER` e `CORTEX_LOGIN_PASSWORD` (secrets): ligam a tela de login. Sem os dois, o site fica aberto.
+     O acesso fica salvo no aparelho por 6 meses; trocar a senha desconecta todo mundo. Para sair: `/sair`.
 6. Rode o deploy de novo para as variáveis valerem.
 
 ## Limites do plano gratuito
