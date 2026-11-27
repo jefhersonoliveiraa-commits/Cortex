@@ -97,7 +97,7 @@ export function WorkspaceTextPanel({
   const mobileCaptionsOpen = useEditorWorkspaceStore(s => s.mobileCaptionsOpen);
   const [captionMounted, setCaptionMounted] = useState(tab === "captions" || mobileCaptionsOpen);
   useEffect(() => { if (tab === "captions" || mobileCaptionsOpen) setCaptionMounted(true); }, [tab, mobileCaptionsOpen]);
-  const [language, setLanguage] = useState("en");
+  const [language, setLanguage] = useState("pt");
   const [captionStyle, setCaptionStyle] = useState("pop-words");
   const [addingLowerThird, setAddingLowerThird] = useState(false);
   const projectId = useProjectStore((s) => s.project.id);

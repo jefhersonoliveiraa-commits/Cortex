@@ -18,7 +18,13 @@ const STAGES: ReadonlyArray<{ id: AutoEditStage; label: string }> = [
   { id: "montagem", label: "Cortando, legendando e dando zoom" },
 ];
 
-const HIGHLIGHTS = ["#ffd60a", "#2bd49a", "#ff6b9a", "#8c6eff", "#ffffff"];
+const HIGHLIGHTS = [
+  { color: "#ffd60a", name: "Amarelo" },
+  { color: "#2bd49a", name: "Verde" },
+  { color: "#ff6b9a", name: "Rosa" },
+  { color: "#8c6eff", name: "Roxo" },
+  { color: "#ffffff", name: "Branco" },
+];
 
 function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
@@ -228,13 +234,13 @@ function StyleEditor() {
           <fieldset>
             <legend>Cor da palavra falada</legend>
             <div className="cortex-swatches">
-              {HIGHLIGHTS.map((color) => (
+              {HIGHLIGHTS.map(({ color, name }) => (
                 <button
                   key={color}
                   type="button"
                   className="cortex-swatch"
                   style={{ background: color }}
-                  aria-label={`Cor ${color}`}
+                  aria-label={name}
                   aria-pressed={style.highlightColor === color}
                   onClick={() => update({ highlightColor: color })}
                 />

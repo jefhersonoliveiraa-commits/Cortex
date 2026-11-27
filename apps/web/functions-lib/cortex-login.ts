@@ -118,11 +118,11 @@ export function loginPage(options: { error?: string; user?: string; next?: strin
   input { width: 100%; height: 52px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--linha); background: var(--campo);
     color: var(--texto); font: inherit; font-size: 16px; caret-color: var(--violeta); transition: border-color 160ms ease, box-shadow 160ms ease; }
   input:focus { outline: none; border-color: var(--violeta); box-shadow: 0 0 0 3px rgb(140 110 255 / .28); }
-  button { height: 54px; margin-top: 4px; border: 0; border-radius: 14px; background: var(--violeta); color: #fff; font: inherit;
+  button { height: 54px; margin-top: 4px; border: 0; border-radius: 14px; background: #7457f2; color: #fff; font: inherit;
     font-size: 16px; font-weight: 650; cursor: pointer; transition: transform 160ms cubic-bezier(.23,1,.32,1), background-color 160ms ease; }
   button:active { transform: scale(.97); }
   button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-  @media (hover: hover) and (pointer: fine) { button:hover { background: #7d5cff; } }
+  @media (hover: hover) and (pointer: fine) { button:hover { background: #6a4ce8; } }
   .erro { margin: 0; padding: 12px 14px; border-radius: 12px; background: rgb(240 107 107 / .14); color: #ffb9b9; font-size: 14px; }
   .nota { margin: 22px 0 0; color: var(--texto-2); font-size: 13px; text-align: center; }
   @media (prefers-reduced-motion: reduce) { input, button { transition: none; } }

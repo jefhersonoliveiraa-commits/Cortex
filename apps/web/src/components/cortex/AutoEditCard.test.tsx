@@ -48,8 +48,8 @@ describe("AutoEditCard", () => {
   });
 
   it("explains errors in Portuguese", () => {
-    useAutoEditStore.setState({ status: "error", error: "Coloque o vídeo bruto na timeline primeiro." });
+    useAutoEditStore.setState({ status: "error", error: "Importe o vídeo bruto primeiro (botão + ou Novo projeto)." });
     render(<AutoEditCard />);
-    expect(screen.getByRole("alert")).toHaveTextContent("Coloque o vídeo bruto");
+    expect(screen.getByRole("alert")).toHaveTextContent("Importe o vídeo bruto");
   });
 });

@@ -14,6 +14,7 @@ import { useSettingsStore } from "../../stores/settings-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { useRouter } from "../../hooks/use-router";
 import { toast } from "../../stores/notification-store";
+import { placeFootageOnTimeline } from "../../services/cortex/place-footage";
 import "./mobile-project-home.css";
 
 const TemplateGallery = lazy(() => import("./TemplateGallery").then(m => ({ default: m.TemplateGallery })));
@@ -27,11 +28,11 @@ const formats = [
 
 function savedAt(timestamp: number) {
   const elapsed = Math.max(0, Date.now() - timestamp);
-  if (elapsed < 60_000) return "Edited just now";
-  if (elapsed < 3_600_000) return `Edited ${Math.floor(elapsed / 60_000)}m ago`;
-  if (elapsed < 86_400_000) return `Edited ${Math.floor(elapsed / 3_600_000)}h ago`;
-  if (elapsed < 172_800_000) return "Yesterday";
-  return new Date(timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  if (elapsed < 60_000) return "Editado agora";
+  if (elapsed < 3_600_000) return `Editado há ${Math.floor(elapsed / 60_000)} min`;
+  if (elapsed < 86_400_000) return `Editado há ${Math.floor(elapsed / 3_600_000)} h`;
+  if (elapsed < 172_800_000) return "Ontem";
+  return new Date(timestamp).toLocaleDateString("pt-BR", { month: "short", day: "numeric" });
 }
 function durationLabel(duration: number) {
   const seconds = Math.max(0, Math.floor(duration));
@@ -88,7 +89,7 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
     operation.current = true; setOpening("new");
     try {
       await preserveCurrent();
-      useProjectStore.getState().createNewProject("New Project", { width: format.width, height: format.height, frameRate: 30 });
+      useProjectStore.getState().createNewProject("Novo projeto", { width: format.width, height: format.height, frameRate: 30 });
       useEditorWorkspaceStore.getState().setSection("media");
       navigate("editor");
     } catch { toast.error("Project could not be saved", "Your current project is still open. Try saving it again."); }
@@ -96,7 +97,7 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
   };
   const openEditor = async (mode: "record" | "ai" | "tour") => {
     if (operation.current) return;
-    if (!useProjectStore.getState().hasOpenProject) useProjectStore.getState().createNewProject("New Project");
+    if (!useProjectStore.getState().hasOpenProject) useProjectStore.getState().createNewProject("Novo projeto");
     if (mode === "ai") useUIStore.getState().setPanelVisible("agentChat", true);
     if (mode === "record") useUIStore.getState().openModal("recorder");
     navigate("editor");
@@ -107,15 +108,19 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
     operation.current = true; setOpening("import");
     try {
       await preserveCurrent();
-      useProjectStore.getState().createNewProject("New Project");
+      useProjectStore.getState().createNewProject("Novo projeto");
       const projectId = useProjectStore.getState().project.id;
       useEditorWorkspaceStore.getState().setSection("media");
       navigate("editor");
+      const imported: string[] = [];
       for (const file of files) {
         if (useProjectStore.getState().project.id !== projectId) break;
         const result = await useProjectStore.getState().importMedia(file);
         if (!result.success) toast.error(`Could not import ${file.name}`, result.error?.message);
+        else if (result.actionId) imported.push(result.actionId);
       }
+      // Córtex: the picked footage goes straight onto the timeline, ready for the automatic edit.
+      if (imported.length && useProjectStore.getState().project.id === projectId) await placeFootageOnTimeline(imported);
     } catch { toast.error("Could not start the project", "Your current project is still available. Try again."); }
     finally { operation.current = false; setOpening(null); }
   };
@@ -149,7 +154,7 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button className="mobile-new-project" disabled={opening !== null}>
               <span className="mobile-new-icon"><MobileHomeIcon name="plus"/></span>
-              <span><strong>New project</strong><small>Pick videos and photos from your {android ? "gallery" : "library"}</small></span>
+              <span><strong>New project</strong><small>Escolha vídeos e fotos {android ? "da sua galeria" : "da sua biblioteca"}</small></span>
             </Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="min-w-64">
               <DropdownMenuItem onSelect={() => fileInput.current?.click()}>Choose videos and photos…</DropdownMenuItem>

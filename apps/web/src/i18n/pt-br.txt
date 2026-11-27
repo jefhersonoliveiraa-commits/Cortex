@@ -1,0 +1,1333 @@
+# Córtex: dicionário inglês ⇒ português do Brasil.
+# Uma entrada por linha: TEXTO EM INGLÊS ⇒ TEXTO EM PORTUGUÊS
+# Linhas com {0}, {1}… são modelos: o número é copiado do texto original.
+# Linhas começando com # são comentários.
+"? This cannot be undone. ⇒ "? Isso não pode ser desfeito.
+% vs source ⇒ % em relação ao original
+% · Cancel ⇒ % · Cancelar
+(active) ⇒ (ativo)
+(limit) ⇒ (limite)
+(no change). ⇒ (sem alteração).
+(off) ⇒ (desligado)
+(optional) ⇒ (opcional)
+(recommended) ⇒ (recomendado)
+, or pick another provider. ⇒ , ou escolha outro provedor.
+, which may modify your project or incur cost. ⇒ , o que pode alterar seu projeto ou gerar custos.
+00:00:00:00 (default) ⇒ 00:00:00:00 (padrão)
+1080p HD ⇒ 1080p HD
+16:9 Landscape (1080p) ⇒ 16:9 Horizontal (1080p)
+1:1 Square ⇒ 1:1 Quadrado
+21:9 Cinematic ⇒ 21:9 Cinema
+2D canvas unavailable ⇒ Canvas 2D indisponível
+4:3 Standard ⇒ 4:3 Padrão
+4:5 Portrait ⇒ 4:5 Retrato
+4K Landscape ⇒ 4K Horizontal
+9:16 Vertical (TikTok/Reels) ⇒ 9:16 Vertical (TikTok/Reels)
+A caption could not be added. Your remaining transcript is still available. ⇒ Não deu para adicionar uma legenda. O resto da transcrição continua disponível.
+A model that supports tool use ⇒ Um modelo que aceita uso de ferramentas
+A set number of times ⇒ Um número definido de vezes
+About OpenReel ⇒ Sobre o Córtex
+Account ⇒ Conta
+ACCOUNT & CONNECTIONS ⇒ CONTA E CONEXÕES
+Action history ⇒ Histórico de ações
+Add ⇒ Adicionar
+Add a title ⇒ Adicionar um título
+Add audio track ⇒ Adicionar trilha de áudio
+Add caption at playhead ⇒ Adicionar legenda no cursor
+Add captions to timeline ⇒ Adicionar legendas à timeline
+Add clips to the timeline to estimate a compressed size. ⇒ Coloque clipes na timeline para estimar o tamanho final.
+Add Edit to All Tracks ⇒ Cortar em todas as trilhas
+Add edit to all tracks ⇒ Cortar em todas as trilhas
+Add edit to targeted tracks ⇒ Cortar nas trilhas selecionadas
+Add marker (M) ⇒ Adicionar marcador (M)
+Add media ⇒ Adicionar mídia
+Add media or open timeline tools ⇒ Adicionar mídia ou abrir ferramentas da timeline
+Add music and turn it down ⇒ Colocar música baixinha
+Add plain text ⇒ Adicionar texto simples
+Add text ⇒ Adicionar texto
+Add to queue ⇒ Adicionar à fila
+Add to timeline ⇒ Adicionar à timeline
+Add track ⇒ Adicionar trilha
+Add video track ⇒ Adicionar trilha de vídeo
+Adding captions… ⇒ Adicionando legendas…
+Adding caption… ⇒ Adicionando legenda…
+Advanced controls ⇒ Controles avançados
+Advanced export settings ⇒ Configurações avançadas de exportação
+Advanced fields ⇒ Campos avançados
+Advanced Options ( ⇒ Opções avançadas (
+Advanced timeline zoom ⇒ Zoom avançado da timeline
+AI assist ⇒ Córtex IA
+AI assist edits your timeline for you. Connect the provider you already use, or run a model on your device. ⇒ A IA edita a timeline para você. Conecte o provedor que você já usa ou rode um modelo no aparelho.
+AI base URL ⇒ URL base da IA
+AI connection and conversation actions ⇒ Conexão da IA e ações da conversa
+AI connection settings ⇒ Configurações da conexão de IA
+AI Connections ⇒ Conexões de IA
+AI conversation and edit results ⇒ Conversa com a IA e resultados das edições
+AI edit ⇒ Edição com IA
+AI edit request ⇒ Pedido de edição para a IA
+AI editing model ⇒ Modelo de IA para edição
+AI Editor ⇒ Editor com IA
+AI Generate ⇒ Gerar com IA
+AI model ID ⇒ ID do modelo de IA
+AI provider ⇒ Provedor de IA
+AI request failed ⇒ O pedido para a IA falhou
+AI settings ⇒ Configurações de IA
+AI setup needed ⇒ Configure a IA
+All ⇒ Tudo
+All caption styles ⇒ Todos os estilos de legenda
+all captions ⇒ todas as legendas
+All tools ⇒ Todas as ferramentas
+Analysing in background ⇒ Analisando em segundo plano
+Animate ⇒ Animar
+Animated GIF ⇒ GIF animado
+Animation & effects tour ⇒ Tour de animações e efeitos
+Any model, one key ⇒ Qualquer modelo, uma chave
+API key ⇒ Chave de API
+API Keys ⇒ Chaves de API
+application menu ⇒ menu do aplicativo
+Application menu ⇒ Menu do aplicativo
+Apply ⇒ Aplicar
+Apply default transition ⇒ Aplicar transição padrão
+Apply name ⇒ Aplicar nome
+Applying effect ⇒ Aplicando efeito
+Applying... ⇒ Aplicando...
+Approve ⇒ Aprovar
+Approve all this turn ⇒ Aprovar tudo nesta vez
+Approve destructive edits automatically ⇒ Aprovar edições destrutivas automaticamente
+Arguments ⇒ Argumentos
+Ask AI to explain ⇒ Pedir para a IA explicar
+Ask before deleting anything ⇒ Perguntar antes de apagar qualquer coisa
+Aspect ratio ⇒ Proporção
+Aspect ratio free ⇒ Proporção livre
+Aspect ratio locked ⇒ Proporção travada
+Asset not found ⇒ Arquivo não encontrado
+Assistant ⇒ Assistente
+Assistant actions ⇒ Ações do assistente
+Audio ⇒ Áudio
+Audio bitrate ⇒ Taxa de bits do áudio
+Audio channels ⇒ Canais de áudio
+Audio channels applies to the selected clips. ⇒ Os canais de áudio valem para os clipes selecionados.
+Audio channels… ⇒ Canais de áudio…
+Audio format ⇒ Formato de áudio
+Audio mixer ⇒ Mixer de áudio
+Audio Mixer ⇒ Mixer de áudio
+Audio Output ⇒ Saída de áudio
+Audio scrubbing off ⇒ Áudio ao arrastar desligado
+Audio scrubbing on ⇒ Áudio ao arrastar ligado
+Audio sources ⇒ Fontes de áudio
+Audio tracks ⇒ Trilhas de áudio
+Audio: Enhance Speech ⇒ Áudio: melhorar a voz
+Audio: Reduce Reverb ⇒ Áudio: reduzir eco
+Authentication failed ⇒ A autenticação falhou
+Auto ⇒ Automático
+Auto captions ⇒ Legendas automáticas
+Auto-save every ⇒ Salvar automaticamente a cada
+Auto-save interval ⇒ Intervalo do salvamento automático
+Automatic ⇒ Automático
+Automatically save your project at regular intervals ⇒ Salvar o projeto automaticamente de tempos em tempos
+Back ⇒ Voltar
+Back to ⇒ Voltar para
+Back to export summary ⇒ Voltar ao resumo da exportação
+Back to home ⇒ Voltar ao início
+Back to main tools ⇒ Voltar às ferramentas
+Back to projects ⇒ Voltar aos projetos
+Back to timeline ⇒ Voltar à timeline
+Back up or package this project ⇒ Fazer backup ou empacotar este projeto
+Background ⇒ Fundo
+Background fill ⇒ Preenchimento do fundo
+Backup ⇒ Backup
+Balance output quality, speed, and file size ⇒ Equilibre qualidade, velocidade e tamanho do arquivo
+Base URL ⇒ URL base
+Best used when exporting above the project resolution. It adds processing time. ⇒ Melhor ao exportar acima da resolução do projeto. Deixa o processamento mais lento.
+Better ⇒ Melhor
+Bit depth ⇒ Profundidade de bits
+Bitrate (kbps) ⇒ Taxa de bits (kbps)
+Blade tool (B) ⇒ Lâmina (B)
+Blur ⇒ Desfoque
+Blur background fill ⇒ Fundo desfocado
+Bold ⇒ Negrito
+Bottom ⇒ Embaixo
+bottom left ⇒ embaixo à esquerda
+bottom right ⇒ embaixo à direita
+Bring caption tracks to front ⇒ Trazer as legendas para frente
+Bring your clips ⇒ Traga seus clipes
+Browse presets ⇒ Ver predefinições
+Browse stock footage ⇒ Buscar vídeos de banco
+Browse templates ⇒ Modelos
+Browser limit: exports at ⇒ Limite do navegador: exporta em
+Browser safety limits will export this video at ⇒ Os limites de segurança do navegador vão exportar este vídeo em
+Browser safety limits: ⇒ Limites de segurança do navegador:
+Burn in ⇒ Gravar na imagem
+Burn in (hidden) ⇒ Gravar na imagem (oculto)
+Camera or screen ⇒ Câmera ou tela
+Cancel ⇒ Cancelar
+Cancel caption operation ⇒ Cancelar legendas
+Cancel image export ⇒ Cancelar exportação da imagem
+Cancel render ⇒ Cancelar renderização
+Cannot edit this item ⇒ Não dá para editar este item
+Cannot load the image data for this asset. ⇒ Não deu para carregar a imagem deste arquivo.
+Canvas snapping ⇒ Encaixe no quadro
+Caption export format ⇒ Formato das legendas exportadas
+Caption language ⇒ Idioma da legenda
+Caption language and model options ⇒ Idioma e modelo das legendas
+Caption mode ⇒ Modo de legenda
+Caption model download ⇒ Download do modelo de legenda
+Caption placement failed ⇒ Não deu para posicionar a legenda
+Caption style ⇒ Estilo da legenda
+Caption text here ⇒ Texto da legenda aqui
+Caption track ⇒ Trilha de legenda
+Caption tracks are behind video. Bring them to the front so they are visible in your export. ⇒ As legendas estão atrás do vídeo. Traga para frente para aparecerem na exportação.
+Caption visibility ⇒ Visibilidade da legenda
+Captions ⇒ Legendas
+Captions are ready to add ⇒ Legendas prontas para adicionar
+Centre ⇒ Centro
+Change colour ⇒ Mudar cor
+Changes ⇒ Alterações
+Changes caption text only. Source audio and caption timing stay unchanged. ⇒ Muda só o texto da legenda. O áudio e o tempo das legendas continuam iguais.
+Changes made by the assistant appear here. Select an edit to jump to its clip. ⇒ As alterações feitas pela IA aparecem aqui. Toque em uma para ir até o clipe.
+chapter marker ⇒ marcador de capítulo
+Chapter One ⇒ Capítulo um
+Chapters ⇒ Capítulos
+check again ⇒ verificar de novo
+Check that the base URL and model ID match what the endpoint exposes. ⇒ Confira se a URL base e o ID do modelo batem com o que o serviço oferece.
+Check the settings. ⇒ Confira as configurações.
+Check your connection settings. ⇒ Confira as configurações da conexão.
+Checking encoder… ⇒ Verificando o codificador…
+Checking for saved projects... ⇒ Procurando projetos salvos...
+Checking this browser’s encoder support… ⇒ Verificando o codificador deste navegador…
+Choose ⇒ Escolher
+Choose a clip ⇒ Escolha um clipe
+Choose a file location ⇒ Escolher onde salvar
+Choose a file location to stream large exports straight to disk. ⇒ Escolha onde salvar para gravar exportações grandes direto no disco.
+Choose a media clip first ⇒ Escolha um clipe primeiro
+Choose a model or enter a model ID ⇒ Escolha um modelo ou digite o ID
+Choose a provider and add a key, or use a model that runs on this computer. ⇒ Escolha um provedor e adicione uma chave, ou use um modelo que roda neste computador.
+Choose a ready-made preset or fine-tune every setting. ⇒ Escolha uma predefinição pronta ou ajuste cada detalhe.
+Choose a saved project or start fresh... ⇒ Escolha um projeto salvo ou comece do zero...
+Choose a value ⇒ Escolha um valor
+Choose AI editing model ⇒ Escolher modelo de IA
+Choose another format to export in this browser. ⇒ Escolha outro formato para exportar neste navegador.
+Choose clip files ⇒ Escolher arquivos
+Choose files… ⇒ Escolher arquivos…
+Choose how to start ⇒ Escolha como começar
+Choose replacement ⇒ Escolher substituto
+Choose videos and photos… ⇒ Escolher vídeos e fotos…
+Classic ⇒ Clássico
+Claude models ⇒ Modelos Claude
+Clear all saved projects ⇒ Apagar todos os projetos salvos
+Clear cache ⇒ Limpar cache
+Clear finished jobs ⇒ Limpar tarefas concluídas
+Clear preview cache ⇒ Limpar cache da prévia
+Clear range ⇒ Limpar intervalo
+Clear search ⇒ Limpar busca
+Clear selection ⇒ Limpar seleção
+Click to select ⇒ Toque para selecionar
+Clip ⇒ Clipe
+Clip controls ⇒ Controles do clipe
+Clip gain ⇒ Ganho do clipe
+Clips ⇒ Clipes
+Close ⇒ Fechar
+Close action history ⇒ Fechar histórico de ações
+Close all tools ⇒ Fechar todas as ferramentas
+Close assistant ⇒ Fechar assistente
+Close captions ⇒ Fechar legendas
+Close dialog ⇒ Fechar janela
+Close export ⇒ Fechar exportação
+Close export dialog ⇒ Fechar exportação
+Close export queue ⇒ Fechar fila de exportação
+Close gap ⇒ Fechar espaço
+Close Gap to Previous ⇒ Fechar espaço até o anterior
+Close project ⇒ Fechar projeto
+Close tab ⇒ Fechar aba
+Codec ⇒ Codec
+Codecs ⇒ Codecs
+Collaborate ⇒ Colaborar
+Collaborate… ⇒ Colaborar…
+Color / HDR ⇒ Cor / HDR
+Color and HDR ⇒ Cor e HDR
+Color management ⇒ Gerenciamento de cor
+Colour and position carry into the captions ⇒ A cor e a posição vão para as legendas
+Compact tracks ⇒ Trilhas compactas
+Completed chats will appear here automatically. ⇒ As conversas concluídas aparecem aqui automaticamente.
+Compress & Export ⇒ Comprimir e exportar
+Compress video… ⇒ Comprimir vídeo…
+Compression quality ⇒ Qualidade da compressão
+Configure preferences and manage API keys for external services. ⇒ Ajuste preferências e gerencie as chaves de serviços externos.
+Confirm action ⇒ Confirmar ação
+Confirm delete ⇒ Confirmar exclusão
+Connect ⇒ Conectar
+Connect a compatible endpoint you control. OpenReel does not choose a vendor or model for you. ⇒ Conecte um serviço compatível. O Córtex já vem com a Córtex IA gratuita.
+Connect a model ⇒ Conectar um modelo
+Connect a model to send ⇒ Conecte um modelo para enviar
+Connect an agent ⇒ Conectar um agente
+Connect and start ⇒ Conectar e começar
+Connect your AI ⇒ Conecte sua IA
+Connected · ⇒ Conectado ·
+Connection test failed. ⇒ O teste de conexão falhou.
+Constant quality ⇒ Qualidade constante
+Container, codec, resolution, and frame rate ⇒ Formato, codec, resolução e quadros por segundo
+Continue ⇒ Continuar
+Control the video, encoding, and audio settings for this file. ⇒ Ajuste vídeo, codificação e áudio deste arquivo.
+Conversation history ⇒ Histórico de conversas
+Conversation is too long ⇒ A conversa ficou longa demais
+Conversations ⇒ Conversas
+Copied code ⇒ Código copiado
+Copy ⇒ Copiar
+Copy Audio Effects ⇒ Copiar efeitos de áudio
+Copy Clip ⇒ Copiar clipe
+Copy code ⇒ Copiar código
+Copy credits ⇒ Copiar créditos
+Copy Effects ⇒ Copiar efeitos
+Corrected ⇒ Corrigido
+Correcting ⇒ Corrigindo
+Could not add captions. ⇒ Não deu para adicionar as legendas.
+Could not add lower third ⇒ Não deu para adicionar a tarja
+Could not add media ⇒ Não deu para adicionar a mídia
+Could not add the caption. ⇒ Não deu para adicionar a legenda.
+Could not add the caption. Try again. ⇒ Não deu para adicionar a legenda. Tente de novo.
+Could not apply effect ⇒ Não deu para aplicar o efeito
+Could not change the picture ⇒ Não deu para mudar a imagem
+Could not change the project format. Try again. ⇒ Não deu para mudar o formato do projeto. Tente de novo.
+Could not check encoder support. Try another format. ⇒ Não deu para verificar o codificador. Tente outro formato.
+Could not clear saved projects. Try again. ⇒ Não deu para apagar os projetos salvos. Tente de novo.
+Could not copy credits ⇒ Não deu para copiar os créditos
+Could not create project ⇒ Não deu para criar o projeto
+Could not create project. Try again. ⇒ Não deu para criar o projeto. Tente de novo.
+Could not create the project. Try again. ⇒ Não deu para criar o projeto. Tente de novo.
+Could not create transition ⇒ Não deu para criar a transição
+Could not edit clips ⇒ Não deu para editar os clipes
+Could not import this file. ⇒ Não deu para importar este arquivo.
+Could not move the caption track. ⇒ Não deu para mover a trilha de legenda.
+Could not open project ⇒ Não deu para abrir o projeto
+Could not open this draft ⇒ Não deu para abrir este rascunho
+Could not read this folder ⇒ Não deu para ler esta pasta
+Could not recover this save. Try again or choose another save. ⇒ Não deu para recuperar este salvamento. Tente de novo ou escolha outro.
+Could not recover this save. Your current project is still available. Try again or choose another save. ⇒ Não deu para recuperar este salvamento. Seu projeto atual continua disponível. Tente de novo ou escolha outro.
+Could not replace media ⇒ Não deu para substituir a mídia
+Could not save style ⇒ Não deu para salvar o estilo
+Could not seek video ⇒ Não deu para ir até esse ponto do vídeo
+Could not separate audio ⇒ Não deu para separar o áudio
+Could not share edit ⇒ Não deu para compartilhar a edição
+Could not start the project ⇒ Não deu para iniciar o projeto
+Could not update preview ⇒ Não deu para atualizar a prévia
+Couldn’t reach the endpoint ⇒ Não deu para falar com o serviço
+Create ⇒ Criar
+Create Your Own ⇒ Crie o seu
+Create Your Own Video ⇒ Crie seu próprio vídeo
+Credits copied ⇒ Créditos copiados
+Crop ⇒ Cortar bordas
+Crop preview ⇒ Prévia do enquadramento
+Crop Video ⇒ Enquadrar vídeo
+Current ⇒ Atual
+Custom ⇒ Personalizado
+Custom export ⇒ Exportação personalizada
+Custom Settings ⇒ Configurações personalizadas
+Customize Template ⇒ Personalizar modelo
+Customize the shortcuts for your editing workflow. ⇒ Personalize os atalhos do seu jeito de editar.
+Cut ⇒ Cortar
+Cut a clip in two ⇒ Dividir um clipe em dois
+Cut out person ⇒ Recortar pessoa
+Cut these into a 30-second highlight with a title and smooth transitions ⇒ Transforme isto em um destaque de 30 segundos com título e transições suaves
+Default audio channels ⇒ Canais de áudio padrão
+Default captions ⇒ Legendas padrão
+Delete ⇒ Apagar
+Delete " ⇒ Apagar "
+Delete (Del) ⇒ Apagar (Del)
+Delete marker ⇒ Apagar marcador
+Delete render files ⇒ Apagar arquivos renderizados
+Delete selected transcript text ⇒ Apagar o texto selecionado da transcrição
+Delete sequence ⇒ Apagar sequência
+Delete Track ⇒ Apagar trilha
+Delete track ⇒ Apagar trilha
+Delete workspace ⇒ Apagar área de trabalho
+Delete “ ⇒ Apagar “
+Describe ⇒ Descrever
+Describe an edit in plain language and the AI will perform it on your timeline. ⇒ Descreva a edição do seu jeito e a IA faz na timeline.
+Describe an edit… e.g. “make a 9:16 version with captions” ⇒ Peça uma edição… ex.: “faz uma versão 9:16 com legenda”
+Describe it, we cut it ⇒ Você descreve, a gente corta
+Describe your video ⇒ Descreva seu vídeo
+Description ⇒ Descrição
+Detect speakers ⇒ Detectar quem fala
+Dialogue ⇒ Diálogo
+Dismiss error ⇒ Dispensar erro
+Do this step for me ⇒ Faça esta etapa por mim
+Documentation ⇒ Documentação
+Don't like it? Undo AI edit puts everything back ⇒ Não gostou? “Desfazer edição da IA” volta tudo
+Done ⇒ Concluído
+Download ⇒ Baixar
+Download to this device ⇒ Baixar neste aparelho
+Downloading ⇒ Baixando
+Drafts ⇒ Rascunhos
+Drafts could not be loaded. ⇒ Não deu para carregar os rascunhos.
+Drag clips here to start your sequence ⇒ Arraste clipes para cá para começar
+Drop files to import ⇒ Solte os arquivos para importar
+Drop not applied ⇒ Não deu para soltar aqui
+Drop the footage you want edited. The project is created for you. ⇒ Solte os vídeos que você quer editar. O projeto é criado para você.
+Drop video, audio or images ⇒ Solte vídeo, áudio ou imagens
+Drop videos, photos or audio ⇒ Solte vídeos, fotos ou áudio
+Drop zone for your clips ⇒ Área para soltar seus clipes
+Duplicate ⇒ Duplicar
+Duplicate (⌘D) ⇒ Duplicar (⌘D)
+Each AI turn is one undoable edit. ⇒ Cada pedido para a IA vira uma edição que dá para desfazer.
+Edit ⇒ Editar
+Edit by chatting ⇒ Edite conversando
+Edit marker ⇒ Editar marcador
+Edit restored ⇒ Edição restaurada
+Edit selected clip · trim, captions, audio & effects ⇒ Editar clipe selecionado · aparar, legendas, áudio e efeitos
+Edit sharing & collaboration ⇒ Compartilhamento e colaboração
+Edit the timeline ⇒ Editar a timeline
+Edit the timeline directly (every change is undoable) ⇒ Editar a timeline direto (tudo dá para desfazer)
+Edit this project live with other people ⇒ Editar este projeto ao vivo com outras pessoas
+Edit this project with other people ⇒ Editar este projeto com outras pessoas
+Edit title text ⇒ Editar texto do título
+Edit undone ⇒ Edição desfeita
+Edit with AI ⇒ Editar com IA
+editable captions · ⇒ legendas editáveis ·
+editable text clip ⇒ clipe de texto editável
+Editing frame rate ⇒ Quadros por segundo da edição
+Editing mode ⇒ Modo de edição
+Editing model ⇒ Modelo de edição
+Editor preferences & API keys… ⇒ Preferências do editor e chaves de API…
+Editor tour ⇒ Tour pelo editor
+Editor workspace ⇒ Área de edição
+Edits applied ⇒ Edições aplicadas
+Effect applied ⇒ Efeito aplicado
+Effect failed ⇒ O efeito falhou
+Effects ⇒ Efeitos
+Empty ⇒ Vazio
+Enable auto-save ⇒ Ativar salvamento automático
+Enable preview loop ⇒ Repetir a prévia
+Enabled ⇒ Ativado
+Encoding mode ⇒ Modo de codificação
+Enhance quality ⇒ Melhorar qualidade
+Enhance quality with upscaling ⇒ Melhorar qualidade aumentando a resolução
+Enhance Speech ⇒ Melhorar a voz
+Enhance Speech applies to the selected dialogue clips. ⇒ “Melhorar a voz” vale para os clipes de fala selecionados.
+Enhance voice ⇒ Melhorar a voz
+Enter a model ID that supports tool use. ⇒ Digite o ID de um modelo que aceite ferramentas.
+Enter any model ID from your endpoint ⇒ Digite qualquer ID de modelo do seu serviço
+Enter to send · Shift+Enter for a new line ⇒ Enter envia · Shift+Enter quebra a linha
+Enter your API key ⇒ Digite sua chave de API
+Enter your provider API key. ⇒ Digite a chave de API do provedor.
+Entire timeline ⇒ Timeline inteira
+Error ⇒ Erro
+Estimate ⇒ Estimativa
+Estimated output ⇒ Resultado estimado
+Even out the volume and add fade in and out ⇒ Equilibrar o volume e colocar fade de entrada e saída
+Exit ⇒ Sair
+Exit Full Screen ⇒ Sair da tela cheia
+Exit lessons ⇒ Sair das lições
+Export ⇒ Exportar
+Export always opens its settings dialog for your review and confirmation. ⇒ A exportação sempre abre as configurações para você conferir e confirmar.
+Export as H.264 anyway ⇒ Exportar em H.264 mesmo assim
+Export cancelled. ⇒ Exportação cancelada.
+Export captions ⇒ Exportar legendas
+Export current settings ⇒ Exportar configurações atuais
+Export for ⇒ Exportar para
+Export GIF ⇒ Exportar GIF
+Export image sequence ⇒ Exportar sequência de imagens
+Export jobs ⇒ Exportações
+Export mode ⇒ Modo de exportação
+Export or publish without asking ⇒ Exportar ou publicar sem perguntar
+Export platform ⇒ Plataforma de destino
+Export preset ⇒ Predefinição de exportação
+Export presets ⇒ Predefinições de exportação
+Export queue ⇒ Fila de exportação
+Export section ⇒ Exportar trecho
+Export timeline ⇒ Exportar timeline
+Export Video ⇒ Exportar vídeo
+Export your video ⇒ Exporte seu vídeo
+Exporting ⇒ Exportando
+Exporting the marked In/Out only. ⇒ Exportando só o trecho marcado.
+Exporting video ⇒ Exportando vídeo
+Export… ⇒ Exportar…
+Extracting selected clip audio… ⇒ Extraindo o áudio do clipe…
+Failed ⇒ Falhou
+Failed to apply template ⇒ Não deu para aplicar o modelo
+Failed to load local templates ⇒ Não deu para carregar os modelos
+Failed to load share ⇒ Não deu para carregar o compartilhamento
+Failed to load template ⇒ Não deu para carregar o modelo
+Failed to load templates ⇒ Não deu para carregar os modelos
+Featured ⇒ Destaques
+Files stay on your device ⇒ Os arquivos ficam no seu aparelho
+Filler cleanup changes caption text only. Source audio stays unchanged. ⇒ Tirar vícios muda só o texto da legenda. O áudio continua igual.
+Filler word preview ⇒ Prévia dos vícios de fala
+Filler words to remove ⇒ Vícios de fala para remover
+Fills the canvas around clips that don't match the aspect ratio. ⇒ Preenche o quadro em volta de clipes com outra proporção.
+Filters ⇒ Filtros
+Find a tool or effect… ⇒ Buscar ferramenta ou efeito…
+Find and replace ⇒ Localizar e substituir
+Find and replace captions ⇒ Localizar e substituir nas legendas
+Find caption text ⇒ Buscar texto na legenda
+Find tool ⇒ Buscar ferramenta
+Find words in captions ⇒ Buscar palavras nas legendas
+Fit ⇒ Ajustar
+Fit timeline ⇒ Ajustar timeline à tela
+Fix issue ⇒ Corrigir problema
+Fix noise ⇒ Tirar ruído
+Folder picker not supported ⇒ Este navegador não escolhe pastas
+Footage choices ⇒ Opções de vídeo
+For Your Video ⇒ Para seu vídeo
+Forever ⇒ Para sempre
+Format ⇒ Formato
+Format, sample rate, and bitrate ⇒ Formato, frequência e taxa de bits
+Frame rate ⇒ Quadros por segundo
+Frame rate (1-50 fps) ⇒ Quadros por segundo (1-50)
+Free ⇒ Grátis
+Free clips, music and SFX ⇒ Clipes, músicas e efeitos sonoros grátis
+Freeze ⇒ Congelar
+From idea to export. ⇒ Da ideia ao vídeo pronto.
+Full ⇒ Completa
+Full res ⇒ Resolução total
+Full Screen ⇒ Tela cheia
+General ⇒ Geral
+Generate captions ⇒ Gerar legendas
+Generated caption review ⇒ Revisão das legendas geradas
+Generating captions… ⇒ Gerando legendas…
+Generating thumbnail ⇒ Gerando miniatura
+Generating… ⇒ Gerando…
+Generation in progress… ⇒ Gerando…
+Get a key ⇒ Pegar uma chave
+Go to a time or adjust preview options ⇒ Ir para um tempo ou ajustar a prévia
+Go to this edit ⇒ Ir para esta edição
+Graphics ⇒ Gráficos
+Group ⇒ Agrupar
+Hand tool (H) ⇒ Mão (H)
+Happy? Open Export ⇒ Gostou? Abrir exportação
+Hardware accelerated ⇒ Acelerado por hardware
+Hardware acceleration ⇒ Aceleração por hardware
+Heading ⇒ Título
+Height ⇒ Altura
+Hide ⇒ Ocultar
+Hide API key ⇒ Ocultar chave de API
+Hide track ⇒ Ocultar trilha
+Highlight each word ⇒ Destacar cada palavra
+Highlight each word as it’s spoken ⇒ Destacar cada palavra quando for falada
+Horizontal ⇒ Horizontal
+Horizontal · 16:9 ⇒ Horizontal · 16:9
+How do I get a key? ⇒ Como pego uma chave?
+How do you want to start? ⇒ Como você quer começar?
+How to power AI assist ⇒ Como ligar a IA
+I already edit ⇒ Já sei editar
+I'll connect later ⇒ Conecto depois
+Idle ⇒ Parado
+Image ⇒ Imagem
+Image sequence (PNG / JPEG) ⇒ Sequência de imagens (PNG / JPEG)
+Images & GIF ⇒ Imagens e GIF
+Import ⇒ Importar
+Import captions… ⇒ Importar legendas…
+Import failed ⇒ A importação falhou
+Import failed. ⇒ A importação falhou.
+Import media ⇒ Importar mídia
+Import Media ⇒ Importar mídia
+Import media… ⇒ Importar mídia…
+Import SRT/VTT or transcribe the selected clip to create editable caption text. ⇒ Importe SRT/VTT ou transcreva o clipe para criar legendas editáveis.
+Import timeline ⇒ Importar timeline
+Import your media, arrange clips on the timeline, add titles and audio, then export your video. ⇒ Importe sua mídia, organize os clipes na timeline, coloque títulos e áudio e exporte o vídeo.
+Importing media... ⇒ Importando mídia...
+In ⇒ Entrada
+In your browser. ⇒ No seu navegador.
+Incoming ⇒ Entrando
+Incoming clip ⇒ Clipe que entra
+Initializing editor… ⇒ Preparando o editor…
+Insert selected media ⇒ Inserir mídia selecionada
+Inspector ⇒ Propriedades
+Instagram, Facebook ⇒ Instagram, Facebook
+Intro transition applied ⇒ Transição de abertura aplicada
+Its clips will be removed. You can undo this action. ⇒ Os clipes dela serão removidos. Dá para desfazer.
+J-cut (audio leads) ⇒ Corte J (áudio antes)
+Joining… ⇒ Entrando…
+Keep ⇒ Manter
+Keep a named snapshot you can restore later ⇒ Guardar uma versão com nome para voltar depois
+Keep all ⇒ Manter tudo
+Keep going ⇒ Continuar
+Keep learning ⇒ Continuar aprendendo
+Keep your canvas size and frame rate ⇒ Manter tamanho do quadro e quadros por segundo
+Kept ⇒ Mantido
+KEYBOARD SHORTCUTS ⇒ ATALHOS DE TECLADO
+Keyboard shortcuts ⇒ Atalhos de teclado
+Keyframe editor ⇒ Editor de keyframes
+Keyframe Editor ⇒ Editor de keyframes
+L-cut (audio trails) ⇒ Corte L (áudio depois)
+Label ⇒ Rótulo
+Language ⇒ Idioma
+Language of the imported captions ⇒ Idioma das legendas importadas
+Large tracks ⇒ Trilhas grandes
+Last saved ⇒ Salvo por último
+Learn ⇒ Aprender
+Learn OpenReel ⇒ Aprender o Córtex
+Learn OpenReel… ⇒ Aprender o Córtex…
+Learn to edit ⇒ Aprender a editar
+Lessons ⇒ Lições
+Lessons completed ⇒ Lições concluídas
+lessons done. Pick up where you left off, or redo any of them. ⇒ lições concluídas. Continue de onde parou ou refaça qualquer uma.
+Library ⇒ Biblioteca
+Linked selection ⇒ Seleção vinculada
+List everything currently on my timeline ⇒ Liste tudo o que está na minha timeline
+Live ⇒ Ao vivo
+Load more styles ⇒ Carregar mais estilos
+Loading AI Editor… ⇒ Carregando o editor com IA…
+Loading drafts… ⇒ Carregando rascunhos…
+Loading editor... ⇒ Carregando o editor...
+Loading keyframes… ⇒ Carregando keyframes…
+Loading mixer… ⇒ Carregando mixer…
+Loading mobile tools ⇒ Carregando ferramentas
+Loading panel ⇒ Carregando painel
+Loading recent projects... ⇒ Carregando projetos recentes...
+Loading shared video... ⇒ Carregando vídeo compartilhado...
+Loading tasks… ⇒ Carregando tarefas…
+Loading templates... ⇒ Carregando modelos...
+Loading templates… ⇒ Carregando modelos…
+Loading transcript… ⇒ Carregando transcrição…
+Loading video... ⇒ Carregando vídeo...
+Loading… ⇒ Carregando…
+Local caption model ⇒ Modelo de legenda
+Local storage ⇒ Armazenamento local
+Local storage is unavailable. ⇒ O armazenamento local está indisponível.
+Local transcription failed. ⇒ A transcrição falhou.
+Local, offline ⇒ Local, sem internet
+Lock ⇒ Travar
+Lock aspect ratio ⇒ Travar proporção
+Lock track ⇒ Travar trilha
+Loop ⇒ Repetir
+Loop playback ⇒ Repetir reprodução
+Low memory: reduced preview ⇒ Pouca memória: prévia reduzida
+Made with ⇒ Feito com
+Main ⇒ Principal
+Make a 9:16 version with a title card ⇒ Fazer uma versão 9:16 com título
+Make another ⇒ Fazer outro
+Make my video ⇒ Fazer meu vídeo
+Make vertical ⇒ Deixar vertical
+Make your first edit ⇒ Faça sua primeira edição
+Manage export presets ⇒ Gerenciar predefinições de exportação
+Manage your AI providers, models and API keys. ⇒ Gerencie seus provedores de IA, modelos e chaves.
+Manual ⇒ Manual
+Manual caption text ⇒ Texto da legenda manual
+Mark as done ⇒ Marcar como feito
+Mark In ⇒ Marcar entrada
+Mark In and Out on the timeline to export a section. ⇒ Marque entrada e saída na timeline para exportar um trecho.
+Mark In at playhead (I) ⇒ Marcar entrada no cursor (I)
+Mark In point ⇒ Marcar ponto de entrada
+Mark Out ⇒ Marcar saída
+Mark Out at playhead (O) ⇒ Marcar saída no cursor (O)
+Mark Out point ⇒ Marcar ponto de saída
+Marked In/Out ⇒ Trecho marcado
+Marker label ⇒ Nome do marcador
+Markers ⇒ Marcadores
+Match case ⇒ Diferenciar maiúsculas
+Max ⇒ Máx.
+Maximize Preview ⇒ Maximizar prévia
+Maximize timeline ⇒ Maximizar timeline
+Maximize timeline (more room) ⇒ Maximizar timeline (mais espaço)
+Maximum words per caption ⇒ Máximo de palavras por legenda
+Media ⇒ Mídia
+Media for a new project ⇒ Mídia para um projeto novo
+Media offline ⇒ Mídia desconectada
+Media sources ⇒ Fontes de mídia
+Memory is running low. The preview runs at a lower resolution and keeps fewer decoded frames; exports are not affected. Close other apps or use proxies (Shift+P) to recover. ⇒ A memória está acabando. A prévia ficou com resolução menor; a exportação não é afetada. Feche outros apps para melhorar.
+Metadata ⇒ Metadados
+Minimal ⇒ Minimalista
+Missing ⇒ Faltando
+Model ⇒ Modelo
+Model download failed. ⇒ O download do modelo falhou.
+Model ID ⇒ ID do modelo
+Model quality ⇒ Qualidade do modelo
+Models run locally. Downloads are cached in this browser. Filler cleanup changes caption text only. ⇒ A transcrição roda na nuvem Córtex. Tirar vícios muda só o texto da legenda.
+More ⇒ Mais
+More edit ideas ⇒ Mais ideias de edição
+More export options ⇒ Mais opções de exportação
+More timeline tools ⇒ Mais ferramentas da timeline
+More tools ⇒ Mais ferramentas
+Move & trim together ⇒ Mover e aparar juntos
+Move failed ⇒ Não deu para mover
+Move graphic ⇒ Mover gráfico
+Moving captions… ⇒ Movendo legendas…
+Music ⇒ Música
+Mute ⇒ Silenciar
+Mute track ⇒ Silenciar trilha
+Name ⇒ Nome
+New caption ⇒ Nova legenda
+New captions break into timed clips of this length. ⇒ As novas legendas são divididas em clipes deste tamanho.
+New chat ⇒ Nova conversa
+New preset name ⇒ Nome da nova predefinição
+New project ⇒ Novo projeto
+New project… ⇒ Novo projeto…
+NEW RELEASE ⇒ NOVIDADE
+New sequence ⇒ Nova sequência
+New sequence from selected media ⇒ Nova sequência com a mídia selecionada
+New sequence with settings… ⇒ Nova sequência com configurações…
+New speaker ⇒ Nova pessoa
+Next ⇒ Próximo
+Next edit ⇒ Próxima edição
+Next edit point ⇒ Próximo ponto de corte
+Next match ⇒ Próximo resultado
+Next saves ⇒ Próximos salvamentos
+Next templates ⇒ Próximos modelos
+No assets relinked ⇒ Nenhum arquivo reconectado
+No audio ⇒ Sem áudio
+No background fill ⇒ Sem preenchimento
+No captions match this search. ⇒ Nenhuma legenda com essa busca.
+No filler words found. ⇒ Nenhum vício de fala encontrado.
+No key yet? Learn to edit first ⇒ Ainda sem chave? Aprenda a editar primeiro
+No keyframes ⇒ Sem keyframes
+No matching media ⇒ Nenhuma mídia encontrada
+No media yet ⇒ Nenhuma mídia ainda
+No model connected ⇒ Nenhum modelo conectado
+No model connected. Open AI connection settings ⇒ Nenhum modelo conectado. Abrir configurações da IA
+No pauses that long. ⇒ Nenhuma pausa desse tamanho.
+No projects match your search. ⇒ Nenhum projeto com essa busca.
+No Recent Projects ⇒ Nenhum projeto recente
+No saved conversations yet ⇒ Nenhuma conversa salva ainda
+No speaker ⇒ Sem pessoa
+No speech was detected in the selected clip. ⇒ Não encontrei fala no clipe selecionado.
+No speech was detected in the source clips. ⇒ Não encontrei fala nos clipes.
+No templates found ⇒ Nenhum modelo encontrado
+No tools found. Try another name, such as captions, shaders or audio. ⇒ Nenhuma ferramenta encontrada. Tente outro nome, como legendas ou áudio.
+No tracks match your filters ⇒ Nenhuma trilha com esses filtros
+No tracks yet ⇒ Nenhuma trilha ainda
+No video data was captured. Please try again. ⇒ Nenhum vídeo foi gravado. Tente de novo.
+None ⇒ Nenhum
+Normalize to target loudness ⇒ Normalizar o volume
+Not downloaded yet ⇒ Ainda não baixado
+Nothing could be imported. Try other files. ⇒ Nada pôde ser importado. Tente outros arquivos.
+Nothing rendered yet ⇒ Nada renderizado ainda
+Number of speakers ⇒ Número de pessoas falando
+Offline ⇒ Desconectado
+Offline caption model is ready ⇒ Modelo de legenda pronto
+On your desktop. ⇒ No seu computador.
+On-device (Whisper) ⇒ No aparelho (Whisper)
+Open ⇒ Abrir
+Open captions ⇒ Abrir legendas
+Open editor ⇒ Abrir editor
+Open export for your review ⇒ Abrir a exportação para você conferir
+Open or create a project, then describe edits in plain language. ⇒ Abra ou crie um projeto e peça as edições do seu jeito.
+Open project… ⇒ Abrir projeto…
+Open Reel Video ⇒ Córtex
+Open the editor ⇒ Abrir o editor
+Opening project ⇒ Abrindo projeto
+Opening project... ⇒ Abrindo projeto...
+OpenReel ⇒ Córtex
+OpenReel AI ⇒ Córtex IA
+OpenReel needs local file access and canvas rendering. Open this page in a current browser to edit on your phone, tablet or computer. ⇒ O Córtex precisa de um navegador atualizado. Abra esta página no Chrome para editar no celular, tablet ou computador.
+OpenReel-hosted AI is not available in this installation ⇒ A IA hospedada não está disponível aqui
+Optional for local models ⇒ Opcional para modelos locais
+Or just pick a format and start ⇒ Ou escolha um formato e comece
+Original ⇒ Original
+OTHER WAYS TO START ⇒ OUTRAS FORMAS DE COMEÇAR
+Outgoing ⇒ Saindo
+Outgoing clip ⇒ Clipe que sai
+Outro transition applied ⇒ Transição de encerramento aplicada
+Page ⇒ Página
+Paste ⇒ Colar
+Paste Audio Effects ⇒ Colar efeitos de áudio
+Paste Effects ⇒ Colar efeitos
+Paste your API key ⇒ Cole sua chave de API
+Pause ⇒ Pausar
+Pause queue ⇒ Pausar fila
+Pause removal ⇒ Remoção de pausas
+Pauses longer than ⇒ Pausas maiores que
+Pay them directly · no OpenReel limits ⇒ Pague direto a eles · sem limites do Córtex
+Pick a format and start creating. You can change this anytime. ⇒ Escolha um formato e comece. Dá para mudar quando quiser.
+Pick a video from your computer. The lessons work with any footage. ⇒ Escolha um vídeo do aparelho. As lições funcionam com qualquer vídeo.
+Pick the AI that will edit for you ⇒ Escolha a IA que vai editar para você
+Pick videos and photos from your ⇒ Escolha vídeos e fotos do seu
+Pick your practice footage ⇒ Escolha um vídeo para praticar
+Play ⇒ Reproduzir
+Play once ⇒ Reproduzir uma vez
+Playback device ⇒ Dispositivo de reprodução
+Playback quality ⇒ Qualidade da reprodução
+Please try again. ⇒ Tente de novo.
+PNG (lossless) ⇒ PNG (sem perdas)
+Podcast clip, montage, explainer ⇒ Corte de podcast, montagem, explicação
+Pop ⇒ Pop
+Position ⇒ Posição
+Preparing frame... ⇒ Preparando quadro...
+Preparing offline caption model… ⇒ Preparando o modelo de legenda…
+Preset name ⇒ Nome da predefinição
+Preset renamed. ⇒ Predefinição renomeada.
+Presets ⇒ Predefinições
+Press ⇒ Pressione
+Prev edit ⇒ Edição anterior
+Preview ⇒ Prévia
+Preview canvas ⇒ Quadro da prévia
+Preview controls ⇒ Controles da prévia
+Preview edits before applying ⇒ Ver as edições antes de aplicar
+Preview options ⇒ Opções da prévia
+Preview position and options ⇒ Posição e opções da prévia
+Preview Zoom ⇒ Zoom da prévia
+Previous ⇒ Anterior
+Previous edit point ⇒ Ponto de corte anterior
+Previous saves ⇒ Salvamentos anteriores
+Previous templates ⇒ Modelos anteriores
+Program preview ⇒ Prévia do vídeo
+Program preview (playing) ⇒ Prévia do vídeo (reproduzindo)
+Progress ⇒ Progresso
+Project ⇒ Projeto
+Project backup ⇒ Backup do projeto
+Project could not be saved ⇒ Não deu para salvar o projeto
+Project menu ⇒ Menu do projeto
+Project name ⇒ Nome do projeto
+Project preview ⇒ Prévia do projeto
+Project settings ⇒ Configurações do projeto
+Project templates ⇒ Modelos de projeto
+Projects ⇒ Projetos
+Proxies off ⇒ Proxies desligados
+Proxies on ⇒ Proxies ligados
+Put a clip on the timeline ⇒ Coloque um clipe na timeline
+Quality ⇒ Qualidade
+Quality & encoding ⇒ Qualidade e codificação
+Quick access ⇒ Acesso rápido
+Quick Export ⇒ Exportação rápida
+Quick export ⇒ Exportação rápida
+Rate limit reached ⇒ Limite de uso atingido
+Re-encode your project to a smaller file. Pick a quality tier, or a target size for sharing on email, WhatsApp, or Discord. ⇒ Gere um arquivo menor. Escolha a qualidade ou um tamanho para mandar por e-mail, WhatsApp ou Discord.
+Reading audio… ⇒ Lendo o áudio…
+Ready on this device ⇒ Pronto
+Recent ⇒ Recentes
+Recent projects ⇒ Recentes
+Recent Projects ⇒ Projetos recentes
+Recent Projects ( ⇒ Projetos recentes (
+Recent projects are stored locally in your browser ⇒ Os projetos recentes ficam salvos no seu navegador
+Recent projects are stored locally on this device ⇒ Os projetos recentes ficam salvos neste aparelho
+Recipes ⇒ Receitas
+Recommended ⇒ Recomendado
+Recommended for this video ⇒ Recomendado para este vídeo
+Reconnect the source media before creating captions. ⇒ Reconecte o arquivo original antes de criar legendas.
+Record ⇒ Gravar
+Record screen or camera ⇒ Gravar tela ou câmera
+Record screen or camera… ⇒ Gravar tela ou câmera…
+Record voice-over ⇒ Gravar narração
+Recording failed ⇒ A gravação falhou
+Recordings ⇒ Gravações
+Recover Project ⇒ Recuperar projeto
+Recover Your Work ⇒ Recupere seu trabalho
+Recovering... ⇒ Recuperando...
+Redo ⇒ Refazer
+Redo (⇧⌘Z) ⇒ Refazer (⇧⌘Z)
+Redo edit ⇒ Refazer edição
+Reduce Reverb ⇒ Reduzir eco
+Reduce Reverb applies to the selected dialogue clips. ⇒ “Reduzir eco” vale para os clipes de fala selecionados.
+Reels ⇒ Reels
+Reject ⇒ Recusar
+Relink ⇒ Reconectar
+Remember on this device ⇒ Lembrar neste aparelho
+Removals wait for your OK. ⇒ As remoções esperam seu OK.
+Remove ⇒ Remover
+Remove filler words ⇒ Tirar vícios de fala
+Remove filler words (um, uh) ⇒ Tirar vícios de fala (éé, ahn)
+Remove filler words from captions ⇒ Tirar vícios de fala das legendas
+Remove from recent ⇒ Tirar dos recentes
+Remove Gaps ⇒ Remover espaços
+Remove marker ⇒ Remover marcador
+Remove noise and room reverb from the selected dialogue, on this device ⇒ Tirar ruído e eco da fala selecionada, no aparelho
+Remove pauses ⇒ Tirar pausas
+Remove the part you don't want ⇒ Tire a parte que você não quer
+Remove transition ⇒ Remover transição
+Remove um and uh from caption text; source audio stays unchanged ⇒ Tirar “éé” e “ahn” do texto da legenda; o áudio continua igual
+Rename ⇒ Renomear
+Rename failed ⇒ Não deu para renomear
+Rename preset ⇒ Renomear predefinição
+Rename speaker ⇒ Renomear pessoa
+Rename Track ⇒ Renomear trilha
+Render ⇒ Renderizar
+Rendering ⇒ Renderizando
+Rendering in the background ⇒ Renderizando em segundo plano
+Replace ⇒ Substituir
+Replace asset ⇒ Substituir arquivo
+Replace caption text with ⇒ Substituir texto da legenda por
+Replace in all captions ⇒ Substituir em todas as legendas
+Replace in selected captions ⇒ Substituir nas legendas selecionadas
+Replace source media ⇒ Substituir mídia original
+Replace with ⇒ Substituir por
+Replacing… ⇒ Substituindo…
+Report an issue ⇒ Relatar um problema
+Reset all ⇒ Redefinir tudo
+Reset clip transform ⇒ Redefinir posição do clipe
+Reset crop ⇒ Redefinir enquadramento
+Reset view ⇒ Redefinir visualização
+Reset workspace ⇒ Redefinir área de trabalho
+Resize chat panel ⇒ Redimensionar painel do chat
+Resize media panel ⇒ Redimensionar painel de mídia
+Resolution ⇒ Resolução
+Restore layout ⇒ Restaurar layout
+Restore Size ⇒ Restaurar tamanho
+Result ⇒ Resultado
+Retry ⇒ Tentar de novo
+Retry generation ⇒ Gerar de novo
+Retry loading templates ⇒ Carregar modelos de novo
+Reverse ⇒ Inverter
+Review captions · ⇒ Revisar legendas ·
+Review comments ⇒ Ver comentários
+Ripple delete ⇒ Apagar e fechar espaço
+Ripple Delete ⇒ Apagar e fechar espaço
+Ripple delete (⇧Del) ⇒ Apagar e fechar espaço (⇧Del)
+Running ⇒ Em andamento
+Sample rate ⇒ Frequência de amostragem
+Save as new workspace… ⇒ Salvar como nova área de trabalho…
+Save as preset ⇒ Salvar como predefinição
+Save current settings ⇒ Salvar configurações atuais
+Save every ⇒ Salvar a cada
+Save project as… ⇒ Salvar projeto como…
+Save project… ⇒ Salvar projeto…
+Save selected text style ⇒ Salvar estilo do texto
+Save the video, then upload it in ⇒ Salve o vídeo e depois envie em
+Save to device ⇒ Salvar no aparelho
+Save to media or download next time to keep it. ⇒ Salve na mídia ou baixe da próxima vez para guardar.
+Save version… ⇒ Salvar versão…
+Save video ⇒ Salvar vídeo
+Saved on this device for this project ⇒ Salvo neste aparelho para este projeto
+Saved styles ⇒ Estilos salvos
+Saving current work and creating project... ⇒ Salvando o trabalho atual e criando o projeto...
+Say what you want in plain language. Every AI turn can be undone in one step. ⇒ Fale o que você quer do seu jeito. Cada pedido para a IA dá para desfazer com um toque.
+Scan ⇒ Analisar
+Scenes ⇒ Cenas
+Screen recording added to assets. ⇒ Gravação de tela adicionada à mídia.
+Search current media... ⇒ Buscar na mídia...
+Search drafts ⇒ Buscar rascunhos
+Search media ⇒ Buscar mídia
+Search projects ⇒ Buscar projetos
+Search templates ⇒ Buscar modelos
+Search templates... ⇒ Buscar modelos...
+Search tools ⇒ Buscar ferramentas
+Search tools, e.g. “remove background” ⇒ Buscar ferramentas, ex.: “remover fundo”
+Search tracks ⇒ Buscar trilhas
+Search transcript ⇒ Buscar na transcrição
+See all ⇒ Ver tudo
+Select a clip first ⇒ Selecione um clipe primeiro
+Select a clip with audio ⇒ Selecione um clipe com áudio
+Select a connected video or audio clip first. ⇒ Selecione um clipe de vídeo ou áudio primeiro.
+Select a connected video or audio clip to generate captions. ⇒ Selecione um clipe de vídeo ou áudio para gerar legendas.
+Select a preset to see its estimated size and export time. ⇒ Escolha uma predefinição para ver o tamanho e o tempo estimados.
+Select a subtitle to edit its text, timing and style. ⇒ Selecione uma legenda para editar texto, tempo e estilo.
+Select a title on the timeline to save its style. ⇒ Selecione um título na timeline para salvar o estilo.
+Select all ⇒ Selecionar tudo
+Select All Captions ⇒ Selecionar todas as legendas
+Select All Clips on Track ⇒ Selecionar todos os clipes da trilha
+selected captions ⇒ legendas selecionadas
+Selected clip tools ⇒ Ferramentas do clipe selecionado
+Selected clips ⇒ Clipes selecionados
+Selection tool (V) ⇒ Seleção (V)
+Send ⇒ Enviar
+Separate Audio ⇒ Separar áudio
+Sequence ⇒ Sequência
+Sequences ⇒ Sequências
+Set the canvas dimensions for your project. Pick a preset for TikTok, Reels, YouTube, or enter custom values. ⇒ Escolha o tamanho do vídeo: TikTok, Reels, YouTube ou um tamanho personalizado.
+Setting up your project ⇒ Preparando seu projeto
+Settings ⇒ Configurações
+Settings & API keys… ⇒ Configurações e chaves de API…
+Settings sections ⇒ Seções das configurações
+Setup ⇒ Configuração
+Share to ⇒ Compartilhar em
+Shared Video ⇒ Vídeo compartilhado
+Sharpening ⇒ Nitidez
+Shortcuts ⇒ Atalhos
+Shorts ⇒ Shorts
+Show API key ⇒ Mostrar chave de API
+Show less ⇒ Mostrar menos
+Show me ⇒ Me mostre
+Show this caption track in the picture ⇒ Mostrar esta legenda no vídeo
+Show this track in the picture ⇒ Mostrar esta trilha no vídeo
+Show track ⇒ Mostrar trilha
+Show waveforms on video clips ⇒ Mostrar ondas de áudio nos clipes de vídeo
+Silence ⇒ Silêncio
+Single-line captions ⇒ Legendas de uma linha
+Six short, hands-on lessons on a real project. About 10 minutes, and you can leave any time. ⇒ Seis lições curtas e práticas num projeto de verdade. Uns 10 minutos, e dá para sair quando quiser.
+Skip back 5s ⇒ Voltar 5 s
+Skip forward 5s ⇒ Avançar 5 s
+Skip lesson ⇒ Pular lição
+Skip on startup ⇒ Pular ao abrir
+Skip setup ⇒ Pular configuração
+Skip tips ⇒ Pular dicas
+Skipped ⇒ Pulado
+Smaller ⇒ Menor
+Smaller File ⇒ Arquivo menor
+Snap off (N) ⇒ Ímã desligado (N)
+Snap on (N) ⇒ Ímã ligado (N)
+Solo track ⇒ Trilha solo
+Some edits need attention. View details. ⇒ Algumas edições precisam de atenção. Ver detalhes.
+Something went wrong ⇒ Algo deu errado
+Something went wrong. Try again. ⇒ Algo deu errado. Tente de novo.
+Sort media ⇒ Ordenar mídia
+Sound FX ⇒ Efeitos sonoros
+Speaker detection failed ⇒ Não deu para detectar quem fala
+Speakers ⇒ Pessoas
+Speech model: ⇒ Modelo de fala:
+Speed ⇒ Velocidade
+Speed/Duration… ⇒ Velocidade/duração…
+Split ⇒ Dividir
+Split (S) ⇒ Dividir (S)
+Split at playhead ⇒ Dividir no cursor
+Split at Playhead ⇒ Dividir no cursor
+Split each cue into timed clips for vertical video. ⇒ Divida cada legenda em clipes curtos para vídeo vertical.
+Spoken language ⇒ Idioma falado
+Square ⇒ Quadrado
+Square 1080 ⇒ Quadrado 1080
+Square · 1:1 ⇒ Quadrado · 1:1
+Stage ⇒ Palco
+Start creating ⇒ Começar a criar
+Start empty · ⇒ Começar vazio ·
+Start Fresh ⇒ Começar do zero
+Start from a recipe ⇒ Começar por uma receita
+Start over ⇒ Recomeçar
+Start queue ⇒ Iniciar fila
+Starter prompts ⇒ Sugestões de pedidos
+STARTER STYLES ⇒ ESTILOS INICIAIS
+Starting... ⇒ Começando...
+Stock ⇒ Banco de mídia
+Stop ⇒ Parar
+Stored in this browser after the first download. Media never leaves your device. ⇒ Só o áudio vai para a nuvem Córtex; o vídeo nunca sai do aparelho.
+Style ⇒ Estilo
+Styles you save appear here. Until then, start from one of these. ⇒ Os estilos que você salvar aparecem aqui. Enquanto isso, comece por um destes.
+Subtitle Selected - Edit in Inspector ⇒ Legenda selecionada: edite nas propriedades
+Subtitle text ⇒ Texto da legenda
+Subtitle track ⇒ Trilha de legenda
+Subtitles ⇒ Legendas
+Swap in your clips ⇒ Troque pelos seus clipes
+Switch layout ⇒ Mudar layout
+Switch off ⇒ Desligar
+Switch on ⇒ Ligar
+Take the editor tour ⇒ Fazer o tour do editor
+Tap a clip to edit it · Pinch to zoom ⇒ Toque em um clipe para editar · Pince para dar zoom
+Target size ⇒ Tamanho desejado
+Target file size ⇒ Tamanho do arquivo desejado
+Technical details ⇒ Detalhes técnicos
+Template not found ⇒ Modelo não encontrado
+Templates ⇒ Modelos
+Test ⇒ Testar
+Test connection ⇒ Testar conexão
+Testing... ⇒ Testando...
+Testing… ⇒ Testando…
+Text ⇒ Texto
+Text to speech ⇒ Texto para fala
+The AI shows what it would do and changes nothing yet. ⇒ A IA mostra o que faria, sem mudar nada ainda.
+The assistant can ⇒ O assistente pode
+The assistant wants to run ⇒ O assistente quer executar
+The caption worker stopped. Try again. ⇒ A geração de legendas parou. Tente de novo.
+The edit could not be applied. ⇒ Não deu para aplicar a edição.
+The edit could not be saved. ⇒ Não deu para salvar a edição.
+The editor couldn't start ⇒ O editor não conseguiu abrir
+The endpoint is receiving too many requests. Wait a moment and try again. ⇒ A IA está recebendo pedidos demais. Espere um pouco e tente de novo.
+The endpoint rejected the API key. Check the session key and try again. ⇒ O serviço recusou a chave de API. Confira e tente de novo.
+The gap could not be closed. ⇒ Não deu para fechar o espaço.
+The gaps could not be removed. ⇒ Não deu para remover os espaços.
+The saved project is still available. Try again. ⇒ O projeto salvo continua disponível. Tente de novo.
+The selected clip audio could not be decoded. ⇒ Não deu para ler o áudio do clipe.
+The source clip changed while captions were being added. ⇒ O clipe mudou enquanto as legendas eram adicionadas.
+The source clip changed. Generate captions again before adding them. ⇒ O clipe mudou. Gere as legendas de novo antes de adicionar.
+The source clip changed. Generate captions again. ⇒ O clipe mudou. Gere as legendas de novo.
+Theme ⇒ Tema
+They stay on this computer. Nothing is uploaded. ⇒ Ficam neste aparelho. Nada é enviado.
+Thinking… ⇒ Pensando…
+This bin is empty ⇒ Esta pasta está vazia
+This model cannot fit the full conversation. Start a new chat and continue there. ⇒ A conversa ficou grande demais para o modelo. Comece uma nova conversa e continue lá.
+This project has no captions. Add or import captions to burn them in, write sidecar files or embed them. ⇒ Este projeto não tem legendas. Adicione ou importe legendas para gravá-las no vídeo.
+This share link has expired. Share links are only valid for 24 hours. ⇒ Este link expirou. Os links de compartilhamento valem por 24 horas.
+This template has no editable fields. ⇒ Este modelo não tem campos editáveis.
+This video doesn't exist or the link is invalid. ⇒ Este vídeo não existe ou o link é inválido.
+Three short clips and a music track made for learning. Nothing to download. ⇒ Três clipes curtos e uma música feitos para aprender. Nada para baixar.
+TikTok, Reels, Shorts ⇒ TikTok, Reels, Shorts
+Timeline ⇒ Timeline
+Timeline 1 ⇒ Timeline 1
+Timeline edit failed ⇒ A edição na timeline falhou
+Timeline edits ⇒ Edições na timeline
+Timeline tool ⇒ Ferramenta da timeline
+Timeline zoom ⇒ Zoom da timeline
+Title safe ⇒ Área segura de título
+to import ⇒ para importar
+to queue ⇒ para a fila
+to skip ⇒ para pular
+Toggle snapping ⇒ Ligar/desligar ímã
+Top ⇒ Em cima
+top left ⇒ em cima à esquerda
+top right ⇒ em cima à direita
+Track ⇒ Trilha
+Track locked ⇒ Trilha travada
+Track name ⇒ Nome da trilha
+Transcribing captions ⇒ Transcrevendo legendas
+Transcribing Locally… ⇒ Transcrevendo…
+Transcribing selected clip locally… ⇒ Transcrevendo o clipe…
+Transcript ⇒ Transcrição
+Transcription ⇒ Transcrição
+Transcription engine ⇒ Motor de transcrição
+Transition ⇒ Transição
+Transition added ⇒ Transição adicionada
+Transition applied ⇒ Transição aplicada
+Transition failed ⇒ A transição falhou
+Transition removed ⇒ Transição removida
+Transition updated ⇒ Transição atualizada
+Transitions ⇒ Transições
+Translate ⇒ Traduzir
+Trim ⇒ Aparar
+Trim end ⇒ Aparar fim
+Trim end to playhead ⇒ Aparar fim até o cursor
+Trim end to playhead (W) ⇒ Aparar fim até o cursor (W)
+Trim failed ⇒ Não deu para aparar
+Trim start ⇒ Aparar início
+Trim start to playhead ⇒ Aparar início até o cursor
+Trim start to playhead (Q) ⇒ Aparar início até o cursor (Q)
+Try adjusting your search or filter ⇒ Tente mudar a busca ou o filtro
+Try Again ⇒ Tentar de novo
+Try again ⇒ Tentar de novo
+Try again in a moment. ⇒ Tente de novo daqui a pouco.
+Try again. ⇒ Tente de novo.
+Try another media file. ⇒ Tente outro arquivo.
+Try dropping it on a different track. ⇒ Tente soltar em outra trilha.
+Try opening it again. ⇒ Tente abrir de novo.
+Try the AI on this project ⇒ Testar a IA neste projeto
+Type a caption… ⇒ Digite uma legenda…
+Unavailable ⇒ Indisponível
+Undo ⇒ Desfazer
+Undo (⌘Z) ⇒ Desfazer (⌘Z)
+Undo all ⇒ Desfazer tudo
+Undo all edits from this AI turn ⇒ Desfazer tudo deste pedido à IA
+Undo all edits in the last AI turn ⇒ Desfazer tudo do último pedido à IA
+Undo edit ⇒ Desfazer edição
+Undo every edit in the last AI turn ⇒ Desfazer tudo do último pedido à IA
+Undo every edit in this AI turn ⇒ Desfazer tudo deste pedido à IA
+Undo last AI turn ⇒ Desfazer último pedido à IA
+Undone ⇒ Desfeito
+Ungroup ⇒ Desagrupar
+Unknown ⇒ Desconhecido
+Unknown error ⇒ Erro desconhecido
+Unlock ⇒ Destravar
+Unlock aspect ratio ⇒ Destravar proporção
+Unlock the source track before adding captions. ⇒ Destrave a trilha antes de adicionar legendas.
+Unlock track ⇒ Destravar trilha
+Unmute ⇒ Ativar som
+Unmute track ⇒ Ativar som da trilha
+Untitled project ⇒ Projeto sem nome
+Up next ⇒ A seguir
+Use my own clip ⇒ Usar meu vídeo
+Use practice clips instead ⇒ Usar clipes de prática
+Use Template ⇒ Usar modelo
+Use the practice clips ⇒ Usar os clipes de prática
+Use Undo to revisit a change. Open a clip’s properties to adjust its text, effects, animation or sound. ⇒ Use Desfazer para rever uma mudança. Abra as propriedades do clipe para ajustar texto, efeitos, animação ou som.
+Use your imported media ⇒ Usar sua mídia importada
+Version history ⇒ Histórico de versões
+Vertical ⇒ Vertical
+Vertical 1080p ⇒ Vertical 1080p
+Vertical 1080×1920 ⇒ Vertical 1080×1920
+Vertical · 9:16 ⇒ Vertical · 9:16
+Video ⇒ Vídeo
+Video effects ⇒ Efeitos de vídeo
+Video export ⇒ Exportação de vídeo
+Video format ⇒ Formato de vídeo
+Video metadata could not be loaded ⇒ Não deu para ler os dados do vídeo
+Video Not Found ⇒ Vídeo não encontrado
+View assistant response and edit details ⇒ Ver resposta do assistente e detalhes da edição
+Voiceover ⇒ Narração
+Volume ⇒ Volume
+Watch each step appear ⇒ Veja cada etapa acontecer
+We found an unsaved project ⇒ Encontramos um projeto não salvo
+Webcam, screen, or both ⇒ Webcam, tela ou as duas
+Welcome & Setup… ⇒ Boas-vindas e configuração…
+What gets sent to the provider? ⇒ O que é enviado para o provedor?
+What should the video be? ⇒ Como deve ser o vídeo?
+WHAT THE ASSISTANT MAY DO ⇒ O QUE O ASSISTENTE PODE FAZER
+White balance ⇒ Balanço de branco
+Whole words ⇒ Palavras inteiras
+Width ⇒ Largura
+Width (px) ⇒ Largura (px)
+Words per caption ⇒ Palavras por legenda
+Workspaces ⇒ Áreas de trabalho
+You can keep going; you will be asked for the key next time. ⇒ Pode continuar; a chave será pedida na próxima vez.
+You made a video. ⇒ Você fez um vídeo.
+You placed, cut, trimmed, titled and mixed a clip, then exported it. That is the whole loop. ⇒ Você colocou, cortou, aparou, deu título e mixou um clipe, depois exportou. Esse é o ciclo todo.
+Your browser does not support the video tag. ⇒ Seu navegador não reproduz este vídeo.
+Your browser needs an update ⇒ Seu navegador precisa de atualização
+Your current project is still available. Try again. ⇒ Seu projeto atual continua disponível. Tente de novo.
+Your current project is still open. Please try again. ⇒ Seu projeto atual continua aberto. Tente de novo.
+Your current project is still open. Try saving it again. ⇒ Seu projeto atual continua aberto. Tente salvar de novo.
+Your edits, step by step ⇒ Suas edições, passo a passo
+Your export is on its way. ⇒ Sua exportação está a caminho.
+Your file is ready. ⇒ Seu arquivo está pronto.
+Your key stays in this tab and clears on reload. Test sends a short request to your provider. ⇒ A chave fica só nesta aba e some ao recarregar. “Testar” envia um pedido curto ao provedor.
+Your own provider ⇒ Seu próprio provedor
+Your project is still open. Try saving it again. ⇒ Seu projeto continua aberto. Tente salvar de novo.
+Your project stays editable ⇒ Seu projeto continua editável
+Your recently opened projects will appear here. Start a new project or use a template to get started. ⇒ Seus projetos recentes aparecem aqui. Comece um projeto novo ou use um modelo.
+Your saved projects will appear here. ⇒ Seus projetos salvos aparecem aqui.
+Your Title ⇒ Seu título
+YouTube, Vimeo, Web ⇒ YouTube, Vimeo, Web
+Zoom in ⇒ Aumentar zoom
+Zoom out ⇒ Diminuir zoom
+Zoom tool (Z) ⇒ Zoom (Z)
+“Tell a better story.” ⇒ “Conte uma história melhor.”
+# Modelos (o {n} vem do texto original)
+{0} word{1} ⇒ {0} palavra{1}
+Add {0} ⇒ Adicionar {0}
+Added to {0} ⇒ Adicionado a {0}
+Cancel {0} ⇒ Cancelar {0}
+Clip {0} of {1} · {2} ⇒ Clipe {0} de {1} · {2}
+Connected · {0} ms · key stays on this computer ⇒ Conectado · {0} ms · a chave fica neste aparelho
+Could not import {0} ⇒ Não deu para importar {0}
+Could not import {0}: {1} ⇒ Não deu para importar {0}: {1}
+Create {0} project ⇒ Criar projeto {0}
+Delete {0} ⇒ Apagar {0}
+Download {0} ⇒ Baixar {0}
+Downloading {0}, then transcribing… ⇒ Baixando {0} e transcrevendo…
+Downloading {0}… ⇒ Baixando {0}…
+Duplicate {0} ⇒ Duplicar {0}
+Export for {0} ⇒ Exportar para {0}
+Exported {0} frame{1}. ⇒ {0} quadro{1} exportado{1}.
+Hide {0} ⇒ Ocultar {0}
+Imported {0} caption{1} ⇒ {0} legenda{1} importada{1}
+Lesson {0} of {1}: {2} ⇒ Lição {0} de {1}: {2}
+Lock {0} ⇒ Travar {0}
+Move {0} ⇒ Mover {0}
+Move {0} down ⇒ Mover {0} para baixo
+Move {0} up ⇒ Mover {0} para cima
+Mute {0} ⇒ Silenciar {0}
+Open {0} ⇒ Abrir {0}
+Options for {0} ⇒ Opções de {0}
+Recover {0} ⇒ Recuperar {0}
+Remove {0} ⇒ Remover {0}
+Removed {0} ⇒ {0} removido
+Rename {0} ⇒ Renomear {0}
+Reset {0} ⇒ Redefinir {0}
+Retry {0} ⇒ Tentar {0} de novo
+Search {0} library ⇒ Buscar na biblioteca {0}
+Select all captions ({0}) ⇒ Selecionar todas as legendas ({0})
+Select clip {0} ⇒ Selecionar clipe {0}
+Select media {0} ⇒ Selecionar mídia {0}
+Skipped: {0} ⇒ Pulado: {0}
+Transcribing clip {0} of {1} locally… ⇒ Transcrevendo clipe {0} de {1}…
+Transcribing with {0}… ⇒ Transcrevendo com {0}…
+Trim end of {0} ⇒ Aparar fim de {0}
+Trim start of {0} ⇒ Aparar início de {0}
+Unmute {0} ⇒ Ativar som de {0}
+{0} added ⇒ {0} adicionado
+{0} caption style ⇒ Estilo de legenda {0}
+{0} clips ⇒ {0} clipes
+{0} failed ⇒ {0} falhou
+{0} minutes ⇒ {0} minutos
+{0} minute{1} ⇒ {0} minuto{1}
+{0} pause{1}, {2} would be removed (0.20s of breathing room is kept). ⇒ {0} pausa{1}, {2} seriam removidos (0,20 s de respiro é mantido).
+{0} running · {1} queued · {2} done{3} ⇒ {0} em andamento · {1} na fila · {2} concluídos{3}
+{0} single-line caption clips added ⇒ {0} legendas de uma linha adicionadas
+{0} speaker{1} found ⇒ {0} pessoa{1} encontrada{1}
+{0}: media offline ⇒ {0}: mídia desconectada
+{0} dropped frame{1} during this playback ⇒ {0} quadro{1} perdido{1} nesta reprodução
+# Telas do celular, tour e mensagens vistas no teste
+New Project ⇒ Novo projeto
+Saved ⇒ Salvo
+Saving… ⇒ Salvando…
+Unsaved ⇒ Não salvo
+{0} · {1} fps · Saved ⇒ {0} · {1} fps · Salvo
+{0} · {1} fps · Saving… ⇒ {0} · {1} fps · Salvando…
+{0} · {1} fps ⇒ {0} · {1} fps
+AI ⇒ IA
+Get Started ⇒ Começar
+Skip Tour ⇒ Pular tour
+Skip tour ⇒ Pular tour
+You're Ready ⇒ Tudo pronto
+Welcome to OpenReel ⇒ Boas-vindas ao Córtex
+Welcome to Córtex ⇒ Boas-vindas ao Córtex
+A quick map of the current editor layout: tools on the left, playback in the center, timeline below, and properties on the right. ⇒ Um mapa rápido do editor: ferramentas, prévia do vídeo, timeline e propriedades.
+Media and Creative Tools ⇒ Mídia e ferramentas
+This left panel changes with the tool rail: import media, add text, graphics, effects, and transitions from here. ⇒ Aqui você importa mídia e adiciona texto, gráficos, efeitos e transições.
+Media holds imported videos, audio, and images ⇒ “Mídia” guarda os vídeos, áudios e imagens importados
+Use the left rail to switch to Text, Graphics, Effects, or Transitions ⇒ Troque entre Texto, Gráficos, Efeitos e Transições pelas ferramentas
+Drag assets from this panel onto the timeline ⇒ Arraste itens deste painel para a timeline
+The import and record controls live at the top of this panel ⇒ Importar e gravar ficam no topo deste painel
+Arrange clips on tracks, trim edges, split selections, and use the zoom controls on the right side of the timeline bar. ⇒ Organize os clipes nas trilhas, apare as pontas, divida trechos e use o zoom da timeline.
+Press S to split the selected clip ⇒ Aperte S para dividir o clipe selecionado
+Drag clip edges to trim ⇒ Arraste as pontas do clipe para aparar
+Use Add track when you need another video or audio lane ⇒ Use “Adicionar trilha” quando precisar de outra camada de vídeo ou áudio
+Player ⇒ Player
+The center player shows the current frame and playback controls. Crop, fit, and review changes here before export. ⇒ O player mostra o quadro atual e os controles. Enquadre, ajuste e confira as mudanças antes de exportar.
+Use playback controls under the canvas ⇒ Use os controles embaixo do vídeo
+The green dot means live preview is active ⇒ O ponto verde indica que a prévia está ativa
+Fullscreen and fit tools are in the player controls ⇒ Tela cheia e ajuste ficam nos controles do player
+Select a clip to edit its properties. Transform, color, effects, speed, and animation controls appear here. ⇒ Selecione um clipe para editar. Posição, cor, efeitos, velocidade e animação aparecem aqui.
+Use the top tabs to switch between property groups ⇒ Use as abas de cima para trocar de grupo
+Color grading and effects are clip-specific ⇒ Cor e efeitos valem para cada clipe
+Keyframe-capable controls show animation options when a clip is selected ⇒ Controles animáveis mostram opções de keyframe quando um clipe está selecionado
+You now know where the main tools live. Use the action rail on the far left to reopen tours, settings, and project utilities. ⇒ Agora você sabe onde fica cada coisa. Pelo menu do projeto dá para rever o tour, as configurações e outras opções.
+Go to step {0} ⇒ Ir para a etapa {0}
+API Key Settings ⇒ Chaves de API
+Add {0} to timeline ⇒ Adicionar {0} à timeline
+Add dialogue to your timeline ⇒ Adicione fala à timeline
+Add a clip, text, or graphics to the timeline before exporting. ⇒ Coloque um clipe, texto ou gráfico na timeline antes de exportar.
+Preview {0} ⇒ Ouvir {0}
+{0} audio ⇒ Áudio {0}
+Generated demo loops, synthesised in your browser. Not licensed music. ⇒ Trilhas de demonstração geradas no navegador. Não são músicas licenciadas.
+Search music by mood, genre, BPM ⇒ Buscar música por clima, gênero ou BPM
+Browse and search voices ⇒ Ver e buscar vozes
+Enhance for TTS ⇒ Ajustar para narração
+Enter the text you want to convert to speech... ⇒ Digite o texto que vira narração...
+Powered by ElevenLabs · ⇒ Com ElevenLabs ·
+Text to Speech ⇒ Texto para fala
+Text & captions ⇒ Texto e legendas
+Text sections ⇒ Seções de texto
+Editor tools ⇒ Ferramentas do editor
+Choose export settings ⇒ Escolha as configurações de exportação
+Media Browser ⇒ Navegador de mídia
+Media actions for {0} ⇒ Ações da mídia {0}
+New bin ⇒ Nova pasta
+New bin from selection ⇒ Nova pasta com a seleção
+Automate to Sequence ⇒ Montar sequência automática
+Search in column ⇒ Buscar na coluna
+Search in: All columns ⇒ Buscar em: todas as colunas
+Smart bins: saved searches that update live ⇒ Pastas inteligentes: buscas salvas que se atualizam
+Proxies and ingest ⇒ Proxies e importação
+Proxy and ingest settings ⇒ Configurações de proxy e importação
+Projects are saved locally on this device ⇒ Os projetos ficam salvos neste aparelho
+Preview range controls ⇒ Controles do trecho da prévia
+Set preview In and Out points ⇒ Marcar entrada e saída da prévia
+Or use + on anything in the media bin · Press ⇒ Ou toque em + em qualquer item da mídia · Pressione
+Track target {0} ⇒ Trilha-alvo {0}
+Sync Lock on: ripple edits keep this track in sync. Click to turn off (Shift+Y) ⇒ Sincronização ligada: cortes mantêm esta trilha alinhada. Toque para desligar
+Sync Lock off: ripple edits leave this track in place. Click to turn on (Shift+Y) ⇒ Sincronização desligada: cortes não mexem nesta trilha. Toque para ligar
+Target this track for Extract, Lift, Add Edit and Paste (Shift+T) ⇒ Usar esta trilha como alvo para extrair, levantar, cortar e colar
+Patch the Source monitor's audio to this track ⇒ Ligar o áudio do monitor de origem a esta trilha
+Patch the Source monitor's video to this track ⇒ Ligar o vídeo do monitor de origem a esta trilha
+Caption QC: reading speed, rows, durations, gaps ⇒ Revisão de legendas: velocidade de leitura, linhas, duração, intervalos
+Comments ⇒ Comentários
+Versions ⇒ Versões
+Images ⇒ Imagens
+B-roll ⇒ B-roll
+Dialogue ⇒ Fala
+Main ⇒ Principal
+Titles ⇒ Títulos
+AI Editor chat ⇒ Chat do editor com IA
+Expand Multi-Camera Editing section ⇒ Abrir seção de edição multicâmera
+Toggle false colour ⇒ Ligar/desligar falsa cor
+Grid view ⇒ Grade
+List view ⇒ Lista
+Expand sequences ⇒ Expandir sequências
+Smart bins ⇒ Pastas inteligentes
+Proxies ⇒ Proxies
+No dropped frames during this playback ⇒ Nenhum quadro perdido nesta reprodução
+gallery ⇒ galeria
+computer ⇒ computador
+device ⇒ aparelho
+English ⇒ Inglês
+French ⇒ Francês
+German ⇒ Alemão
+Spanish ⇒ Espanhol
+Italian ⇒ Italiano
+Portuguese ⇒ Português
+Hindi ⇒ Hindi
+Japanese ⇒ Japonês
+Korean ⇒ Coreano
+Chinese ⇒ Chinês
+Russian ⇒ Russo
+Turkish ⇒ Turco
+Polish ⇒ Polonês
+Vietnamese ⇒ Vietnamita
+Edit ⇒ Editar
+Find tools ⇒ Buscar
+B-roll track ⇒ Trilha de B-roll
+Dialogue track ⇒ Trilha de fala
+Main track ⇒ Trilha principal
+Music track ⇒ Trilha de música
+Titles track ⇒ Trilha de títulos
+Track {0} track ⇒ Trilha {0}
+Track {0} ⇒ Trilha {0}
+Sync lock Track {0} ⇒ Travar sincronia da trilha {0}
+Target Track {0} ⇒ Trilha-alvo {0}
+Trilha-alvo Track {0} ⇒ Trilha-alvo {0}
+Used in timeline ⇒ Usado na timeline
+From {0} ⇒ De {0}
+Edited just now ⇒ Editado agora

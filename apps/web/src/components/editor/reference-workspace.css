@@ -2846,7 +2846,7 @@ button.workspace-track-badge:hover {
   text-decoration: underline;
   color: #a1a4ac;
 }
-.workspace-ai-primary { background: #8c6eff !important; color: #fff !important; font-weight: 600 !important; }
+.workspace-ai-primary { background: #7457f2 !important; color: #fff !important; font-weight: 600 !important; }
 .workspace-ai-primary:disabled { background: #1c1d21 !important; color: var(--fg-muted) !important; border: 1px solid var(--bg-3); opacity: 1; cursor: not-allowed; }
 .workspace-ai-connect > footer > div > button:first-child {
   padding: 0 14px;

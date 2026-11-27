@@ -10,8 +10,12 @@ import { installRawWorker } from "./services/raw-worker-client";
 import { startRawThumbnailSync } from "./services/raw-thumbnails";
 import { compositionIdFromHash } from "./services/linked-comp-protocol";
 import { segmentWorkerFromHash } from "./services/export-queue/segment-worker-protocol";
+import { installTranslator } from "./i18n/translator";
 
 performance.mark("openreel:entry");
+
+// Córtex: the whole interface in Brazilian Portuguese, with the Córtex name.
+installTranslator();
 
 // Camera RAW is developed off the main thread.
 installRawWorker();

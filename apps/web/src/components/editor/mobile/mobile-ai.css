@@ -28,9 +28,9 @@
 .mobile-ai-input { display: flex; align-items: center; gap: 6px; height: 52px; padding: 0 8px 0 16px; border-radius: 26px; background: #2a2c31; border: 1px solid #3a3160; box-sizing: border-box; }
 .mobile-ai-input > textarea { flex: 1; min-width: 0; min-height: 0; height: 42px; padding: 11px 2px; border: 0; outline: none; box-shadow: none; resize: none; background: transparent; color: #e8e9ec; font: inherit; font-size: 15px; line-height: 20px; }
 .mobile-ai-input > textarea:focus-visible { box-shadow: none; }
-.mobile-ai-input > textarea::placeholder { color: #757575; }
+.mobile-ai-input > textarea::placeholder { color: #9a9da5; }
 .mobile-ai-sheet .mobile-ai-input > button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; border-radius: 50%; background: #2a2c31; color: #e8e9ec; border: 0; padding: 0; }
-.mobile-ai-sheet .mobile-ai-input > .mobile-ai-send { background: #8c6eff; color: #fff; }
+.mobile-ai-sheet .mobile-ai-input > .mobile-ai-send { background: #7457f2; color: #fff; }
 .mobile-ai-input > .mobile-ai-mic[aria-pressed="true"] { color: #2bd49a; }
 .mobile-ai-input > button > svg { width: 17px; height: 17px; }
 .mobile-ai-voice-status { margin: 0; font-size: 12px; color: #c4c6cc; }
@@ -39,3 +39,25 @@
 @media (max-height:500px) { .mobile-editor-sheet.mobile-ai-sheet { top: 52px; } }
 
 .mobile-ai-sheet .mobile-ai-send:disabled { opacity: 1; }
+
+/* Córtex: 44px touch targets (WCAG 2.5.5) without making the controls look heavier,
+   a visible focus ring on the composer, and press feedback on what she taps most. */
+.mobile-ai-sheet .mobile-sheet-heading > button { position: relative; }
+.mobile-ai-sheet .mobile-sheet-heading > button::after,
+.mobile-ai-sheet .mobile-ai-input > button::after,
+.mobile-ai-sheet .mobile-ai-suggestions > button::after,
+.mobile-ai-sheet .mobile-ai-provider::after { content: ""; position: absolute; inset: -4px; }
+.mobile-ai-sheet .mobile-sheet-heading > button::after { inset: -6px; }
+.mobile-ai-sheet .mobile-ai-provider { position: relative; min-height: 24px; }
+.mobile-ai-sheet .mobile-ai-provider::after { inset: -10px -4px; }
+.mobile-ai-sheet .mobile-ai-input > button,
+.mobile-ai-sheet .mobile-ai-suggestions > button { position: relative; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+.mobile-ai-sheet .mobile-ai-suggestions > button { height: 40px; min-height: 40px; }
+.mobile-ai-sheet .mobile-ai-suggestions > button:active:not(:disabled),
+.mobile-ai-sheet .mobile-ai-input > button:active:not(:disabled) { transform: scale(0.97); }
+.mobile-ai-input { transition: border-color 160ms ease; }
+.mobile-ai-input:focus-within { border-color: #8c6eff; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-ai-sheet .mobile-ai-input > button,
+  .mobile-ai-sheet .mobile-ai-suggestions > button { transition: none; }
+}

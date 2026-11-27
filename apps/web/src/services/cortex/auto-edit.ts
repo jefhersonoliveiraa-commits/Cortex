@@ -16,6 +16,7 @@ import { useProjectStore } from "../../stores/project-store";
 import { useAIConnectionStore, isAIConnectionReady } from "../../stores/ai-connection-store";
 import { EditingSession } from "../agent/editing-session";
 import { decodeSpeechSamples } from "./speech-audio";
+import { libraryVideoIds, placeFootageOnTimeline } from "./place-footage";
 import {
   buildAiMessages,
   buildEditPlan,
@@ -62,6 +63,10 @@ export class AutoEditError extends Error {
   }
 }
 
+function hasTimelineFootage(): boolean {
+  return useProjectStore.getState().project.timeline.tracks.some((track) => track.clips.length > 0);
+}
+
 /** The clips with her speech: the first video track that has video clips, else the first audio track. */
 export function findSpeechSources(): { trackId: string; sources: SourceClip[] } {
   const project = useProjectStore.getState().project;
@@ -78,7 +83,7 @@ export function findSpeechSources(): { trackId: string; sources: SourceClip[] } 
     return null;
   };
   const found = collect("video") ?? collect("audio");
-  if (!found) throw new AutoEditError("Coloque o vídeo bruto na timeline primeiro.");
+  if (!found) throw new AutoEditError("Importe o vídeo bruto primeiro (botão + ou Novo projeto).");
   return found;
 }
 
@@ -201,6 +206,8 @@ export async function runAutoEdit(options: {
   const report = (stage: AutoEditStage, fraction: number, message: string) =>
     options.onProgress?.({ stage, fraction: Math.max(0, Math.min(1, fraction)), message });
 
+  // Footage imported but never placed: put it on the timeline first.
+  if (!hasTimelineFootage() && libraryVideoIds().length) await placeFootageOnTimeline(libraryVideoIds());
   const { trackId, sources } = findSpeechSources();
   const durationBefore = useProjectStore.getState().project.timeline.duration;
 

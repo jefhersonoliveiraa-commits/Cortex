@@ -3,6 +3,8 @@
 .cortex-auto {
   --cortex-violet: #8c6eff;
   --cortex-violet-ink: #ffffff;
+  /* Filled violet for white labels: #8c6eff only reaches 3.7:1, this reaches 4.8:1 (WCAG 1.4.3). */
+  --cortex-violet-fill: #7457f2;
   --cortex-green: #2bd49a;
   --cortex-surface: var(--bg-2, #24262b);
   --cortex-line: var(--border, #34363d);
@@ -30,7 +32,7 @@
   padding: 0 16px;
   border: 0;
   border-radius: 12px;
-  background: var(--cortex-violet);
+  background: var(--cortex-violet-fill);
   color: var(--cortex-violet-ink);
   font: inherit;
   font-size: 15px;
@@ -40,7 +42,7 @@
 .cortex-auto .cortex-auto-primary:active:not(:disabled) { transform: scale(0.97); }
 .cortex-auto .cortex-auto-primary:disabled { opacity: 0.5; }
 @media (hover: hover) and (pointer: fine) {
-  .cortex-auto .cortex-auto-primary:hover:not(:disabled) { background: #7d5cff; }
+  .cortex-auto .cortex-auto-primary:hover:not(:disabled) { background: #6a4ce8; }
 }
 
 .cortex-auto .cortex-auto-secondary {
@@ -68,7 +70,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 4px;
   color: var(--cortex-text);
   font-size: 13.5px;
@@ -112,12 +114,13 @@
 .cortex-style fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .cortex-style legend { padding: 0; margin-bottom: 8px; font-size: 12.5px; font-weight: 600; color: var(--cortex-text-2); }
 .cortex-segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 11px; background: var(--bg-3, #2e3036); }
-.cortex-segment > button { min-height: 38px; border-radius: 8px; font-size: 13.5px; font-weight: 550; color: var(--cortex-text-2); }
+.cortex-segment > button { min-height: 44px; border-radius: 8px; font-size: 13.5px; font-weight: 550; color: var(--cortex-text-2); }
 .cortex-segment > button[data-state="on"] { background: var(--bg-1, #1c1d21); color: var(--cortex-text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
-.cortex-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; }
+.cortex-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 14px; }
 .cortex-toggle-row label { flex: 1; }
-.cortex-swatches { display: flex; gap: 10px; }
+.cortex-swatches { display: flex; gap: 12px; padding: 2px 0; }
 .cortex-swatch {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -125,13 +128,23 @@
   box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
   transition: transform 160ms var(--cortex-ease);
 }
-.cortex-swatch:active { transform: scale(0.92); }
+/* 34px dot, 44px hit area (WCAG 2.5.5) */
+.cortex-swatch::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+.cortex-swatch:active { transform: scale(0.95); }
 .cortex-swatch[aria-pressed="true"] { border-color: var(--cortex-text); outline: 2px solid var(--cortex-surface); outline-offset: -4px; }
 .cortex-swatch:focus-visible { outline: 2px solid var(--cortex-violet); outline-offset: 2px; }
 .cortex-notes { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--cortex-text-2); }
 .cortex-notes textarea { font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--cortex-text); }
 
+@keyframes cortex-fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .cortex-auto[data-status="done"] .cortex-auto-done { animation: none; }
+  /* Keep the fade that says "this is new", drop the movement. */
+  .cortex-auto[data-status="done"] .cortex-auto-done { animation: cortex-fade 200ms ease both; }
   .cortex-auto-chevron, .cortex-auto .cortex-auto-primary, .cortex-swatch { transition: none; }
+}
+
+/* Touch screens keep :hover after a tap; only real pointers get the ghost hover fill. */
+.cortex-auto .cortex-auto-style-toggle { background: transparent; }
+@media (hover: hover) and (pointer: fine) {
+  .cortex-auto .cortex-auto-style-toggle:hover { background: var(--bg-3, #2e3036); }
 }

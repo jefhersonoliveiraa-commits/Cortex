@@ -55,6 +55,9 @@ function writeTourCompleted(): void {
  */
 export function shouldAutoStartTour(): boolean {
   if (typeof window !== "undefined" && window.openreel?.platform === "desktop") return false;
+  // Córtex: the tour describes the desktop layout (left rail, right inspector); on a phone it
+  // points at panels that are not there, so it never starts by itself.
+  if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 600px) and (hover: none) and (pointer: coarse)").matches) return false;
   return !readTourCompleted();
 }
 

@@ -133,7 +133,7 @@ function App() {
       const request = ++newRequestId.current;
       const requestedHash = window.location.hash;
 
-      let projectName = "New Project";
+      let projectName = "Novo projeto";
       let width = 1920;
       let height = 1080;
       let frameRate = fps;
@@ -231,7 +231,7 @@ function App() {
       hasOpenProject
     )
       return;
-    createNewProject("New Project");
+    createNewProject("Novo projeto");
   }, [
     showWelcome,
     isSharePage,

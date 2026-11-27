@@ -122,7 +122,7 @@ describe("runAutoEdit", () => {
 
   it("explains what to do when the timeline is empty", async () => {
     useProjectStore.getState().createNewProject("Vazio");
-    await expect(runAutoEdit({ style: DEFAULT_CORTEX_STYLE })).rejects.toThrow("Coloque o vídeo bruto na timeline");
+    await expect(runAutoEdit({ style: DEFAULT_CORTEX_STYLE })).rejects.toThrow("Importe o vídeo bruto primeiro");
   });
 });
 
