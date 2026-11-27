@@ -55,6 +55,7 @@ export const OLLAMA_ORIGINS_HINT =
   "Ollama is running but refused this app's request. Set the OLLAMA_ORIGINS environment variable to * (for example, run: OLLAMA_ORIGINS='*' ollama serve), restart Ollama, then test again.";
 
 export type AIProviderChoiceId =
+  | "cortex"
   | "ollama"
   | "anthropic"
   | "openai"
@@ -78,7 +79,35 @@ export interface AIProviderChoice {
   readonly editableBaseUrl?: boolean;
 }
 
+/** Córtex: model id the site's own /api/ai endpoint understands (it maps it to Gemini). */
+export const CORTEX_MODEL_ID = "cortex";
+
+/**
+ * Córtex: the site's free AI endpoint (`/api/ai`, a Cloudflare Pages Function that forwards to
+ * Gemini with a key kept in Cloudflare). Empty outside a browser.
+ */
+export function cortexAIBaseUrl(): string {
+  if (typeof window === "undefined" || !window.location?.origin?.startsWith("http")) return "";
+  return `${window.location.origin}/api/ai`;
+}
+
+/** True when the connection points at this site's own free AI endpoint. */
+export function isCortexEndpoint(baseUrl: string): boolean {
+  const own = cortexAIBaseUrl();
+  return !!own && baseUrl.trim().replace(/\/+$/, "") === own;
+}
+
 export const AI_PROVIDER_CHOICES: readonly AIProviderChoice[] = [
+  {
+    id: "cortex",
+    name: "Córtex IA",
+    subtitle: "Grátis, já vem ligada",
+    provider: "compatible",
+    baseUrl: cortexAIBaseUrl(),
+    model: CORTEX_MODEL_ID,
+    keyRequired: false,
+    models: [{ id: CORTEX_MODEL_ID, label: "Córtex IA (Gemini)", recommended: true }],
+  },
   {
     id: "ollama",
     name: "Local model (Ollama)",

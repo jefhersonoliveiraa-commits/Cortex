@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import {
   AI_PROVIDER_DEFAULTS as DEFAULTS,
+  CORTEX_MODEL_ID,
+  cortexAIBaseUrl,
   type AIProviderKind,
 } from "../services/ai-models";
 
@@ -106,9 +108,19 @@ function deleteRememberedKey(): void {
   void keychain.delete(AI_KEYCHAIN_ID).catch(() => undefined);
 }
 
+/**
+ * Córtex: on the web the free site AI is connected out of the box, so the chat and the
+ * automatic edit work without any key. The desktop build keeps the original default.
+ */
+function initialConnection(): Pick<AIConnectionFields, "provider" | "baseUrl" | "model"> {
+  const cortex = aiKeychain() ? "" : cortexAIBaseUrl();
+  return cortex
+    ? { provider: "compatible", baseUrl: cortex, model: CORTEX_MODEL_ID }
+    : { provider: "openai", ...AI_PROVIDER_DEFAULTS.openai };
+}
+
 export const useAIConnectionStore = create<AIConnectionState>((set) => ({
-  provider: "openai",
-  ...AI_PROVIDER_DEFAULTS.openai,
+  ...initialConnection(),
   apiKey: "",
   remember: false,
   rememberError: null,

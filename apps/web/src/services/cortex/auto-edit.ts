@@ -1,0 +1,377 @@
+/**
+ * Córtex: "Editar vídeo completo".
+ *
+ * 1. Read the speech audio of the main clip(s) on the phone (only audio, 16 kHz mono).
+ * 2. Transcribe it on Cloudflare (free Whisper) in ~1 minute pieces.
+ * 3. Ask the AI once, with the whole transcript, which takes to drop and where to punch in.
+ * 4. Apply everything as ONE undo step: captions in her style, jump cuts (pauses, "éé"s, bad
+ *    takes) rippled across every synced track, and zooms on the strong moments.
+ *
+ * She then reviews it on the timeline and asks for tweaks in the chat.
+ */
+import { executeTool } from "@openreel/agent";
+import { planTranscriptCut } from "@openreel/core/captions/transcript-edit";
+import type { Clip, MediaItem, Subtitle } from "@openreel/core";
+import { useProjectStore } from "../../stores/project-store";
+import { useAIConnectionStore, isAIConnectionReady } from "../../stores/ai-connection-store";
+import { EditingSession } from "../agent/editing-session";
+import { decodeSpeechSamples } from "./speech-audio";
+import {
+  buildAiMessages,
+  buildEditPlan,
+  buildSegments,
+  mapThroughCuts,
+  parseAiDecisions,
+  type AiDecisions,
+  type TimedWord,
+} from "./edit-plan";
+import { captionStyleFor, type CortexStyle } from "./style";
+
+export type AutoEditStage = "audio" | "transcricao" | "ia" | "montagem";
+
+export interface AutoEditProgress {
+  stage: AutoEditStage;
+  /** 0..1 within the stage. */
+  fraction: number;
+  message: string;
+}
+
+export interface AutoEditReport {
+  durationBefore: number;
+  durationAfter: number;
+  removedSeconds: number;
+  pauses: number;
+  fillers: number;
+  badTakes: number;
+  captions: number;
+  zooms: number;
+  title?: string;
+  /** Set when the AI step did not run or its answer was not used. */
+  aiNote?: string;
+}
+
+interface SourceClip {
+  clip: Clip;
+  media: MediaItem;
+}
+
+export class AutoEditError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "AutoEditError";
+  }
+}
+
+/** The clips with her speech: the first video track that has video clips, else the first audio track. */
+export function findSpeechSources(): { trackId: string; sources: SourceClip[] } {
+  const project = useProjectStore.getState().project;
+  const media = new Map(project.mediaLibrary.items.map((item) => [item.id, item]));
+  const collect = (type: "video" | "audio") => {
+    for (const track of project.timeline.tracks) {
+      if (track.type !== type || track.hidden) continue;
+      const sources = track.clips
+        .map((clip) => ({ clip, media: media.get(clip.mediaId) }))
+        .filter((s): s is SourceClip => !!s.media && (s.media.type === "video" || s.media.type === "audio"))
+        .sort((a, b) => a.clip.startTime - b.clip.startTime);
+      if (sources.length) return { trackId: track.id, sources };
+    }
+    return null;
+  };
+  const found = collect("video") ?? collect("audio");
+  if (!found) throw new AutoEditError("Coloque o vídeo bruto na timeline primeiro.");
+  return found;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Transcription through the existing Whisper web worker (cloud model).
+
+interface WorkerWord {
+  text: string;
+  start: number;
+  end: number;
+}
+interface WorkerChunk {
+  text: string;
+  timestamp: [number | null, number | null];
+}
+
+function transcribeSamples(
+  samples: Float32Array,
+  signal: AbortSignal | undefined,
+  onProgress: (fraction: number) => void,
+): Promise<{ words: WorkerWord[]; chunks: WorkerChunk[] }> {
+  const worker = new Worker(new URL("../../workers/whisper-worker.ts", import.meta.url), { type: "module" });
+  const requestId = crypto.randomUUID();
+  return new Promise<{ words: WorkerWord[]; chunks: WorkerChunk[] }>((resolve, reject) => {
+    const abort = () => reject(new DOMException("Cancelado", "AbortError"));
+    if (signal?.aborted) return abort();
+    signal?.addEventListener("abort", abort, { once: true });
+    worker.addEventListener("error", () => reject(new Error("A transcrição parou. Tente de novo.")));
+    worker.addEventListener("message", (event: MessageEvent<Record<string, unknown>>) => {
+      if (event.data.requestId !== requestId) return;
+      if (event.data.type === "transcription-progress") onProgress(Number(event.data.progress ?? 0));
+      else if (event.data.type === "result") {
+        resolve({
+          words: (event.data.words as WorkerWord[] | undefined) ?? [],
+          chunks: (event.data.chunks as WorkerChunk[] | undefined) ?? [],
+        });
+      } else if (event.data.type === "error") {
+        reject(new Error(String(event.data.message ?? "A transcrição falhou.")));
+      }
+    });
+    worker.postMessage({ requestId, type: "transcribe", audio: samples, model: "cloud", language: "pt" }, [samples.buffer]);
+  }).finally(() => worker.terminate());
+}
+
+/** When Whisper returns segments without word timings, spread each segment over its words. */
+export function wordsFromChunks(chunks: readonly WorkerChunk[]): WorkerWord[] {
+  const words: WorkerWord[] = [];
+  for (const chunk of chunks) {
+    const [start, end] = chunk.timestamp;
+    if (start === null || end === null || end <= start) continue;
+    const tokens = chunk.text.trim().split(/\s+/).filter(Boolean);
+    const letters = tokens.reduce((sum, t) => sum + t.length, 0) || 1;
+    let t = start;
+    for (const token of tokens) {
+      const span = ((end - start) * token.length) / letters;
+      words.push({ text: token, start: t, end: t + span });
+      t += span;
+    }
+  }
+  return words;
+}
+
+// ---------------------------------------------------------------------------------------------
+// One AI call with the whole transcript.
+
+async function askAi(messages: ReturnType<typeof buildAiMessages>, segmentCount: number, signal?: AbortSignal) {
+  const connection = useAIConnectionStore.getState();
+  if (!isAIConnectionReady(connection) || connection.provider === "anthropic") {
+    return { decisions: { cuts: [], zooms: [] } as AiDecisions, note: "Sem IA conectada: cortei pausas e vícios de fala, sem analisar os takes." };
+  }
+  const baseUrl = connection.baseUrl.trim().replace(/\/+$/, "");
+  const sameOrigin = (() => {
+    try {
+      return new URL(baseUrl).origin === window.location.origin;
+    } catch {
+      return false;
+    }
+  })();
+  try {
+    const response = await fetch(`${baseUrl}/chat/completions`, {
+      method: "POST",
+      credentials: sameOrigin ? "same-origin" : "omit",
+      headers: {
+        "Content-Type": "application/json",
+        ...(connection.apiKey ? { Authorization: `Bearer ${connection.apiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model: connection.model,
+        messages,
+        temperature: 0.2,
+        response_format: { type: "json_object" },
+      }),
+      signal,
+    });
+    if (!response.ok) {
+      return {
+        decisions: { cuts: [], zooms: [] } as AiDecisions,
+        note: response.status === 429
+          ? "A cota gratuita da IA está no limite agora. Cortei pausas e vícios de fala; tente a análise de takes daqui a pouco."
+          : `A IA não respondeu (erro ${response.status}). Cortei pausas e vícios de fala.`,
+      };
+    }
+    const payload = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
+    const text = payload.choices?.[0]?.message?.content ?? "";
+    return { decisions: parseAiDecisions(text, segmentCount), note: undefined };
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    return { decisions: { cuts: [], zooms: [] } as AiDecisions, note: "Não consegui falar com a IA. Cortei pausas e vícios de fala." };
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+
+export async function runAutoEdit(options: {
+  style: CortexStyle;
+  signal?: AbortSignal;
+  onProgress?: (progress: AutoEditProgress) => void;
+}): Promise<AutoEditReport> {
+  const { style, signal } = options;
+  const report = (stage: AutoEditStage, fraction: number, message: string) =>
+    options.onProgress?.({ stage, fraction: Math.max(0, Math.min(1, fraction)), message });
+
+  const { trackId, sources } = findSpeechSources();
+  const durationBefore = useProjectStore.getState().project.timeline.duration;
+
+  // 1 + 2. Audio and transcription, clip by clip, mapped to timeline seconds.
+  const words: TimedWord[] = [];
+  for (let i = 0; i < sources.length; i += 1) {
+    signal?.throwIfAborted();
+    const { clip, media } = sources[i];
+    const label = sources.length > 1 ? ` (clipe ${i + 1} de ${sources.length})` : "";
+    const blob = media.blob ?? (media.fileHandle ? await media.fileHandle.getFile() : null);
+    if (!blob) throw new AutoEditError(`Reconecte o arquivo "${media.name}" antes de editar.`);
+    const speed = Math.max(clip.speed ?? 1, 0.01);
+    const inPoint = Math.max(0, clip.inPoint ?? 0);
+    const outPoint = clip.outPoint > inPoint ? clip.outPoint : inPoint + clip.duration * speed;
+    report("audio", i / sources.length, `Lendo o áudio${label}…`);
+    const samples = await decodeSpeechSamples(blob, {
+      start: inPoint,
+      end: outPoint,
+      audioTrackIndex: clip.audioTrackIndex,
+      signal,
+      onProgress: (f) => report("audio", (i + f) / sources.length, `Lendo o áudio${label}…`),
+    });
+    report("transcricao", i / sources.length, `Transcrevendo${label}…`);
+    const result = await transcribeSamples(samples, signal, (f) =>
+      report("transcricao", (i + f) / sources.length, `Transcrevendo${label}…`),
+    );
+    const sourceWords = result.words.length ? result.words : wordsFromChunks(result.chunks);
+    const clipEnd = clip.startTime + clip.duration;
+    for (const w of sourceWords) {
+      const start = clip.startTime + w.start / speed;
+      const end = Math.min(clipEnd, clip.startTime + w.end / speed);
+      if (start < clipEnd && end > start && w.text.trim()) words.push({ text: w.text.trim(), start, end });
+    }
+  }
+  if (!words.length) throw new AutoEditError("Não encontrei fala neste vídeo.");
+  words.sort((a, b) => a.start - b.start);
+
+  // 3. AI decisions.
+  const segments = buildSegments(words);
+  let decisions: AiDecisions = { cuts: [], zooms: [] };
+  let aiNote: string | undefined;
+  if (style.removeBadTakes || style.zooms) {
+    report("ia", 0.1, "A IA está assistindo à sua fala…");
+    const answer = await askAi(buildAiMessages(segments, style), segments.length, signal);
+    decisions = answer.decisions;
+    aiNote = answer.note;
+    report("ia", 1, "Decisões prontas");
+  }
+
+  const first = sources[0].clip;
+  const last = sources[sources.length - 1].clip;
+  const plan = buildEditPlan(words, segments, decisions, style, {
+    start: first.startTime,
+    end: last.startTime + last.duration,
+  });
+  if (plan.aiCutsIgnored) aiNote = "A IA sugeriu cortar demais, então mantive só os cortes de pausas e vícios.";
+
+  // 4. Apply as one undo step. Cuts and zooms go through an isolated editing session; the
+  // captions (whose word timings and styling the portable edit format does not carry) are set
+  // right after, already in post-cut time. One history group wraps both.
+  signal?.throwIfAborted();
+  report("montagem", 0.1, "Montando a edição…");
+  const store = useProjectStore.getState();
+  store.beginHistoryGroup("Córtex: edição automática");
+  const host = new EditingSession(signal);
+  const handle = host.beginTransaction();
+  try {
+    report("montagem", 0.3, "Cortando pausas e takes…");
+    if (plan.cuts.length) {
+      const cut = planTranscriptCut(host.getProject(), plan.cuts, crypto.randomUUID(), "Córtex: cortes automáticos");
+      const result = await host.applyAction({
+        type: "timeline/toolEdit",
+        id: crypto.randomUUID(),
+        timestamp: Date.now(),
+        params: { edits: cut.edits, label: cut.label },
+      });
+      if (!result.success) throw new AutoEditError(result.error?.message ?? "Não consegui aplicar os cortes.");
+    }
+    report("montagem", 0.6, "Colocando os zooms…");
+    let zooms = 0;
+    for (const window of plan.zooms) {
+      const start = mapThroughCuts(window.start, plan.cuts);
+      const end = mapThroughCuts(window.end, plan.cuts);
+      if (start === null || end === null || end - start < 0.8) continue;
+      const track = host.getProject().timeline.tracks.find((t) => t.id === trackId);
+      // After the jump cuts a sentence spans several clip pieces: punch in on each piece. The
+      // first piece eases in and the last eases out; in between the cut itself hides the change.
+      const pieces = (track?.clips ?? [])
+        .filter((c) => c.startTime < end - 1e-3 && c.startTime + c.duration > start + 1e-3)
+        .sort((a, b) => a.startTime - b.startTime);
+      let ok = pieces.length > 0;
+      for (let p = 0; p < pieces.length; p += 1) {
+        const clip = pieces[p];
+        const a = Math.max(0, start - clip.startTime);
+        const b = Math.min(clip.duration, end - clip.startTime);
+        if (b - a < 0.1) continue;
+        const base = clip.transform?.scale ?? { x: 1, y: 1 };
+        const ease = Math.min(0.25, (b - a) / 4);
+        const firstPiece = p === 0;
+        const lastPiece = p === pieces.length - 1;
+        const frames: Array<[number, number, string]> = [
+          [a, firstPiece ? 1 : style.zoomScale, firstPiece ? "ease-out" : "hold"],
+          ...(firstPiece ? ([[a + ease, style.zoomScale, "ease-out"]] as Array<[number, number, string]>) : []),
+          ...(lastPiece ? ([[b - ease, style.zoomScale, "ease-in-out"], [b, 1, "ease-in-out"]] as Array<[number, number, string]>) : []),
+          ...(!lastPiece ? ([[b, style.zoomScale, "hold"]] as Array<[number, number, string]>) : []),
+        ];
+        for (const [time, factor, easing] of frames) {
+          for (const axis of ["x", "y"] as const) {
+            const res = await executeTool(
+              "add_keyframe",
+              { clipId: clip.id, property: `scale.${axis}`, time: Math.min(clip.duration, Math.max(0, time)), value: base[axis] * factor, easing },
+              host,
+            );
+            ok &&= res.ok;
+          }
+        }
+      }
+      if (ok) zooms += 1;
+    }
+    await host.commitTransaction(handle, "Córtex: cortes e zooms");
+
+    report("montagem", 0.85, "Escrevendo as legendas…");
+    let captions = 0;
+    if (plan.captions.length) {
+      const { style: captionStyle, animation } = captionStyleFor(style);
+      const shift = (t: number) => mapThroughCuts(t, plan.cuts);
+      const added: Subtitle[] = [];
+      for (const cue of plan.captions) {
+        const words = cue.words
+          .map((w) => ({ text: w.text, startTime: shift(w.startTime), endTime: shift(w.endTime) }))
+          .filter((w): w is { text: string; startTime: number; endTime: number } => w.startTime !== null && w.endTime !== null);
+        if (!words.length) continue;
+        const startTime = words[0].startTime;
+        const endTime = Math.max(words[words.length - 1].endTime, startTime + 0.2);
+        added.push({
+          id: `cortex-${crypto.randomUUID()}`,
+          text: cue.text,
+          startTime,
+          endTime,
+          style: captionStyle,
+          words,
+          animationStyle: animation,
+        });
+      }
+      const existing = useProjectStore.getState().project.timeline.subtitles ?? [];
+      const result = await useProjectStore.getState().executeAction({
+        type: "subtitle/setAll",
+        id: crypto.randomUUID(),
+        timestamp: Date.now(),
+        params: { subtitles: [...existing, ...added].sort((a, b) => a.startTime - b.startTime) },
+      });
+      if (!result.success) throw new AutoEditError(result.error?.message ?? "Não consegui adicionar as legendas.");
+      captions = added.length;
+    }
+    report("montagem", 1, "Pronto!");
+    return {
+      durationBefore,
+      durationAfter: useProjectStore.getState().project.timeline.duration,
+      removedSeconds: plan.removedSeconds,
+      pauses: plan.counts.pauses,
+      fillers: plan.counts.fillers,
+      badTakes: plan.counts.badTakes,
+      captions,
+      zooms,
+      ...(decisions.title ? { title: decisions.title } : {}),
+      ...(aiNote ? { aiNote } : {}),
+    };
+  } catch (error) {
+    await host.rollbackTransaction();
+    throw error;
+  } finally {
+    store.endHistoryGroup();
+  }
+}

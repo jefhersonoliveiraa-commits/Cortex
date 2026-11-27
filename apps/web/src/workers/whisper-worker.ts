@@ -8,6 +8,7 @@ import {
   type WhisperModelKey,
 } from "./whisper-models";
 import { ortWasmPathsFor, pickOnnxThreads } from "./whisper-threads";
+import { transcribeInCloud } from "./cloud-transcribe";
 
 const MODEL_HOST = "https://media.openreel.video/models/";
 
@@ -143,6 +144,28 @@ self.onmessage = async (
     ? event.data.model
     : DEFAULT_WHISPER_MODEL;
   try {
+    if (modelKey === "cloud") {
+      // Córtex: nothing to download; the audio is sent in short pieces to /api/transcribe.
+      if (type === "load") {
+        post(requestId, { type: "ready", model: modelKey, backend: "cloud" });
+        return;
+      }
+      if (!audio?.length) throw new Error("O clipe selecionado não tem áudio que dê para ler.");
+      const result = await transcribeInCloud(audio, {
+        endpoint: new URL("/api/transcribe", self.location.origin).toString(),
+        language,
+        onProgress: (progress) => post(requestId, { type: "transcription-progress", progress }),
+      });
+      post(requestId, {
+        type: "result",
+        text: result.text,
+        chunks: result.chunks,
+        words: result.words,
+        model: modelKey,
+        backend: "cloud",
+      });
+      return;
+    }
     const { transcriber, backend } = await loadModel(requestId, modelKey);
     if (type === "load") {
       post(requestId, { type: "ready", model: modelKey, backend });

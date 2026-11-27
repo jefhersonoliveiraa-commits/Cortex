@@ -152,7 +152,8 @@ describe("shared caption session", () => {
     expect(result.current.segments).toHaveLength(0);
     expect(result.current.isTranscribing).toBe(false);
     expect(FakeWorker.instances[0].terminate).toHaveBeenCalledOnce();
-    expect(result.current.workerState).toBe("idle");
+    // Córtex: the default cloud model has nothing to download, so it rests in "ready".
+    expect(result.current.workerState).toBe("ready");
   });
   it("publishes no partial transcript when the worker fails on a later clip", async () => {
     seedDialogue();
@@ -201,6 +202,9 @@ describe("shared caption session", () => {
   });
   it("creates no worker until requested, cancels, and releases the previous resident model", async () => {
     const { result, unmount } = renderHook(() => useAutoCaptions({ clipId: "video" }));
+    // Córtex: the default is the cloud model; this test covers the downloadable local one.
+    act(() => result.current.handleModelChange("accurate"));
+    expect(result.current.workerState).toBe("idle");
     expect(FakeWorker.instances).toHaveLength(0);
     let pending: Promise<void>;
     act(() => { pending = result.current.handlePrepareModel(); });

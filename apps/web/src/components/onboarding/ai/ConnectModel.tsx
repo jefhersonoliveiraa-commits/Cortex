@@ -31,7 +31,7 @@ function inferChoice(): AIProviderChoiceId {
   if (s.provider === "anthropic") return "anthropic";
   if (s.provider === "openai") return "openai";
   const match = AI_PROVIDER_CHOICES.find((c) => c.provider === "compatible" && c.baseUrl === s.baseUrl);
-  return match?.id ?? "anthropic";
+  return match?.id ?? (AI_PROVIDER_CHOICES[0].baseUrl ? "cortex" : "anthropic");
 }
 
 const fieldClass =

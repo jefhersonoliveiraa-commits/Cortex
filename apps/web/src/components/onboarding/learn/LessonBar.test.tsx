@@ -36,7 +36,8 @@ beforeEach(() => {
   window.location.hash = "#/editor";
   useOnboardingStore.getState().reset();
   useOnboardingStore.setState({ currentLesson: undefined, persona: undefined, path: undefined });
-  useAIConnectionStore.setState({ apiKey: "" });
+  // Córtex: the web build connects its free AI by default; these tests start disconnected.
+  useAIConnectionStore.setState({ provider: "openai", baseUrl: "https://api.openai.com/v1", model: "gpt-4o", apiKey: "" });
   keyboardShortcuts.resetAllShortcuts();
   setFixtureProject([]);
 });

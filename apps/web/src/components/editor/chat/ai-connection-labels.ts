@@ -1,15 +1,17 @@
 import { type AIProvider } from "../../../stores/ai-connection-store";
-import { knownModelLabel } from "../../../services/ai-models";
+import { CORTEX_MODEL_ID, isCortexEndpoint, knownModelLabel } from "../../../services/ai-models";
 
 /** Display names never replace the provider's actual model ID. */
 export function aiModelLabel(provider: AIProvider, model: string): string {
   const id = model.trim();
+  if (id === CORTEX_MODEL_ID) return "Gemini grátis";
   return knownModelLabel(provider, id) ?? (id || "Choose a model");
 }
 
 export function aiProviderLabel(provider: AIProvider, baseUrl: string): string {
   if (provider === "anthropic") return "Anthropic";
   if (provider === "openai") return "OpenAI";
+  if (isCortexEndpoint(baseUrl)) return "Córtex IA";
   try {
     const url = new URL(baseUrl);
     if (url.hostname === "openrouter.ai") return "OpenRouter";

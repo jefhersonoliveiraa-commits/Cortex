@@ -28,9 +28,9 @@ export function MobileAISheet({ open, onOpenChange, provider, auxiliary, childre
       style={{ "--mobile-sheet-top": `min(${sheetTop}px, calc(100dvh - 320px))` } as CSSProperties}
       onOpenAutoFocus={event => { event.preventDefault(); contentRef.current?.focus({ preventScroll: true }); }}>
       <div className="mobile-sheet-grabber" aria-hidden><span/></div>
-      <div className="mobile-sheet-heading"><DialogTitle>AI assist</DialogTitle><Button variant="ghost" aria-label="Close AI assist" onClick={() => onOpenChange(false)}>{android ? <MobileEditorIcon name="close" size={20}/> : "Done"}</Button></div>
+      <div className="mobile-sheet-heading"><DialogTitle>Córtex IA</DialogTitle><Button variant="ghost" aria-label="Fechar Córtex IA" onClick={() => onOpenChange(false)}>{android ? <MobileEditorIcon name="close" size={20}/> : "Fechar"}</Button></div>
       <ScrollArea ref={scrollRef} className="mobile-sheet-scroll"><div className="mobile-ai-content">
-        {provider}{auxiliary}<div role="log" aria-label="AI conversation and edit results" aria-live="polite" className="mobile-ai-conversation">{children}</div>
+        {provider}{auxiliary}<div role="log" aria-label="Conversa com a IA e resultados das edições" aria-live="polite" className="mobile-ai-conversation">{children}</div>
         <MobileAIComposer draft={draft} onDraftChange={onDraftChange} open={open}/>
       </div></ScrollArea>
     </DialogContent>
@@ -50,15 +50,15 @@ function MobileAIComposer({ draft, onDraftChange, open }: { draft: string; onDra
     if (useChatStore.getState().messages === before) onDraftChange(current => current || text);
   };
   return <div className="mobile-ai-composer">
-    <div className="mobile-ai-suggestions">{["Add music", "Make it vertical", "Fix the audio", "Add B-roll"].map(text => <Button key={text} variant="secondary" disabled={busy} onClick={() => onDraftChange(text)}>{text}</Button>)}</div>
+    <div className="mobile-ai-suggestions">{["Deixa o vídeo vertical", "Aumenta o volume da voz", "Coloca um título no começo", "Corta os 3 primeiros segundos"].map(text => <Button key={text} variant="secondary" disabled={busy} onClick={() => onDraftChange(text)}>{text}</Button>)}</div>
     <div className="mobile-ai-input">
-      <Textarea aria-label="Describe an edit" placeholder="Describe an edit…" value={draft} rows={1} onChange={event => onDraftChange(event.currentTarget.value)}
+      <Textarea aria-label="Peça uma edição" placeholder="Peça uma edição…" value={draft} rows={1} onChange={event => onDraftChange(event.currentTarget.value)}
         onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }}/>
-      <Button variant="ghost" className="mobile-ai-mic" aria-label={voice.listening ? "Stop speaking" : "Speak your edit"} aria-pressed={voice.listening}
+      <Button variant="ghost" className="mobile-ai-mic" aria-label={voice.listening ? "Parar de ouvir" : "Falar o pedido"} aria-pressed={voice.listening}
         aria-describedby={voiceHint} disabled={busy || !voice.supported} onClick={voice.toggle}><MobileEditorIcon name="mic" size={17}/></Button>
-      <Button className="mobile-ai-send" aria-label={busy ? "Stop AI edit" : "Send"} disabled={!busy && !draft.trim()} onClick={busy ? stop : submit}>{busy ? <Square size={14} className="fill-current"/> : <ArrowUp size={17} strokeWidth={2.2}/>}</Button>
+      <Button className="mobile-ai-send" aria-label={busy ? "Parar a edição da IA" : "Enviar"} disabled={!busy && !draft.trim()} onClick={busy ? stop : submit}>{busy ? <Square size={14} className="fill-current"/> : <ArrowUp size={17} strokeWidth={2.2}/>}</Button>
     </div>
-    <span id={voiceHint} className="sr-only">{voice.supported ? "Uses your browser’s speech recognition. Review the text before sending." : "Speech input is unavailable in this browser. Type your edit instead."}</span>
-    {(voice.listening || voice.error) && <p role={voice.error ? "alert" : "status"} className="mobile-ai-voice-status">{voice.error || "Listening…"}</p>}
+    <span id={voiceHint} className="sr-only">{voice.supported ? "Usa o reconhecimento de voz do navegador. Confira o texto antes de enviar." : "Este navegador não aceita ditado. Digite o pedido."}</span>
+    {(voice.listening || voice.error) && <p role={voice.error ? "alert" : "status"} className="mobile-ai-voice-status">{voice.error || "Ouvindo…"}</p>}
   </div>;
 }

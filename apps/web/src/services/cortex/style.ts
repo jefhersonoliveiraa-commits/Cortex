@@ -1,0 +1,128 @@
+/**
+ * Córtex: "o estilo dela" — the editing preferences the automatic edit follows.
+ *
+ * Saved in this browser (localStorage). Every field has a sensible default so the first
+ * automatic edit already looks like a talking-head video for YouTube/Reels/TikTok.
+ */
+import type { CaptionAnimationStyle, SubtitleStyle } from "@openreel/core";
+
+export type CortexPace = "calmo" | "normal" | "rapido";
+export type CortexCaptionLook = "destaque" | "limpa" | "caixa";
+
+export interface CortexStyle {
+  /** How tight the jump cuts are. */
+  pace: CortexPace;
+  /** Cut "éé", "ahn", "hum"… out of the video. */
+  removeFillers: boolean;
+  /** Ask the AI to drop false starts, repeated takes and mistakes. */
+  removeBadTakes: boolean;
+  captions: boolean;
+  captionLook: CortexCaptionLook;
+  /** Words on screen at once (2–6). */
+  wordsPerCaption: number;
+  captionColor: string;
+  highlightColor: string;
+  uppercase: boolean;
+  zooms: boolean;
+  /** Punch-in scale, 1.05–1.3. */
+  zoomScale: number;
+  /** Free text: how she likes her videos. Sent to the AI with every automatic edit. */
+  notes: string;
+}
+
+export const DEFAULT_CORTEX_STYLE: CortexStyle = {
+  pace: "normal",
+  removeFillers: true,
+  removeBadTakes: true,
+  captions: true,
+  captionLook: "destaque",
+  wordsPerCaption: 3,
+  captionColor: "#ffffff",
+  highlightColor: "#ffd60a",
+  uppercase: false,
+  zooms: true,
+  zoomScale: 1.12,
+  notes: "",
+};
+
+/** Longest silence kept between words, and how much breath is left at each cut (seconds). */
+export const PACE_SETTINGS: Record<CortexPace, { maxPause: number; breath: number }> = {
+  calmo: { maxPause: 0.8, breath: 0.25 },
+  normal: { maxPause: 0.5, breath: 0.16 },
+  rapido: { maxPause: 0.3, breath: 0.08 },
+};
+
+const STORAGE_KEY = "cortex-style";
+
+const clamp = (value: unknown, min: number, max: number, fallback: number): number =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
+
+const color = (value: unknown, fallback: string): string =>
+  typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
+
+/** Accepts anything (old saves, hand edits) and returns a complete, valid style. */
+export function normalizeStyle(raw: unknown): CortexStyle {
+  const value = (raw && typeof raw === "object" ? raw : {}) as Partial<Record<keyof CortexStyle, unknown>>;
+  const d = DEFAULT_CORTEX_STYLE;
+  const pick = <T extends string>(v: unknown, options: readonly T[], fallback: T): T =>
+    options.includes(v as T) ? (v as T) : fallback;
+  const bool = (v: unknown, fallback: boolean) => (typeof v === "boolean" ? v : fallback);
+  return {
+    pace: pick(value.pace, ["calmo", "normal", "rapido"], d.pace),
+    removeFillers: bool(value.removeFillers, d.removeFillers),
+    removeBadTakes: bool(value.removeBadTakes, d.removeBadTakes),
+    captions: bool(value.captions, d.captions),
+    captionLook: pick(value.captionLook, ["destaque", "limpa", "caixa"], d.captionLook),
+    wordsPerCaption: Math.round(clamp(value.wordsPerCaption, 2, 6, d.wordsPerCaption)),
+    captionColor: color(value.captionColor, d.captionColor),
+    highlightColor: color(value.highlightColor, d.highlightColor),
+    uppercase: bool(value.uppercase, d.uppercase),
+    zooms: bool(value.zooms, d.zooms),
+    zoomScale: clamp(value.zoomScale, 1.05, 1.3, d.zoomScale),
+    notes: typeof value.notes === "string" ? value.notes.slice(0, 1200) : d.notes,
+  };
+}
+
+export function loadStyle(): CortexStyle {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return normalizeStyle(raw ? JSON.parse(raw) : null);
+  } catch {
+    return { ...DEFAULT_CORTEX_STYLE };
+  }
+}
+
+export function saveStyle(style: CortexStyle): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeStyle(style)));
+  } catch {
+    // Storage blocked (private mode): the style simply lasts for this visit.
+  }
+}
+
+/** Caption look → engine style + animation. Sized for a vertical 1080×1920 frame. */
+export function captionStyleFor(style: CortexStyle): { style: SubtitleStyle; animation: CaptionAnimationStyle } {
+  const base = {
+    fontFamily: "Montserrat",
+    color: style.captionColor,
+    highlightColor: style.highlightColor,
+    position: "center" as const,
+  };
+  switch (style.captionLook) {
+    case "caixa":
+      return {
+        style: { ...base, fontSize: 30, backgroundColor: "rgba(0, 0, 0, 0.72)", boxPaddingX: 14, boxPaddingY: 6, boxRadius: 10 },
+        animation: "word-highlight",
+      };
+    case "limpa":
+      return {
+        style: { ...base, fontSize: 30, backgroundColor: "transparent", shadowColor: "rgba(0, 0, 0, 0.7)", shadowBlur: 8, shadowOffsetY: 2 },
+        animation: "word-by-word",
+      };
+    default:
+      return {
+        style: { ...base, fontSize: 36, backgroundColor: "transparent", strokeColor: "#000000", strokeWidth: 6 },
+        animation: "word-highlight",
+      };
+  }
+}

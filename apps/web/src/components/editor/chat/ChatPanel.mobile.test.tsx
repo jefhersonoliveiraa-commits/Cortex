@@ -45,7 +45,7 @@ async function seedAppliedTurn() {
 }
 describe("mobile AI sheet", () => {
   it("renders actual completed edits, retains details and undoes the real title in one step", async () => {
-    mount(); await screen.findByRole("dialog",{name:"AI assist"});
+    mount(); await screen.findByRole("dialog",{name:"Córtex IA"});
     const title = await seedAppliedTurn();
     expect(screen.getByRole("button",{name:"View assistant response and edit details"})).toHaveTextContent("Done · 0:00 → 0:03");
     expect(screen.queryByRole("button",{name:"Read text clips"})).toBeNull();
@@ -61,7 +61,7 @@ describe("mobile AI sheet", () => {
     expect(screen.getByRole("button",{name:"Read text clips Done"})).toBeInTheDocument();
   });
   it("protects a later manual edit from the turn Undo control", async () => {
-    mount(); await screen.findByRole("dialog",{name:"AI assist"}); await seedAppliedTurn();
+    mount(); await screen.findByRole("dialog",{name:"Córtex IA"}); await seedAppliedTurn();
     act(() => {
       const store = useProjectStore.getState();
       store.createTextClip(store.project.timeline.tracks[0].id,4,"Manual addition",2);

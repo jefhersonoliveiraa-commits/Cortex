@@ -41,6 +41,7 @@ import { aiModelLabel, aiProviderLabel, isConnectionReady } from "./ai-connectio
 import { ConnectionStatus } from "../AIConnectionStatus";
 import { CHAT_STARTER_PROMPTS } from "../../onboarding/ai/starter-prompts";
 
+import { AutoEditCard } from "../../cortex/AutoEditCard";
 const MobileAISheet = lazy(() => import("../mobile/MobileAISheet").then(module => ({ default: module.MobileAISheet })));
 
 const CoachMarks = lazy(() => import("../../onboarding/ai/CoachMarks"));
@@ -226,7 +227,9 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
     {pendingConfirm && <InlineConfirmCard call={pendingConfirm.call}/>}
     {error && <ChatErrorCard error={error} onDismiss={clearError} onOpenSettings={openSettings} onNewChat={() => { newChat(); setDraft(""); setHistoryOpen(false); }}/>}
   </>;
+  const closeAssistant = () => { if (onClose) onClose(); else useUIStore.getState().setPanelVisible("agentChat", false); };
   const auxiliary = <>
+    {hasOpenProject && <AutoEditCard onReview={phone ? closeAssistant : undefined}/>}
     <div hidden={!sharingOpen} className="max-h-[40%] shrink-0 overflow-y-auto"><EditSharingPanel disabled={busy}/></div>
     {historyOpen && <ChatHistoryPanel projectId={projectId} onClose={() => setHistoryOpen(false)}/>}
   </>;

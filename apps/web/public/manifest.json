@@ -1,12 +1,12 @@
 {
-  "name": "OpenReel",
-  "short_name": "OpenReel",
-  "description": "Professional browser-based video, audio, and photo editing application",
+  "name": "Córtex",
+  "short_name": "Córtex",
+  "description": "Editor de vídeo com IA que corta, legenda e edita o vídeo inteiro para você",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#1C1C1E",
   "theme_color": "#3b82f6",
-  "orientation": "landscape",
+  "orientation": "any",
   "icons": [
     {
       "src": "/icons/icon-192.png",

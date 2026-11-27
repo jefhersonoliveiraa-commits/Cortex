@@ -1,16 +1,16 @@
-name = "openreel"
-compatibility_date = "2024-01-01"
+name = "cortex"
+compatibility_date = "2024-09-23"
 pages_build_output_dir = "dist"
 
-# Cloudflare Pages configuration for OpenReel video editor
-# This app requires special headers for SharedArrayBuffer (used by FFmpeg.wasm)
-# Custom domains:
-# - app.openreel.video opens the standard video editor flow
-# - motion.openreel.video currently falls back to the standard editor while
-#   Motion Creator is disabled in the web app feature configuration
+# Córtex — Cloudflare Pages configuration.
+# The app needs special headers for SharedArrayBuffer (see public/_headers).
+#
+# Workers AI powers /api/transcribe (Whisper). Free daily allocation, no card needed.
+[ai]
+binding = "AI"
 
-[env.production]
-name = "openreel"
-
-[env.preview]
-name = "openreel-preview"
+# Secrets are NOT stored here. Add them in Cloudflare → Pages → cortex → Settings →
+# Variables and Secrets:
+#   GEMINI_API_KEY      (required for the chat / automatic edit)
+#   GEMINI_MODEL        (optional, default "gemini-flash-latest")
+#   CORTEX_ACCESS_CODE  (optional, protects the free quota; open the site once with ?codigo=XXXX)

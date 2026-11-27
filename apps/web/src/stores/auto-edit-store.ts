@@ -1,0 +1,90 @@
+/**
+ * Córtex: state of the automatic edit, outside React so it keeps running when she closes the
+ * AI sheet or rotates the phone. Holds a screen wake lock while it works, because Android may
+ * pause a backgrounded tab in the middle of a 20-minute transcription.
+ */
+import { create } from "zustand";
+import { runAutoEdit, type AutoEditProgress, type AutoEditReport } from "../services/cortex/auto-edit";
+import { loadStyle, saveStyle, type CortexStyle } from "../services/cortex/style";
+import { useProjectStore } from "./project-store";
+
+type Status = "idle" | "running" | "done" | "error";
+
+interface AutoEditState {
+  status: Status;
+  progress: AutoEditProgress | null;
+  report: AutoEditReport | null;
+  error: string | null;
+  style: CortexStyle;
+  setStyle: (style: CortexStyle) => void;
+  start: () => Promise<void>;
+  cancel: () => void;
+  undo: () => Promise<void>;
+  reset: () => void;
+}
+
+let controller: AbortController | null = null;
+
+interface WakeLockSentinelLike {
+  release(): Promise<void>;
+}
+
+async function keepScreenOn(): Promise<WakeLockSentinelLike | null> {
+  try {
+    const nav = navigator as Navigator & { wakeLock?: { request(type: "screen"): Promise<WakeLockSentinelLike> } };
+    return (await nav.wakeLock?.request("screen")) ?? null;
+  } catch {
+    return null; // Not supported or refused: the edit still runs.
+  }
+}
+
+export const useAutoEditStore = create<AutoEditState>((set, get) => ({
+  status: "idle",
+  progress: null,
+  report: null,
+  error: null,
+  style: loadStyle(),
+  setStyle: (style) => {
+    saveStyle(style);
+    set({ style });
+  },
+  start: async () => {
+    if (get().status === "running") return;
+    controller?.abort();
+    controller = new AbortController();
+    const own = controller;
+    set({ status: "running", progress: null, report: null, error: null });
+    const lock = await keepScreenOn();
+    try {
+      const report = await runAutoEdit({
+        style: get().style,
+        signal: own.signal,
+        onProgress: (progress) => {
+          if (controller === own) set({ progress });
+        },
+      });
+      if (controller === own) set({ status: "done", report, progress: null });
+    } catch (error) {
+      if (controller !== own) return;
+      const cancelled = own.signal.aborted || (error instanceof DOMException && error.name === "AbortError");
+      set(
+        cancelled
+          ? { status: "idle", progress: null }
+          : { status: "error", progress: null, error: error instanceof Error ? error.message : "A edição automática falhou." },
+      );
+    } finally {
+      if (controller === own) controller = null;
+      void lock?.release().catch(() => undefined);
+    }
+  },
+  cancel: () => {
+    controller?.abort();
+    controller = null;
+    set({ status: "idle", progress: null });
+  },
+  undo: async () => {
+    await useProjectStore.getState().undo();
+    set({ status: "idle", report: null });
+  },
+  reset: () => set({ status: "idle", report: null, error: null, progress: null }),
+}));

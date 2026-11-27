@@ -7,7 +7,7 @@ import { useTimelineStore } from "../../../stores/timeline-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { loadAudioBuffer } from "../../../utils/load-audio-buffer";
 import { audioBufferToWhisperSamples } from "../../../utils/whisper-audio";
-import { DEFAULT_WHISPER_MODEL, WHISPER_MODELS, isWhisperModelKey, type WhisperModelKey } from "../../../workers/whisper-models";
+import { DEFAULT_WHISPER_MODEL, WHISPER_MODELS, isCloudWhisperModel, isWhisperModelKey, type WhisperModelKey } from "../../../workers/whisper-models";
 import { isDesktopRenderer } from "../../../workers/whisper-threads";
 
 export const CAPTION_STYLE_PRESETS = [
@@ -56,6 +56,8 @@ interface WorkerChunk {
 }
 
 type WorkerState = "idle" | "loading" | "ready";
+/** Córtex: the cloud model has nothing to download, so it rests in "ready". */
+const restingState = (model: WhisperModelKey): WorkerState => (isCloudWhisperModel(model) ? "ready" : "idle");
 interface CaptionAudioSource { clip: Clip; media: MediaItem }
 interface CaptionOwner {
   projectId: string;
@@ -66,7 +68,7 @@ interface CaptionOwner {
 }
 interface CaptionTranscriptSegment extends TranscriptionSegment { sourceClipId?: string }
 
-export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, maxWordsPerLine = 5, initialLanguage = "en", initialStyle = "default", initialHighlightWords, initialRemoveFillers = false, referenceStyles = false, onLanguageChange, onStyleChange }: AutoCaptionOptions) {
+export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, maxWordsPerLine = 5, initialLanguage = "pt", initialStyle = "default", initialHighlightWords, initialRemoveFillers = false, referenceStyles = false, onLanguageChange, onStyleChange }: AutoCaptionOptions) {
   const projectId = useProjectStore((state) => state.project.id);
   const project = useProjectStore((state) => state.project);
   const exporting = useUIStore((state) => state.exportState.isExporting);
@@ -83,7 +85,7 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
   useEffect(() => { setSelectedLanguage(initialLanguage); }, [initialLanguage]);
   useEffect(() => { setSelectedStyle(initialStyle); }, [initialStyle]);
   const workerRef = useRef<Worker | null>(null);
-  const [workerState, setWorkerState] = useState<WorkerState>("idle");
+  const [workerState, setWorkerState] = useState<WorkerState>(() => restingState(DEFAULT_WHISPER_MODEL));
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [progressMessage, setProgressMessage] = useState("");
@@ -94,6 +96,8 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
   const [selectedModel, setSelectedModel] = useState<WhisperModelKey>(
     DEFAULT_WHISPER_MODEL,
   );
+  const selectedModelRef = useRef(selectedModel);
+  selectedModelRef.current = selectedModel;
   const [modelBackends, setModelBackends] = useState<
     Partial<Record<WhisperModelKey, "webgpu" | "wasm">>
   >({});
@@ -129,7 +133,7 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
     void audioContextRef.current?.close().catch(() => undefined);
     audioContextRef.current = null;
     busyRef.current = false;
-    setWorkerState("idle");
+    setWorkerState(restingState(selectedModelRef.current));
     setModelBackends({});
     setIsTranscribing(false);
     setIsAdding(false);
@@ -307,7 +311,7 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
       setError(null);
       setProgress(0);
       setProgressMessage("");
-      setWorkerState("idle");
+      setWorkerState(restingState(value));
     },
     [releaseWorker, selectedModel],
   );
@@ -325,7 +329,7 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
     } catch (reason) {
       if (request !== generation.current) return;
       releaseWorker();
-      setWorkerState("idle");
+      setWorkerState(restingState(selectedModelRef.current));
       setError(
         reason instanceof Error ? reason.message : "Model download failed.",
       );
@@ -457,7 +461,7 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
     } catch (reason) {
       if (request !== generation.current) return;
       ownerRef.current = null;
-      releaseWorker(); setWorkerState("idle"); setModelBackends({});
+      releaseWorker(); setWorkerState(restingState(selectedModelRef.current)); setModelBackends({});
       setError(reason instanceof Error ? reason.message : "Local transcription failed.");
     } finally {
       await audioContext?.close().catch(() => undefined);
@@ -510,6 +514,7 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
 
   const modelStatus = useMemo(() => {
     const model = WHISPER_MODELS[selectedModel];
+    if (isCloudWhisperModel(selectedModel)) return model.description;
     if (workerState === "ready") {
       const backend = modelBackends[selectedModel];
       return `Downloaded and cached${backend ? ` · ${backend === "webgpu" ? "GPU" : "CPU"}` : ""}`;
@@ -535,7 +540,9 @@ export type AutoCaptionControls = ReturnType<typeof useAutoCaptions>;
 
 /** Caption text cleanup only; source audio and cue boundaries stay intact. */
 export function removeCaptionFillers(text: string): string {
-  return text.replace(/(^|[\s,;:—–])(?:um+|uh+)(?=$|[\s,.!?;:—–])/gi, "$1")
+  // English fillers plus the Portuguese ones (éé, ahn, hã, hum). A single "é" is a real word, so
+  // only a stretched "éé" counts.
+  return text.replace(/(^|[\s,;:—–])(?:um+|uh+|é{2,}|e{2,}h*|ah+n+|hã+|hu+m+|hm+)(?=$|[\s,.!?;:—–])/giu, "$1")
     .replace(/\s+([,.!?;:])/g, "$1").replace(/([,;:])(?:\s*[,;:])+/g, "$1").replace(/^[\s,;:—–]+|[\s,;:—–]+$/g, "")
     .replace(/\s+/g, " ").replace(/^[.!?]+$/, "").trim();
 }

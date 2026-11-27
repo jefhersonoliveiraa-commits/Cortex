@@ -1,0 +1,137 @@
+/* Córtex: automatic edit card. Shares the AI sheet's palette: violet for the action that
+   starts AI work, green for finished work, the sheet's greys for everything else. */
+.cortex-auto {
+  --cortex-violet: #8c6eff;
+  --cortex-violet-ink: #ffffff;
+  --cortex-green: #2bd49a;
+  --cortex-surface: var(--bg-2, #24262b);
+  --cortex-line: var(--border, #34363d);
+  --cortex-text: var(--fg, #e8e9ec);
+  --cortex-text-2: var(--fg-2, #c4c6cc);
+  --cortex-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--cortex-line);
+  border-radius: 16px;
+  background: var(--cortex-surface);
+  color: var(--cortex-text);
+}
+.workspace-chat > .cortex-auto { margin: 10px 12px 0; }
+
+.cortex-auto .cortex-auto-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cortex-violet);
+  color: var(--cortex-violet-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  transition: transform 160ms var(--cortex-ease), background-color 160ms ease;
+}
+.cortex-auto .cortex-auto-primary:active:not(:disabled) { transform: scale(0.97); }
+.cortex-auto .cortex-auto-primary:disabled { opacity: 0.5; }
+@media (hover: hover) and (pointer: fine) {
+  .cortex-auto .cortex-auto-primary:hover:not(:disabled) { background: #7d5cff; }
+}
+
+.cortex-auto .cortex-auto-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  transition: transform 160ms var(--cortex-ease);
+}
+.cortex-auto .cortex-auto-secondary:active { transform: scale(0.97); }
+
+.cortex-auto-hint,
+.cortex-auto-note,
+.cortex-auto-suggestion { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--cortex-text-2); }
+.cortex-auto-title { margin: 0; font-size: 15px; font-weight: 650; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.cortex-auto-suggestion strong { color: var(--cortex-text); font-weight: 600; }
+.cortex-auto-error { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgb(240 107 107 / 0.12); color: #ffb3b3; font-size: 13px; line-height: 1.45; }
+
+.cortex-auto .cortex-auto-style-toggle {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 4px;
+  color: var(--cortex-text);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cortex-auto-chevron { transition: transform 200ms var(--cortex-ease); }
+.cortex-auto-style-toggle[aria-expanded="true"] .cortex-auto-chevron { transform: rotate(180deg); }
+
+/* Running */
+.cortex-auto-running,
+.cortex-auto-done { display: flex; flex-direction: column; gap: 12px; }
+.cortex-auto-stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cortex-auto-stages li { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--cortex-text-2); transition: color 200ms ease; }
+.cortex-auto-stages li[data-state="active"] { color: var(--cortex-text); font-weight: 600; }
+.cortex-auto-stages li[data-state="pending"] { color: var(--fg-3, #8b8e96); }
+.cortex-auto-stage-mark {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+.cortex-auto-stages li[data-state="done"] .cortex-auto-stage-mark { border-color: var(--cortex-green); background: var(--cortex-green); color: #062a1d; }
+.cortex-auto-stages li[data-state="active"] .cortex-auto-stage-mark { border-color: var(--cortex-violet); color: var(--cortex-violet); }
+.cortex-auto-progress { height: 4px; }
+.cortex-spin { animation: cortex-spin 700ms linear infinite; }
+@keyframes cortex-spin { to { transform: rotate(360deg); } }
+
+/* Done */
+.cortex-auto-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cortex-auto-results li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.cortex-auto-results svg { color: var(--cortex-green); flex-shrink: 0; }
+.cortex-auto-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cortex-auto[data-status="done"] .cortex-auto-done { animation: cortex-arrive 260ms var(--cortex-ease) both; }
+@keyframes cortex-arrive { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+
+/* Style editor */
+.cortex-style { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+.cortex-style fieldset { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cortex-style legend { padding: 0; margin-bottom: 8px; font-size: 12.5px; font-weight: 600; color: var(--cortex-text-2); }
+.cortex-segment { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 3px; border-radius: 11px; background: var(--bg-3, #2e3036); }
+.cortex-segment > button { min-height: 38px; border-radius: 8px; font-size: 13.5px; font-weight: 550; color: var(--cortex-text-2); }
+.cortex-segment > button[data-state="on"] { background: var(--bg-1, #1c1d21); color: var(--cortex-text); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+.cortex-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; font-size: 14px; }
+.cortex-toggle-row label { flex: 1; }
+.cortex-swatches { display: flex; gap: 10px; }
+.cortex-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  transition: transform 160ms var(--cortex-ease);
+}
+.cortex-swatch:active { transform: scale(0.92); }
+.cortex-swatch[aria-pressed="true"] { border-color: var(--cortex-text); outline: 2px solid var(--cortex-surface); outline-offset: -4px; }
+.cortex-swatch:focus-visible { outline: 2px solid var(--cortex-violet); outline-offset: 2px; }
+.cortex-notes { display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--cortex-text-2); }
+.cortex-notes textarea { font-size: 14px; font-weight: 400; line-height: 1.45; color: var(--cortex-text); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cortex-auto[data-status="done"] .cortex-auto-done { animation: none; }
+  .cortex-auto-chevron, .cortex-auto .cortex-auto-primary, .cortex-swatch { transition: none; }
+}
