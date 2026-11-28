@@ -259,7 +259,7 @@ const TextClipComponentImpl: React.FC<TextClipComponentProps> = ({
           data-timeline-item-id={textClip.id}
           data-clip-kind="text"
           data-timeline-interacting={Boolean(isInteracting)}
-          onPointerDown={touchGesture.bodyPointerDown}
+          onPointerDown={(event) => touchGesture.bodyPointerDown(event, handleMouseDown)}
           onMouseDown={handleMouseDown}
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== " ") return;

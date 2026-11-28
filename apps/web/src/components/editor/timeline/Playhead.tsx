@@ -21,11 +21,12 @@ export const Playhead: React.FC<PlayheadProps> = ({
   phoneHeight = 166,
 }) => {
   const position = useTimelineStore(state => suppliedPosition ?? (phone ? 0 : state.playheadPosition));
-  const pixelPosition = position * pixelsPerSecond - scrollX;
-
-  if (pixelPosition < 0) return null;
-
+  // The phone playhead is fixed at the centre of the view (the timeline scrolls under it),
+  // so it must not take part in the off-screen check: once scrolled, that check hid it.
   if (phone) return <div className="mobile-timeline-playhead" aria-hidden="true" style={{ height: phoneHeight }}><span /></div>;
+
+  const pixelPosition = position * pixelsPerSecond - scrollX;
+  if (pixelPosition < 0) return null;
 
   return (
     <div

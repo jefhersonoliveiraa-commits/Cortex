@@ -147,7 +147,8 @@ const TLTool = ({
   </ShadcnButton>
 );
 
-export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }) => {
+// onOpenMedia stays in the props for callers; the phone "+" now imports directly from the gallery.
+export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
   const compact = useCompactEditor();
   const phone = usePhoneEditor();
   const headerWidth = phone ? 0 : compact ? 108 : 169;
@@ -318,6 +319,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
   const timelineInset = phone ? viewportWidth / 2 : 0;
   const scrollX = viewportScrollX - timelineInset;
   const onPhoneScroll = usePhoneTimeline(phone, tracksRef, pixelsPerSecond, viewportWidth);
+  const phoneImportRef = useRef<HTMLInputElement>(null);
   const [phoneTrackScale, setPhoneTrackScale] = useState(1);
 
   const getTrackHeight = useCallback((id: string, type?: string, name?: string) => {
@@ -340,7 +342,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
   const tool = useEditorWorkspaceStore(s => s.timelineTool);
   const navTools = useTimelineNavTools(tracksRef, !phone);
   const [showLayersPanel, setShowLayersPanel] = useState(false);
-  const [phoneOptionsOpen, setPhoneOptionsOpen] = useState(false);
   const [trackLayerQuery, setTrackLayerQuery] = useState("");
   const [trackLayerFilter, setTrackLayerFilter] =
     useState<TrackLayerFilter>("all");
@@ -1492,14 +1493,16 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
     >
       {!phone && <SequenceTabs />}
       {/* ── Timeline toolbar (mock: 48px line-icon tools + emerald zoom slider) ── */}
-      {phone ? <ShadcnPopover open={phoneOptionsOpen} onOpenChange={setPhoneOptionsOpen}>
-        <PopoverTrigger asChild><ShadcnButton type="button" variant="ghost" size="icon" className="mobile-timeline-add" aria-label="Add media or open timeline tools"><Plus size={20} aria-hidden /></ShadcnButton></PopoverTrigger>
-        <PopoverContent side="bottom" align="end" className="mobile-timeline-options">
-          {onOpenMedia && <ShadcnButton type="button" variant="secondary" className="mobile-timeline-import" onClick={() => { setPhoneOptionsOpen(false); useEditorWorkspaceStore.getState().setSection("media"); onOpenMedia(); }}><Plus size={16} aria-hidden />Add media</ShadcnButton>}
-          <TimelineRangeActions duration={project.timeline.duration} frameRate={project.settings.frameRate} />
-          {timelineToolbar}
-        </PopoverContent>
-      </ShadcnPopover> : timelineToolbar}
+      {phone && <>
+        {/* Córtex: like CapCut, "+" goes straight to the gallery and appends the clips to the video track. */}
+        <ShadcnButton type="button" variant="ghost" size="icon" className="mobile-timeline-add" aria-label="Adicionar vídeo ou foto ao final" onClick={() => phoneImportRef.current?.click()}><Plus size={20} aria-hidden /></ShadcnButton>
+        <input ref={phoneImportRef} type="file" accept="video/*,image/*,audio/*" multiple hidden onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = "";
+          if (files.length) void appendFootageFromGallery(files);
+        }} />
+      </>}
+      {!phone && timelineToolbar}
 
       <div
         ref={containerRef}
@@ -1618,8 +1621,10 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
             {...navTools.handlers}
             className="workspace-timeline-scroll flex-1 bg-background relative overflow-auto custom-scrollbar"
             onScroll={(e) => {
-              setScrollX(e.currentTarget.scrollLeft);
+              // Phone first: it must claim the gesture before setScrollX notifies the store,
+              // or the playhead-follow subscriber snaps the finger's scroll back.
               onPhoneScroll(e.currentTarget.scrollLeft);
+              setScrollX(e.currentTarget.scrollLeft);
               const nextScrollTop = e.currentTarget.scrollTop;
               const headers = trackHeadersRef.current;
               if (headers && Math.abs(headers.scrollTop - nextScrollTop) > 0.5) {
@@ -1869,8 +1874,28 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
           phoneHeight={Math.max(166, totalTracksHeight + 6)}
         />
       </div>
-      {phone && project.timeline.duration > 0 && selectedClipIds.length === 0 && <div className="mobile-timeline-hint" style={{ top: Math.max(200, totalTracksHeight + 40) }}>Tap a clip to edit it · Pinch to zoom</div>}
+      {phone && project.timeline.duration > 0 && selectedClipIds.length === 0 && <>
+        {/* Córtex: CapCut-style lanes under the video to add music or text straight from the timeline. */}
+        <div className="mobile-timeline-shortcuts" style={{ top: totalTracksHeight + 30 }}>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("cortex:open-tool", { detail: "audio" }))}><Plus size={14} aria-hidden />Áudio</button>
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("cortex:open-tool", { detail: "text" }))}><Plus size={14} aria-hidden />Texto</button>
+        </div>
+        <div className="mobile-timeline-hint" style={{ top: Math.max(200, totalTracksHeight + 130) }}>Arraste para andar · Segure um clipe para mover · Pince para zoom</div>
+      </>}
       {!compact && <StereoOutputMeters />}
     </div>
   );
 };
+
+/** Phone "+": import from the gallery and append to the end of the video track. */
+async function appendFootageFromGallery(files: File[]): Promise<void> {
+  const ids: string[] = [];
+  for (const file of files) {
+    const result = await useProjectStore.getState().importMedia(file);
+    if (result?.success && result.actionId) ids.push(result.actionId);
+    else toast.error(`Não deu para importar ${file.name}`, result?.error?.message);
+  }
+  if (!ids.length) return;
+  const { placeFootageOnTimeline } = await import("../../services/cortex/place-footage");
+  await placeFootageOnTimeline(ids);
+}

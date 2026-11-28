@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 
 import { getPlaybackBridge } from "../../../bridges/playback-bridge";
 import { useTimelineStore, ZOOM_PRESETS } from "../../../stores/timeline-store";
 import { useUIStore } from "../../../stores/ui-store";
+import { useProjectStore } from "../../../stores/project-store";
 
 /** Keep the phone's centered view separate from the desktop's scroll and zoom. */
 export function usePhoneTimeline(
@@ -41,6 +42,9 @@ export function usePhoneTimeline(
   }, [phone, viewport, endScroll]);
 
   useLayoutEffect(() => {
+    // Only a moved playhead or a new zoom repositions the phone view. Any other store
+    // update (scrollX, viewport size, selection) used to snap a dragging finger back.
+    let last = { playhead: Number.NaN, zoom: Number.NaN };
     const follow = () => {
       const element = viewport.current;
       if (!element) return;
@@ -48,6 +52,8 @@ export function usePhoneTimeline(
       const target = state.playheadPosition * state.pixelsPerSecond;
       if (phone) {
         if (scrolling.current || pinching.current) return;
+        if (state.playheadPosition === last.playhead && state.pixelsPerSecond === last.zoom) return;
+        last = { playhead: state.playheadPosition, zoom: state.pixelsPerSecond };
         element.scrollLeft = target;
         if (Math.abs(state.scrollX - target) > 0.5) state.setScrollX(target);
       } else if (state.playbackState === "playing") {
@@ -87,11 +93,18 @@ export function usePhoneTimeline(
       if (viewport.current) viewport.current.scrollLeft = state.playheadPosition * state.pixelsPerSecond;
       return;
     }
+    // Like CapCut, the playhead stops at the last frame: scrolling past the end pins it there.
+    const end = useProjectStore.getState().project.timeline.duration;
+    let time = left / state.pixelsPerSecond;
+    if (end > 0 && time > end) {
+      time = end;
+      if (viewport.current) viewport.current.scrollLeft = end * state.pixelsPerSecond;
+    }
     if (!scrolling.current) {
       scrolling.current = true;
       getPlaybackBridge().startScrubbing();
     }
-    getPlaybackBridge().scrubTo(left / state.pixelsPerSecond);
+    getPlaybackBridge().scrubTo(time);
     if (scrubEnd.current !== null) clearTimeout(scrubEnd.current);
     // Includes inertial scrolling after the finger lifts.
     scrubEnd.current = setTimeout(endScroll, 120);

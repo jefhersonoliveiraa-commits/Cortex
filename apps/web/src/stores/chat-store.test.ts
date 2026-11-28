@@ -465,7 +465,7 @@ describe("chat-store", () => {
     }));
     await store().send("add transition");
     expect(store().messages.at(-1)?.toolCalls[0].status).toBe("error");
-    expect(store().messages.at(-1)?.text).toContain("No edits were applied");
+    expect(store().messages.at(-1)?.text).toContain("Nada foi alterado no vídeo");
   });
 
   it("gates destructive calls through pendingConfirm", async () => {
@@ -761,7 +761,7 @@ describe("chat-store", () => {
     }));
     await store().send("add transition");
     expect(store().messages.at(-1)?.toolCalls[0].status).toBe("error");
-    expect(store().messages.at(-1)?.text).toContain("No edits were applied");
+    expect(store().messages.at(-1)?.text).toContain("Nada foi alterado no vídeo");
   });
 
   it("gates destructive calls through pendingConfirm", async () => {

@@ -91,10 +91,26 @@ describe("/api/ai", () => {
       params: { path: ["chat", "completions"] },
     });
     expect(res.status).toBe(200);
+    // Whitespace keep-alive bytes come first; the body is still valid JSON.
+    expect(JSON.parse(await res.text())).toEqual({ choices: [] });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
     expect(init.headers.Authorization).toBe("Bearer k-123");
-    expect(init.body).toBe('{"model":"gemini-flash-latest","messages":[]}');
+    expect(init.body).toBe('{"reasoning_effort":"low","model":"gemini-flash-latest","messages":[]}');
+  });
+
+  it("reports Gemini errors inside the already-open reply", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('[{"error":{"code":400,"message":"Too many tools"}}]', { status: 400 })));
+    const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { GEMINI_API_KEY: "k" }, params: { path: ["chat", "completions"] } });
+    expect(JSON.parse(await res.text())).toEqual({ error: { message: "Too many tools", code: 400 } });
+  });
+
+  it("keeps an explicit reasoning level and passes streams straight through", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("data: [DONE]\n\n", { status: 200, headers: { "Content-Type": "text/event-stream" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","stream":true,"reasoning_effort":"high"}'), env: { GEMINI_API_KEY: "k" }, params: { path: ["chat", "completions"] } });
+    expect(await res.text()).toBe("data: [DONE]\n\n");
+    expect(fetchMock.mock.calls[0][1].body).toBe('{"model":"gemini-flash-latest","stream":true,"reasoning_effort":"high"}');
   });
 
   it("explains a missing key instead of failing silently", async () => {

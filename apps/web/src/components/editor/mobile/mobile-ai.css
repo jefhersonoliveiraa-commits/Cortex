@@ -42,7 +42,8 @@
 
 /* Córtex: 44px touch targets (WCAG 2.5.5) without making the controls look heavier,
    a visible focus ring on the composer, and press feedback on what she taps most. */
-.mobile-ai-sheet .mobile-sheet-heading > button { position: relative; }
+/* iOS keeps its absolutely placed "Fechar"; only the static Android button needs a positioned box for the hit area. */
+.mobile-ai-sheet[data-platform="android"] .mobile-sheet-heading > button { position: relative; }
 .mobile-ai-sheet .mobile-sheet-heading > button::after,
 .mobile-ai-sheet .mobile-ai-input > button::after,
 .mobile-ai-sheet .mobile-ai-suggestions > button::after,

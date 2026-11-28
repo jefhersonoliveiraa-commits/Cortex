@@ -1577,3 +1577,18 @@ Add marker ⇒ Adicionar marcador
 {0} silences found in {1} ⇒ {0} silêncios encontrados em {1}
 ~{0} seconds ⇒ ~{0} segundos
 ~{0} minutes ⇒ ~{0} minutos
+Loading ⇒ Carregando
+Updating preview… ⇒ Atualizando a prévia…
+Move selected clip ⇒ Mover clipe selecionado
+Mover selected clip ⇒ Mover clipe selecionado
+Drag to move clip ⇒ Arraste para mover o clipe
+Resize clip from {0} ⇒ Redimensionar pelo canto: {0}
+Drag to resize from {0} ⇒ Arraste para redimensionar
+bottom ⇒ embaixo
+top ⇒ em cima
+left ⇒ esquerda
+right ⇒ direita
+bottom left ⇒ embaixo à esquerda
+bottom right ⇒ embaixo à direita
+top left ⇒ em cima à esquerda
+top right ⇒ em cima à direita

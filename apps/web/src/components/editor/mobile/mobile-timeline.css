@@ -57,3 +57,12 @@
 .mobile-track-layers-popover [data-track-layer-actions] { flex: 0 0 100%; flex-wrap: wrap; opacity: 1; }
 .mobile-timeline-advanced-popover .workspace-timeline-advanced { max-width: 100%; padding: 0; overflow: visible; }
 .mobile-timeline-advanced-popover .workspace-timeline-advanced .ml-auto { margin-left: 0; flex-wrap: wrap; gap: 8px; }
+/* Córtex: a clip lifted by press-and-hold reads as picked up, like CapCut. */
+.editor-phone [data-phone-track] [data-timeline-clip].cursor-grabbing { box-shadow: 0 10px 28px #000c; outline: 2px solid #fff; outline-offset: 0; }
+/* "+ Áudio" / "+ Texto" lanes start at the playhead, like CapCut's empty audio/text rows. */
+.mobile-timeline-shortcuts { position: absolute; left: calc(50% + 6px); right: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 40; pointer-events: none; }
+.mobile-timeline-shortcuts > button { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px dashed #3a3d44; border-radius: 8px; background: #16171b; color: #c4c6cc; font: 600 13px/1 inherit; width: max-content; transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), border-color 160ms ease; }
+.mobile-timeline-shortcuts > button { position: relative; }
+.mobile-timeline-shortcuts > button::after { content: ""; position: absolute; inset: -4px; }
+.mobile-timeline-shortcuts > button:active { transform: scale(0.97); border-color: #8c6eff; }
+@media (prefers-reduced-motion: reduce) { .mobile-timeline-shortcuts > button { transition: none; } }

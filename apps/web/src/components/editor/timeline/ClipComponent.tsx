@@ -797,6 +797,45 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
       // re-renders the whole timeline (about 25 ms at 400 clips, a ~58 ms frame with the drop's). Companions and
       // batches still need the queued move: it is the only one that moves them.
       const lone = !batchDragSnapshotRef.current && multiDragSnapshotRef.current.length === 0;
+      // Córtex (phone): the video track is magnetic, like CapCut's main track. Dropping a clip
+      // re-orders it between its neighbours and closes the gaps instead of overwriting the clip
+      // it lands on (which silently cut seconds out of her video).
+      const magneticOrigins = dragOriginsRef.current;
+      if (
+        lone && magneticOrigins && track.type === "video" && (targetTrackId ?? track.id) === track.id
+        && clipRef.current?.closest(".editor-phone")
+      ) {
+        dragOriginsRef.current = null;
+        const live = useProjectStore.getState().project.timeline.tracks.find((t) => t.id === track.id);
+        const others = (live?.clips ?? [])
+          .filter((c) => c.id !== clip.id)
+          .map((c) => ({ id: c.id, duration: c.duration, startTime: magneticOrigins.get(c.id)?.startTime ?? c.startTime }))
+          .sort((x, y) => x.startTime - y.startTime);
+        // Where the finger is decides the slot (a long clip's own midpoint would rarely pass a neighbour's).
+        const laneRect = clipRef.current?.parentElement?.getBoundingClientRect();
+        const fingerTime = upEvent && laneRect && pixelsPerSecond > 0
+          ? (upEvent.clientX - laneRect.left) / pixelsPerSecond
+          : time + clip.duration / 2;
+        const index = others.filter((o) => o.startTime + o.duration / 2 < fingerTime).length;
+        const order = [...others.slice(0, index), { id: clip.id, duration: clip.duration, startTime: time }, ...others.slice(index)];
+        const origin = Math.min(magneticOrigins.get(clip.id)?.startTime ?? 0, ...others.map((o) => o.startTime));
+        let cursor = Math.max(0, origin);
+        const moves = order.map((item) => { const move = { clipId: item.id, startTime: cursor }; cursor += item.duration; return move; });
+        try {
+          const result = await useProjectStore.getState().moveClips(moves, { coalesceKey: dragBatchKey });
+          if (!result.success) await restoreClipOrigins(magneticOrigins);
+        } catch {
+          await restoreClipOrigins(magneticOrigins);
+        }
+        await closeDragGroup();
+        setIsDragging(false);
+        setDragYOffset(0);
+        setIsInvalidDrop(false);
+        onSnapIndicator(null);
+        multiDragSnapshotRef.current = [];
+        batchDragSnapshotRef.current = null;
+        return;
+      }
       if (!lone) pendingCommit?.();
       // The batched path is queued off the gesture; the single-clip path must not yield here (a yield lets the
       // drag's history group close before the final move lands).
@@ -1042,7 +1081,7 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
           data-track-badge={trackBadge}
           data-track-role={track.role}
           data-locked={track.locked}
-          onPointerDown={touchGesture.bodyPointerDown}
+          onPointerDown={(event) => touchGesture.bodyPointerDown(event, handleMouseDown)}
           onMouseDown={handleMouseDown}
           onKeyDown={(event) => {
             if (track.locked || (event.key !== "Enter" && event.key !== " ")) return;

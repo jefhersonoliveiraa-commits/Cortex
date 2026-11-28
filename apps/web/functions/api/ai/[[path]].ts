@@ -22,13 +22,16 @@ interface Context {
   request: Request;
   env: Env;
   params: { path?: string | string[] };
+  waitUntil?: (promise: Promise<unknown>) => void;
 }
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const DEFAULT_MODEL = "gemini-flash-latest";
 const PUBLIC_MODEL = "cortex";
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
-const TIMEOUT_MS = 120_000;
+const TIMEOUT_MS = 150_000;
+/** iPhone Safari drops a request that gets no bytes for ~60 s; Gemini can think longer than that. */
+const KEEP_ALIVE_MS = 8_000;
 
 export function resolveModel(env: Env): string {
   const configured = env.GEMINI_MODEL?.trim();
@@ -43,7 +46,30 @@ export function rewriteModel(body: string, model: string): string {
   return body.replace(/"model"\s*:\s*"[^"]*"/, `"model":"${model}"`);
 }
 
-export const onRequest = async ({ request, env, params }: Context): Promise<Response> => {
+/**
+ * Ask for light thinking unless the editor chose a level: editing turns are tool calls, and
+ * deep thinking mostly adds the latency that made phones give up on the request.
+ */
+export function withLightReasoning(body: string): string {
+  if (/"reasoning_effort"\s*:/.test(body)) return body;
+  return body.replace(/^\s*\{/, '{"reasoning_effort":"low",');
+}
+
+/** Gemini errors come as {error:{...}} or [{error:{...}}]; keep only a safe message and code. */
+export function upstreamError(status: number, text: string): { error: { message: string; code: number } } {
+  let message = "";
+  try {
+    const parsed = JSON.parse(text) as unknown;
+    const first = Array.isArray(parsed) ? parsed[0] : parsed;
+    const inner = first && typeof first === "object" ? (first as { error?: { message?: unknown } }).error : undefined;
+    if (inner && typeof inner.message === "string") message = inner.message.slice(0, 300);
+  } catch { /* not JSON */ }
+  if (status === 429) message = "A cota grátis da IA acabou por agora. Espere um minuto e tente de novo.";
+  return { error: { message: message || `O Gemini respondeu com erro ${status}.`, code: status } };
+}
+
+export const onRequest = async (context: Context): Promise<Response> => {
+  const { request, env, params } = context;
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(request) });
   }
@@ -79,21 +105,72 @@ export const onRequest = async ({ request, env, params }: Context): Promise<Resp
     return jsonResponse({ error: { message: "Pedido grande demais." } }, 413, request);
   }
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(`${GEMINI_BASE}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-      body: rewriteModel(body, resolveModel(env)),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-  } catch {
-    return jsonResponse({ error: { message: "Não foi possível falar com o Gemini." } }, 502, request);
+  const outgoing = withLightReasoning(rewriteModel(body, resolveModel(env)));
+
+  // Streaming replies (SSE) already send bytes early; pass them straight through.
+  if (/"stream"\s*:\s*true/.test(body)) {
+    let upstream: Response;
+    try {
+      upstream = await fetch(`${GEMINI_BASE}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: outgoing,
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+    } catch {
+      return jsonResponse({ error: { message: "Não foi possível falar com o Gemini." } }, 502, request);
+    }
+    const headers = new Headers(corsHeaders(request));
+    headers.set("Content-Type", upstream.headers.get("Content-Type") ?? "text/event-stream");
+    return new Response(upstream.body, { status: upstream.status, headers });
   }
 
+  // JSON replies: answer at once and trickle whitespace (valid before JSON) until Gemini is done,
+  // so the phone's browser sees a live connection. Errors arrive as {"error":{message,code}}
+  // inside the 200, because the status line is already sent.
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  const encoder = new TextEncoder();
+  const work = (async () => {
+    const keepAlive = setInterval(() => { void writer.write(encoder.encode(" ")).catch(() => undefined); }, KEEP_ALIVE_MS);
+    try {
+      await writer.write(encoder.encode(" "));
+      let upstream: Response;
+      try {
+        upstream = await fetch(`${GEMINI_BASE}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: outgoing,
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        });
+      } catch {
+        clearInterval(keepAlive);
+        await writer.write(encoder.encode(JSON.stringify({ error: { message: "A IA demorou demais para responder. Tente de novo.", code: 504 } })));
+        return;
+      }
+      clearInterval(keepAlive);
+      if (!upstream.ok || !upstream.body) {
+        await writer.write(encoder.encode(JSON.stringify(upstreamError(upstream.status, await upstream.text()))));
+        return;
+      }
+      // Copy chunk by chunk: no decoding or parsing, which keeps this inside the CPU budget.
+      const reader = upstream.body.getReader();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        await writer.write(value);
+      }
+    } finally {
+      clearInterval(keepAlive);
+      await writer.close().catch(() => undefined);
+    }
+  })();
+  // Called on the context object: a detached waitUntil throws "Illegal invocation" in Workers.
+  context.waitUntil?.(work);
+
   const headers = new Headers(corsHeaders(request));
-  headers.set("Content-Type", upstream.headers.get("Content-Type") ?? "application/json");
-  const retryAfter = upstream.headers.get("Retry-After");
-  if (retryAfter) headers.set("Retry-After", retryAfter);
-  return new Response(upstream.body, { status: upstream.status, headers });
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "no-store");
+  headers.set("X-Cortex-Keepalive", "1");
+  return new Response(readable, { status: 200, headers });
 };

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button, Dialog, DialogContent, DialogDescription, DialogTitle, Input } from "@openreel/ui";
 import { getMediaItemCapabilities } from "@openreel/core";
 import { useProjectStore } from "../../../stores/project-store";
@@ -125,7 +125,18 @@ export function MobileEditorTools({ onPanel }: { onPanel: (panel: CompactPanel) 
       return;
     }
     if (id === "split" || id === "delete" || id === "duplicate") void runEdit(id);
-  };
+  };  // Córtex: shortcuts drawn on the timeline (e.g. "+ Áudio") open the same tools as the dock.
+  const onToolRef = useRef(onTool);
+  onToolRef.current = onTool;
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<MobileToolId>).detail;
+      if (id) onToolRef.current(id);
+    };
+    window.addEventListener("cortex:open-tool", open);
+    return () => window.removeEventListener("cortex:open-tool", open);
+  }, []);
+
   const runEdit = async (operation: "split" | "delete" | "duplicate") => {
     const ui = useUIStore.getState(), timeline = useTimelineStore.getState();
     const currentIds = ui.getSelectedClipIds();

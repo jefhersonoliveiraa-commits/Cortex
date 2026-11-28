@@ -35,7 +35,7 @@ function extractUpstreamMessage(raw: string): string | null {
 }
 
 function formatChatError(rawError: string): ChatErrorPresentation {
-  const raw = rawError.trim() || "The AI request failed.";
+  const raw = rawError.trim() || "O pedido para a IA falhou.";
   const upstream = extractUpstreamMessage(raw);
   const status = Number(raw.match(/\b([45]\d{2})\b/)?.[1] ?? 0);
   const searchable = `${raw} ${upstream ?? ""}`.toLowerCase();
@@ -49,38 +49,37 @@ function formatChatError(rawError: string): ChatErrorPresentation {
     )
   ) {
     return {
-      title: "Authentication failed",
+      title: "A IA recusou o acesso",
       message:
         upstream ??
-        "The endpoint rejected the API key. Check the session key and try again.",
+        "A IA recusou a chave de acesso. Feche e abra o site de novo; se continuar, a chave do Gemini no Cloudflare precisa ser conferida.",
       action: "ai-editor",
-      actionLabel: "Check API key",
+      actionLabel: "Configurações da IA",
       details,
     };
   }
 
   if (status === 429 || /rate limit|too many requests|quota/.test(searchable)) {
     return {
-      title: "Rate limit reached",
+      title: "A IA está ocupada",
       message:
         upstream ??
-        "The endpoint is receiving too many requests. Wait a moment and try again.",
+        "Muitos pedidos seguidos ou a cota grátis acabou por agora. Espere um minuto e tente de novo.",
       action: null,
       details,
     };
   }
 
   if (
-    /cors|failed to fetch|network error|could not reach|connection refused|load failed/.test(
+    /cors|failed to fetch|network error|could not reach|could not be reached|connection refused|load failed|conexão|demorou/.test(
       searchable,
     )
   ) {
     return {
-      title: "Couldn’t reach the endpoint",
+      title: "A conexão com a IA caiu",
       message:
-        "Check the host URL and confirm the endpoint is online. In a browser, the host must also allow CORS requests from OpenReel.",
-      action: "ai-editor",
-      actionLabel: "Check endpoint",
+        "Isso costuma acontecer com internet instável ou quando o pedido é grande. Tente de novo; se repetir, peça uma coisa de cada vez.",
+      action: null,
       details: raw,
     };
   }
@@ -91,12 +90,12 @@ function formatChatError(rawError: string): ChatErrorPresentation {
     )
   ) {
     return {
-      title: "Conversation is too long",
+      title: "A conversa ficou longa demais",
       message:
         upstream ??
-        "This model cannot fit the full conversation. Start a new chat and continue there.",
+        "A IA não consegue ler a conversa inteira. Comece uma conversa nova e continue por lá.",
       action: "new-chat",
-      actionLabel: "Start new chat",
+      actionLabel: "Nova conversa",
       details,
     };
   }
@@ -106,12 +105,12 @@ function formatChatError(rawError: string): ChatErrorPresentation {
     /model.+not found|unknown model|does not exist/.test(searchable)
   ) {
     return {
-      title: "Model or route not found",
+      title: "Serviço da IA não encontrado",
       message:
         upstream ??
-        "Check that the base URL and model ID match what the endpoint exposes.",
+        "O serviço da IA não respondeu nesse endereço. Atualize a página e tente de novo.",
       action: "ai-editor",
-      actionLabel: "Check endpoint",
+      actionLabel: "Configurações da IA",
       details,
     };
   }
@@ -121,18 +120,17 @@ function formatChatError(rawError: string): ChatErrorPresentation {
       searchable,
     )
   ) {
-    const keyIssue = /secure storage|unlock|api key/.test(searchable);
     return {
-      title: "AI setup needed",
+      title: "A IA precisa ser configurada",
       message: upstream ?? raw,
       action: "ai-editor",
-      actionLabel: keyIssue ? "Check API key" : "Open AI settings",
+      actionLabel: "Configurações da IA",
       details,
     };
   }
 
   return {
-    title: "AI request failed",
+    title: "A IA não conseguiu terminar",
     message: upstream ?? raw,
     action: null,
     details,
@@ -171,8 +169,8 @@ export function ChatErrorCard({
         </div>
         <Button
           type="button"
-          aria-label="Dismiss error"
-          title="Dismiss error"
+          aria-label="Fechar aviso"
+          title="Fechar aviso"
           size="icon-sm"
           variant="ghost"
           onClick={onDismiss}

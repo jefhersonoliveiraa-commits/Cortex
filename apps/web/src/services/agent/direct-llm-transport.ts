@@ -31,12 +31,20 @@ export function makeDirectBYOKClient(options: DirectConnection): LLMClient {
     } catch (error) {
       if (options.signal?.aborted) throw error;
       if (isOllamaEndpoint(baseUrl)) throw new Error(OLLAMA_ORIGINS_HINT);
+      if (sameOrigin(baseUrl)) throw new Error("A conexão com a IA do Córtex caiu. Confira a internet e tente de novo.");
       throw new Error("The model endpoint could not be reached. Check its URL and browser CORS support. No proxy or security bypass is used.");
     }
     // Never include upstream response bodies: providers can echo credentials.
     if (!res.ok) throw new LLMHttpError(`Model endpoint returned HTTP ${res.status}. Check the key, model ID and provider settings.`, res.status, parseRetryAfterMs(res.headers.get("retry-after")));
     let raw: unknown;
     try { raw = await res.json(); } catch { throw new Error("The endpoint returned invalid JSON. Check the API adapter and endpoint."); }
+    // Córtex's own endpoint answers 200 at once (to keep phones connected) and reports a
+    // late Gemini failure as {"error":{message,code}}; surface it like an HTTP error.
+    if (raw && typeof raw === "object" && !("choices" in raw) && "error" in raw) {
+      const error = (raw as { error?: { message?: unknown; code?: unknown } }).error;
+      const code = typeof error?.code === "number" ? error.code : 502;
+      throw new LLMHttpError(typeof error?.message === "string" && error.message ? error.message : `A IA respondeu com erro ${code}.`, code);
+    }
     if (!raw || typeof raw !== "object" || (provider === "openai" && !("choices" in raw)) || (provider === "anthropic" && !("content" in raw))) throw new Error("The endpoint returned an unsupported response. Choose the correct API adapter and a tool-capable model.");
     return raw;
   }, { signal: options.signal, retries: 2 });

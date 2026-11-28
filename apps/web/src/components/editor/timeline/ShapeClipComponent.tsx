@@ -275,7 +275,7 @@ const ShapeClipComponentImpl: React.FC<ShapeClipComponentProps> = ({
           data-timeline-item-id={shapeClip.id}
           data-clip-kind="graphic"
           data-timeline-interacting={Boolean(isInteracting)}
-          onPointerDown={touchGesture.bodyPointerDown}
+          onPointerDown={(event) => touchGesture.bodyPointerDown(event, handleMouseDown)}
           onMouseDown={handleMouseDown}
           onKeyDown={(event) => {
             if (event.key !== "Enter" && event.key !== " ") return;

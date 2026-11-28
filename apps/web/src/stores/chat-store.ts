@@ -342,7 +342,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set((state) => ({
       messages: state.messages.map((message) => {
         if (message.id !== assistantId) return message;
-        const finalText = wasAborted ? "Cancelled. Pending edits were discarded." : !result.committed ? "The turn failed. No edits were applied." : result.text || message.text;
+        const finalText = wasAborted ? "Cancelado. Nenhuma edição foi aplicada." : !result.committed ? "Não deu certo desta vez. Nada foi alterado no vídeo." : result.text || message.text;
         const emptyNotice =
           !finalText && result.stoppedReason === "end_turn"
             ? message.toolCalls.length > 0
@@ -565,3 +565,17 @@ export const useChatStore = create<ChatState>((set, get) => ({
     });
   },
 }));
+
+// Córtex: the conversation belongs to the open project. ChatPanel only rebinds while it is
+// mounted, so on a phone a new project could still show the previous project's chat the first
+// time the AI was opened. Follow every project switch here instead.
+let boundProject: string | null | undefined;
+// (Some unit tests replace the project store with a plain getter.)
+if (typeof useProjectStore.subscribe === "function") {
+  useProjectStore.subscribe((state) => {
+    const projectId = state.hasOpenProject ? state.project.id : null;
+    if (projectId === boundProject) return;
+    boundProject = projectId;
+    if (useChatStore.getState().projectId !== projectId) useChatStore.getState().setProjectContext(projectId);
+  });
+}
