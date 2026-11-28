@@ -320,6 +320,9 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
   const scrollX = viewportScrollX - timelineInset;
   const onPhoneScroll = usePhoneTimeline(phone, tracksRef, pixelsPerSecond, viewportWidth);
   const phoneImportRef = useRef<HTMLInputElement>(null);
+  const pendingScrollX = useRef<number | null>(null);
+  const scrollFrame = useRef<number | null>(null);
+  useEffect(() => () => { if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current); }, []);
   const [phoneTrackScale, setPhoneTrackScale] = useState(1);
 
   const getTrackHeight = useCallback((id: string, type?: string, name?: string) => {
@@ -1624,7 +1627,14 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
               // Phone first: it must claim the gesture before setScrollX notifies the store,
               // or the playhead-follow subscriber snaps the finger's scroll back.
               onPhoneScroll(e.currentTarget.scrollLeft);
-              setScrollX(e.currentTarget.scrollLeft);
+              if (phone) {
+                // Córtex: one timeline render per frame while a finger drags (scroll fires more often).
+                pendingScrollX.current = e.currentTarget.scrollLeft;
+                if (scrollFrame.current === null) scrollFrame.current = requestAnimationFrame(() => {
+                  scrollFrame.current = null;
+                  if (pendingScrollX.current !== null) setScrollX(pendingScrollX.current);
+                });
+              } else setScrollX(e.currentTarget.scrollLeft);
               const nextScrollTop = e.currentTarget.scrollTop;
               const headers = trackHeadersRef.current;
               if (headers && Math.abs(headers.scrollTop - nextScrollTop) > 0.5) {

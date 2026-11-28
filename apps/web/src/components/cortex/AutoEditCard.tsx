@@ -145,6 +145,7 @@ function DoneView({ onReview }: { onReview?: () => void }) {
         </p>
       )}
       {report.aiNote && <p className="cortex-auto-note">{report.aiNote}</p>}
+      {report.aiCuts.length > 0 && <AiCutsReview cuts={report.aiCuts} />}
       <div className="cortex-auto-actions">
         <Button variant="secondary" className="cortex-auto-secondary" onClick={() => void useAutoEditStore.getState().undo()}>
           <Undo2 size={16} aria-hidden />
@@ -163,6 +164,34 @@ function DoneView({ onReview }: { onReview?: () => void }) {
     </div>
   );
 }
+
+/** What the AI took out, in her words, with a one-tap way back for each. */
+function AiCutsReview({ cuts }: { cuts: NonNullable<ReturnType<typeof useAutoEditStore.getState>["report"]>["aiCuts"] }) {
+  const restoring = useAutoEditStore((s) => s.restoring);
+  return (
+    <details className="cortex-auto-cuts">
+      <summary>O que a IA tirou ({cuts.length})</summary>
+      <p className="cortex-auto-hint">Se algum corte levou fala boa, toque em “Trazer de volta”.</p>
+      <ul>
+        {cuts.map((cut) => (
+          <li key={cut.index}>
+            <div>
+              <span className="cortex-auto-cut-time">{clock(cut.at)} · {cut.seconds.toFixed(1)} s</span>
+              <q>{cut.text}</q>
+              {cut.reason && <small>{cut.reason}</small>}
+            </div>
+            <Button variant="secondary" disabled={restoring !== null} aria-busy={restoring === cut.index}
+              onClick={() => void useAutoEditStore.getState().restoreCut(cut.index)}>
+              {restoring === cut.index ? "Refazendo…" : "Trazer de volta"}
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 
 function ErrorView() {
   const error = useAutoEditStore((s) => s.error);

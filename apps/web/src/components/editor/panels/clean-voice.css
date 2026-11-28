@@ -1,0 +1,43 @@
+/* Limpar a voz: um toque */
+.cortex-clean-voice {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 10px 12px;
+  align-items: start;
+  padding: 14px;
+  border-radius: 14px;
+  background: color-mix(in oklab, #7457f2 12%, transparent);
+  border: 1px solid color-mix(in oklab, #7457f2 35%, transparent);
+}
+.cortex-clean-voice-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #7457f2;
+  color: #fff;
+}
+.cortex-clean-voice strong { font-size: 14px; }
+.cortex-clean-voice p { margin-top: 2px; font-size: 12px; line-height: 1.45; opacity: 0.8; }
+.cortex-clean-voice-button {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  background: #7457f2 !important;
+  color: #fff !important;
+  font-weight: 600;
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cortex-clean-voice-button:active { transform: scale(0.97); }
+.cortex-advanced > summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+/* botões das receitas não podem ser cortados */
+.workspace-recipe-card footer { flex-wrap: wrap; gap: 8px; }
+.workspace-recipe-card footer > button { flex-shrink: 0; min-height: 40px; }

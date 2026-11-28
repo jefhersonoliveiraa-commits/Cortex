@@ -23,6 +23,9 @@ import {
   buildSegments,
   mapThroughCuts,
   parseAiDecisions,
+  frameLevels,
+  quietThreshold,
+  LEVEL_STEP,
   type AiDecisions,
   type TimedWord,
 } from "./edit-plan";
@@ -38,6 +41,8 @@ export interface AutoEditProgress {
 }
 
 export interface AutoEditReport {
+  /** AI cuts she can listen to and bring back. */
+  aiCuts: Array<{ index: number; seconds: number; text: string; reason: string; at: number }>;
   durationBefore: number;
   durationAfter: number;
   removedSeconds: number;
@@ -213,6 +218,7 @@ export async function runAutoEdit(options: {
 
   // 1 + 2. Audio and transcription, clip by clip, mapped to timeline seconds.
   const words: TimedWord[] = [];
+  const loudness: Loudness[] = [];
   for (let i = 0; i < sources.length; i += 1) {
     signal?.throwIfAborted();
     const { clip, media } = sources[i];
@@ -230,6 +236,8 @@ export async function runAutoEdit(options: {
       signal,
       onProgress: (f) => report("audio", (i + f) / sources.length, `Lendo o áudio${label}…`),
     });
+    const levels = frameLevels(samples);
+    loudness.push({ start: clip.startTime, end: clip.startTime + clip.duration, speed, levels, threshold: quietThreshold(levels) });
     report("transcricao", i / sources.length, `Transcrevendo${label}…`);
     const result = await transcribeSamples(samples, signal, (f) =>
       report("transcricao", (i + f) / sources.length, `Transcrevendo${label}…`),
@@ -259,15 +267,64 @@ export async function runAutoEdit(options: {
 
   const first = sources[0].clip;
   const last = sources[sources.length - 1].clip;
-  const plan = buildEditPlan(words, segments, decisions, style, {
-    start: first.startTime,
-    end: last.startTime + last.duration,
-  });
+  const context: AutoEditContext = {
+    style, words, segments, decisions, aiNote, trackId, durationBefore,
+    bounds: { start: first.startTime, end: last.startTime + last.duration },
+    isQuiet: (time) => {
+      const source = loudness.find((l) => time >= l.start && time < l.end);
+      if (!source) return true;
+      const level = source.levels[Math.floor(((time - source.start) * source.speed) / LEVEL_STEP)];
+      return level === undefined || level < source.threshold;
+    },
+    keep: new Set<number>(),
+  };
+  return applyAutoEditPlan(context, report, signal);
+}
+
+interface Loudness { start: number; end: number; speed: number; levels: Float32Array; threshold: number }
+
+/** Everything needed to rebuild the edit without transcribing or asking the AI again. */
+interface AutoEditContext {
+  style: CortexStyle;
+  words: TimedWord[];
+  segments: ReturnType<typeof buildSegments>;
+  decisions: AiDecisions;
+  aiNote?: string;
+  trackId: string;
+  durationBefore: number;
+  bounds: { start: number; end: number };
+  isQuiet: (time: number) => boolean;
+  /** AI cuts she brought back. */
+  keep: Set<number>;
+}
+
+let lastEdit: { context: AutoEditContext; topActionId: string | null } | null = null;
+
+/**
+ * Bring one AI cut back: undo the automatic edit and rebuild it without that cut (same
+ * transcription and AI decisions, so it is quick). Only while the edit is still the last change.
+ */
+export async function restoreAiCut(index: number, onProgress?: (progress: AutoEditProgress) => void): Promise<AutoEditReport> {
+  const edit = lastEdit;
+  const store = useProjectStore.getState();
+  if (!edit || store.actionHistory.peekUndo()?.action.id !== edit.topActionId) {
+    throw new AutoEditError("Você mexeu no vídeo depois da edição automática. Use Desfazer até voltar e rode de novo.");
+  }
+  await store.undo();
+  edit.context.keep.add(index);
+  return applyAutoEditPlan(edit.context, (stage, fraction, message) => onProgress?.({ stage, fraction: Math.max(0, Math.min(1, fraction)), message }));
+}
+
+async function applyAutoEditPlan(
+  context: AutoEditContext,
+  report: (stage: AutoEditStage, fraction: number, message: string) => void,
+  signal?: AbortSignal,
+): Promise<AutoEditReport> {
+  const { style, words, segments, decisions, trackId, durationBefore } = context;
+  let aiNote = context.aiNote;
+  const plan = buildEditPlan(words, segments, decisions, style, context.bounds, { isQuiet: context.isQuiet, keepAiCuts: context.keep });
   if (plan.aiCutsIgnored) aiNote = "A IA sugeriu cortar demais, então mantive só os cortes de pausas e vícios.";
 
-  // 4. Apply as one undo step. Cuts and zooms go through an isolated editing session; the
-  // captions (whose word timings and styling the portable edit format does not carry) are set
-  // right after, already in post-cut time. One history group wraps both.
   signal?.throwIfAborted();
   report("montagem", 0.1, "Montando a edição…");
   const store = useProjectStore.getState();
@@ -368,7 +425,10 @@ export async function runAutoEdit(options: {
       await useProjectStore.getState().renameProject(decisions.title.slice(0, 80)).catch(() => undefined);
     }
     report("montagem", 1, "Pronto!");
+    lastEdit = { context, topActionId: null };
+    queueMicrotask(() => { if (lastEdit?.context === context) lastEdit.topActionId = useProjectStore.getState().actionHistory.peekUndo()?.action.id ?? null; });
     return {
+      aiCuts: plan.aiCuts.map(({ index, start, end, text, reason }) => ({ index, seconds: Math.max(0, end - start), text, reason, at: start })),
       durationBefore,
       durationAfter: useProjectStore.getState().project.timeline.duration,
       removedSeconds: plan.removedSeconds,

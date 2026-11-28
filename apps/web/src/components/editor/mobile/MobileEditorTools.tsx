@@ -115,8 +115,16 @@ export function MobileEditorTools({ onPanel }: { onPanel: (panel: CompactPanel) 
       return;
     }
     const section = inspectorSections[id];
-    if (section && ids[0]) {
-      useInspectorNavigationStore.getState().requestSection(section, ids[0]);
+    if (section) {
+      // Córtex: with nothing selected, work on the clip under the playhead (CapCut does the same)
+      // instead of silently doing nothing.
+      let target = ids[0];
+      if (!target) {
+        const found = clipUnderPlayhead();
+        if (found) { useUIStore.getState().select({ type: "clip", id: found.clipId, trackId: found.trackId }); target = found.clipId; }
+      }
+      if (!target) { toast.info("Escolha um clipe", "Arraste a timeline até o vídeo ou toque num clipe e abra a ferramenta de novo."); return; }
+      useInspectorNavigationStore.getState().requestSection(section, target);
       onPanel("inspector");
       return;
     }
@@ -146,7 +154,7 @@ export function MobileEditorTools({ onPanel }: { onPanel: (panel: CompactPanel) 
     try {
       const edited = await editTimelineSelection(currentIds, operation, timeline.playheadPosition);
       if (edited && operation === "delete") useUIStore.getState().clearSelection();
-    } catch (error) { toast.error("Could not edit clips", error instanceof Error ? error.message : "Try again."); }
+    } catch (error) { toast.error("Não deu para editar o clipe", error instanceof Error ? error.message : "Tente de novo."); }
     finally { busyRef.current = false; setBusy(false); }
   };
   const replaceSource = async (file?: File) => {
@@ -177,4 +185,19 @@ export function MobileEditorTools({ onPanel }: { onPanel: (panel: CompactPanel) 
       </DialogContent>
     </Dialog>
   </>;
+}
+
+/** The first unlocked video or audio clip under the playhead (clip at 0 when parked at the start). */
+function clipUnderPlayhead(): { clipId: string; trackId: string } | null {
+  const project = useProjectStore.getState().project;
+  const time = useTimelineStore.getState().playheadPosition;
+  for (const kind of ["video", "audio"] as const) {
+    for (const track of project.timeline.tracks) {
+      if (track.locked || track.type !== kind) continue;
+      const clip = track.clips.find((c) => time >= c.startTime - 1e-6 && time < c.startTime + c.duration - 1e-6)
+        ?? (time <= 0 ? [...track.clips].sort((a, b) => a.startTime - b.startTime)[0] : undefined);
+      if (clip) return { clipId: clip.id, trackId: track.id };
+    }
+  }
+  return null;
 }

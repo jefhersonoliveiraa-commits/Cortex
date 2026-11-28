@@ -52,6 +52,9 @@ export function usePhoneTimeline(
       const target = state.playheadPosition * state.pixelsPerSecond;
       if (phone) {
         if (scrolling.current || pinching.current) return;
+        // A trim that shortened the video can leave the playhead past the new end.
+        const end = useProjectStore.getState().project.timeline.duration;
+        if (end > 0 && state.playheadPosition > end + 0.01 && state.playbackState !== "playing") { state.seekTo(end); return; }
         if (state.playheadPosition === last.playhead && state.pixelsPerSecond === last.zoom) return;
         last = { playhead: state.playheadPosition, zoom: state.pixelsPerSecond };
         element.scrollLeft = target;
@@ -66,7 +69,9 @@ export function usePhoneTimeline(
     follow();
     // Playback moves the viewport directly. Editing controls do not need a
     // React render for every frame; only an actual scroll changes their view.
-    return useTimelineStore.subscribe(follow);
+    const offTimeline = useTimelineStore.subscribe(follow);
+    const offProject = phone ? useProjectStore.subscribe(follow) : () => undefined;
+    return () => { offTimeline(); offProject(); };
   }, [phone, viewport, pixelsPerSecond, width]);
 
   useLayoutEffect(() => {

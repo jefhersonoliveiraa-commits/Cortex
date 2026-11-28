@@ -148,3 +148,18 @@
 @media (hover: hover) and (pointer: fine) {
   .cortex-auto .cortex-auto-style-toggle:hover { background: var(--bg-3, #2e3036); }
 }
+
+/* "O que a IA tirou": review list with a way back for each cut. */
+.cortex-auto-cuts { margin-top: 12px; border: 1px solid #2c2e34; border-radius: 12px; background: #1b1c20; }
+.cortex-auto-cuts > summary { min-height: 44px; display: flex; align-items: center; padding: 0 14px; font-size: 14px; font-weight: 600; cursor: pointer; list-style: none; }
+.cortex-auto-cuts > summary::after { content: "▾"; margin-left: auto; color: #a1a4ac; transition: transform 160ms ease; }
+.cortex-auto-cuts[open] > summary::after { transform: rotate(180deg); }
+.cortex-auto-cuts > .cortex-auto-hint { padding: 0 14px; margin: 0 0 8px; }
+.cortex-auto-cuts ul { list-style: none; margin: 0; padding: 0 8px 8px; display: flex; flex-direction: column; gap: 6px; max-height: 320px; overflow-y: auto; }
+.cortex-auto-cuts li { display: flex; gap: 10px; align-items: center; padding: 10px; border-radius: 10px; background: #232429; }
+.cortex-auto-cuts li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.cortex-auto-cut-time { font: 600 11px/1.2 'JetBrains Mono', monospace; color: #a1a4ac; }
+.cortex-auto-cuts q { font-size: 13.5px; color: #eceef2; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cortex-auto-cuts small { font-size: 12px; color: #a1a4ac; }
+.cortex-auto-cuts li > button { flex-shrink: 0; min-height: 44px; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .cortex-auto-cuts > summary::after { transition: none; } }

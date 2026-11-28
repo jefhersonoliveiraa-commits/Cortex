@@ -81,7 +81,7 @@ describe("transition library preservation", () => {
     expect(transitions()).toEqual(before);
   });
 
-  it("keeps cut counts and preset badges live when a published version reuses its containers", () => {
+  it("keeps cut counts and preset badges live when a published version reuses its containers", async () => {
     const trackId = seedCuts();
     const original = useProjectStore.getState().project;
     const track = original.timeline.tracks.find(t => t.id === trackId)!;
@@ -91,15 +91,15 @@ describe("transition library preservation", () => {
     });
     render(<TransitionsPanel />);
     const card = (name: string) => screen.getByRole("button", { name: new RegExp(`^${name}\\.`) });
-    expect(card("Wipe left").querySelector('[aria-label="Used in timeline"]')).not.toBeNull();
+    await waitFor(() => expect(card("Wipe left").querySelector('[aria-label="Já usado na timeline"]')).not.toBeNull(), { timeout: 4000 });
     act(() => {
       const current = useProjectStore.getState().project;
       (track.transitions[0].params as { direction: string }).direction = "diagonal";
       (track.clips as Clip[]).splice(1, 1);
       useProjectStore.setState({ project: { ...current } });
     });
-    expect(card("Wipe left").querySelector('[aria-label="Used in timeline"]')).toBeNull();
-    expect(card("Diagonal wipe").querySelector('[aria-label="Used in timeline"]')).not.toBeNull();
+    expect(card("Wipe left").querySelector('[aria-label="Já usado na timeline"]')).toBeNull();
+    expect(card("Diagonal wipe").querySelector('[aria-label="Já usado na timeline"]')).not.toBeNull();
     expect(screen.getByRole("button", { name: "Apply Cross dissolve to the cut" })).toBeInTheDocument();
   });
 

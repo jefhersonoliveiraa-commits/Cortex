@@ -106,7 +106,7 @@ describe("recipe progress cards", () => {
   it("shows how many silences the recipe would cut in the target clip", async () => {
     bridge.countSilences.mockResolvedValue(3);
     render(<WorkspaceRecipesPanel />);
-    expect(await screen.findByTestId("silence-preview")).toHaveTextContent("3 silences found");
+    expect(await screen.findByTestId("silence-preview")).toHaveTextContent("3 pausas encontradas");
     expect(bridge.countSilences).toHaveBeenCalledWith("voice", expect.objectContaining({ minSilenceDuration: 0.6 }));
   });
 
@@ -127,9 +127,9 @@ describe("recipe progress cards", () => {
     );
     useEditorWorkspaceStore.getState().setSection("recipes");
     render(<AssetsPanel />);
-    const card = (await screen.findByRole("heading", { name: "Remove silences" }))
+    const card = (await screen.findByRole("heading", { name: "Tirar silêncios" }))
       .closest("article")!;
-    fireEvent.click(within(card).getByRole("button", { name: "Run" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Usar" }));
     fireEvent.click(screen.getByRole("button", { name: "Analyze" }));
     expect(
       screen.getByRole("progressbar", { name: "Remove silences progress" }),
@@ -159,7 +159,7 @@ describe("recipe progress cards", () => {
     expect(
       screen.queryByRole("button", { name: "Cut 1" }),
     ).not.toBeInTheDocument();
-    expect(screen.getAllByRole("button", { name: "Run" })).toHaveLength(4);
+    expect(screen.getAllByRole("button", { name: "Usar" })).toHaveLength(4);
   });
 
   it("shows engine progress on the running card and waits for review before applying cuts", async () => {
@@ -179,9 +179,9 @@ describe("recipe progress cards", () => {
     });
     render(<WorkspaceRecipesPanel />);
     const card = screen
-      .getByRole("heading", { name: "Remove silences" })
+      .getByRole("heading", { name: "Tirar silêncios" })
       .closest("article")!;
-    fireEvent.click(within(card).getByRole("button", { name: "Run" }));
+    fireEvent.click(within(card).getByRole("button", { name: "Usar" }));
     const viewport = card.closest<HTMLDivElement>(
       "[data-radix-scroll-area-viewport]",
     )!;
@@ -193,7 +193,7 @@ describe("recipe progress cards", () => {
       expect.objectContaining({ minSilenceDuration: 0.6 }),
       expect.any(Function),
     );
-    expect(screen.getByRole("status")).toHaveTextContent("Step 2 of 4");
+    expect(screen.getByRole("status")).toHaveTextContent("Passo 2 de 4");
     expect(
       screen.getByRole("progressbar", { name: "Remove silences progress" }),
     ).toHaveAttribute("aria-valuenow", "43");
@@ -210,13 +210,13 @@ describe("recipe progress cards", () => {
     viewport.scrollTop = 240;
     fireEvent.click(screen.getByRole("button", { name: "Cut 1" }));
     expect(viewport.scrollTop).toBe(0);
-    expect(screen.getByRole("status")).toHaveTextContent("Step 4 of 4");
+    expect(screen.getByRole("status")).toHaveTextContent("Passo 4 de 4");
     expect(
       screen.getByRole("progressbar", { name: "Remove silences progress" }),
     ).toHaveAttribute("aria-valuenow", "72");
     await act(async () => cutDone({ success: true }));
     expect(
-      within(card).getByRole("button", { name: "Done" }),
+      within(card).getByRole("button", { name: "Pronto" }),
     ).toBeInTheDocument();
   });
 });

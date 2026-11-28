@@ -115,6 +115,15 @@ interface TimelineState {
   setKeyframeEditMode: (enabled: boolean) => void;
 }
 
+/** A silent no-op on Play read as "the video broke"; say what is still running instead. */
+function announcePlaybackLock(reason: string | null): void {
+  if (!reason) return;
+  void import("./notification-store").then(({ toast }) => toast.info("Espere um instante", `Ainda estou terminando: ${reason}. O play volta sozinho.`)).catch(() => undefined);
+}
+
+let playbackLockWatchdog: ReturnType<typeof setTimeout> | null = null;
+const PLAYBACK_LOCK_LIMIT_MS = 120_000;
+
 export const useTimelineStore = create<TimelineState>()(
   subscribeWithSelector(
     persist(
@@ -152,6 +161,7 @@ export const useTimelineStore = create<TimelineState>()(
 
     play: () => {
       if (get().playbackLockedReason) {
+        announcePlaybackLock(get().playbackLockedReason);
         return;
       }
       set({ playbackState: "playing" });
@@ -168,6 +178,7 @@ export const useTimelineStore = create<TimelineState>()(
     togglePlayback: () => {
       const { playbackLockedReason, playbackState } = get();
       if (playbackLockedReason) {
+        announcePlaybackLock(playbackLockedReason);
         return;
       }
       if (playbackState === "playing") {
@@ -178,10 +189,20 @@ export const useTimelineStore = create<TimelineState>()(
     },
 
     lockPlayback: (reason?: string) => {
-      set({ playbackLockedReason: reason ?? "Applying effect" });
+      const label = reason ?? "Aplicando efeito";
+      set({ playbackLockedReason: label });
+      // Córtex: a safety net. No edit should hold Play for more than two minutes; if one hangs
+      // (a slow phone, a failed download) Play comes back instead of staying dead.
+      if (playbackLockWatchdog) clearTimeout(playbackLockWatchdog);
+      playbackLockWatchdog = setTimeout(() => {
+        playbackLockWatchdog = null;
+        if (get().playbackLockedReason === label) set({ playbackLockedReason: null });
+      }, PLAYBACK_LOCK_LIMIT_MS);
     },
 
     unlockPlayback: () => {
+      if (playbackLockWatchdog) clearTimeout(playbackLockWatchdog);
+      playbackLockWatchdog = null;
       set({ playbackLockedReason: null });
     },
 

@@ -3,6 +3,8 @@ import { InterchangeExportReportDialog } from "./InterchangeExportReportDialog";
 import { InterchangeExportDialog } from "./InterchangeExportDialog";
 import "./reference-workspace.css";
 import React, { useEffect, useState, useRef, useCallback } from "react";
+import { ChevronLeft } from "@/icons/lucide-compat";
+import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { Button, Button as ShadcnButton, Dialog, DialogContent, DialogTitle, ScrollArea } from "@openreel/ui";
 
 import { BackgroundTasksIndicator } from "./BackgroundTasksPanel";
@@ -61,6 +63,11 @@ const MobileEditorTools = React.lazy(() => import("./mobile/MobileEditorTools").
 const NO_SELECTED_ITEMS: never[] = [];
 
 /** Retry a dynamic import once (stale chunk hash, flaky network) before surfacing the error. */
+const PHONE_SECTION_TITLES: Partial<Record<string, string>> = {
+  media: "Mídia", audio: "Áudio", text: "Texto", effects: "Efeitos", transitions: "Transições",
+  graphics: "Gráficos", recipes: "Melhorar", settings: "Projeto", templates: "Modelos", markers: "Marcadores",
+};
+
 export const importWithRetry = <T,>(load: () => Promise<T>, delayMs = 400): Promise<T> =>
   load().catch(
     (): Promise<T> =>
@@ -416,6 +423,29 @@ export const EditorInterface: React.FC = () => {
       setCompactPanel("inspector");
     }
   }, [inspectorRequest, compact, setPanelVisible]);
+  // Córtex: tools that take over the timeline area close with a big "Concluído", "Voltar",
+  // Esc or the phone's own back gesture (one history entry per open panel).
+  const workspaceSection = useEditorWorkspaceStore((state) => state.section);
+  const panelHistory = useRef(false);
+  const closePhonePanel = () => {
+    if (panelHistory.current && history.state?.cortexPanel) { history.back(); return; }
+    setCompactPanel("timeline");
+  };
+  useEffect(() => {
+    if (!phone || compactPanel === "timeline") return;
+    if (!panelHistory.current) { history.pushState({ ...(history.state ?? {}), cortexPanel: true }, ""); panelHistory.current = true; }
+    const onPop = () => { panelHistory.current = false; setCompactPanel("timeline"); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape" && !document.querySelector("[role=dialog]")) closePhonePanel(); };
+    window.addEventListener("popstate", onPop);
+    window.addEventListener("keydown", onKey);
+    return () => { window.removeEventListener("popstate", onPop); window.removeEventListener("keydown", onKey); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- closePhonePanel only reads refs and setters
+  }, [phone, compactPanel]);
+  useEffect(() => {
+    // Leaving a panel by any other path (a dock button) drops its history entry.
+    if (compactPanel === "timeline" && panelHistory.current) { panelHistory.current = false; if (history.state?.cortexPanel) history.back(); }
+  }, [compactPanel]);
+
   const openCompactPanel = (panel: typeof compactPanel) => {
     setCompactPanel(phone && panel === "chat" ? "timeline" : panel);
     setPanelVisible("agentChat", panel === "chat");
@@ -557,7 +587,8 @@ export const EditorInterface: React.FC = () => {
     ? {
         gridTemplateColumns: "minmax(0, 1fr)",
         gridTemplateRows: phone
-          ? `calc(var(--phone-preview-height, 219px) + 48px) ${compactPanel === "media" ? "48px " : ""}minmax(0, 1fr)`
+          // Córtex: com uma ferramenta aberta o vídeo encolhe (como no CapCut) para a ferramenta caber.
+          ? `calc(${compactPanel === "timeline" ? "var(--phone-preview-height, 219px)" : "min(var(--phone-preview-height, 219px), 34dvh)"} + 48px) ${compactPanel === "media" ? "0px " : ""}minmax(0, 1fr)`
           : compactPanel === "media" ? "minmax(180px, 40%) 48px minmax(0, 1fr)" : "minmax(220px, 48%) minmax(0, 1fr)",
         gridTemplateAreas: compactPanel === "media" ? "'stage' 'rail' 'media'" : `'stage' '${compactPanel}'`,
       }
@@ -581,8 +612,9 @@ export const EditorInterface: React.FC = () => {
       <MissingFontsBanner />
 
       {phone && compactPanel !== "timeline" && <div className="mobile-panel-heading">
-        <ShadcnButton variant="ghost" onClick={() => openCompactPanel("timeline")}>Back to timeline</ShadcnButton>
-        <span>{compactPanel === "media" ? "Library" : compactPanel === "chat" ? "AI assist" : "Clip controls"}</span>
+        <ShadcnButton variant="ghost" className="mobile-panel-back" aria-label="Voltar para a timeline" onClick={closePhonePanel}><ChevronLeft size={20} aria-hidden />Voltar</ShadcnButton>
+        <span>{compactPanel === "media" ? PHONE_SECTION_TITLES[workspaceSection] ?? "Biblioteca" : compactPanel === "chat" ? "Córtex IA" : "Ajustes do clipe"}</span>
+        <ShadcnButton className="mobile-panel-done" onClick={closePhonePanel}>Concluído</ShadcnButton>
       </div>}
 
       <div className="editor-body flex-1 min-h-0 flex">
@@ -591,7 +623,7 @@ export const EditorInterface: React.FC = () => {
           className={`editor-workspace flex-1 min-w-0 min-h-0 grid gap-0 bg-bg ${chatVisible && !compact ? "ai-workspace-grid" : ""}`}
           style={gridStyle}
         >
-        <div className="editor-rail" style={{ gridArea: "rail" }} hidden={compact && compactPanel !== "media"}><EditorActionRail /></div>
+        <div className="editor-rail" style={{ gridArea: "rail" }} hidden={phone || (compact && compactPanel !== "media")}><EditorActionRail /></div>
         <div
           id="editor-panel-media"
           hidden={chatVisible || (compact && compactPanel !== "media")}

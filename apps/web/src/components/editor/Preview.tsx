@@ -1120,6 +1120,14 @@ export const Preview: React.FC = () => {
   const [gpuUnavailable, setGpuUnavailable] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
+  useEffect(() => {
+    if (!pseudoFullscreen) return;
+    const close = (event: KeyboardEvent) => { if (event.key === "Escape") { setPseudoFullscreen(false); setIsFullscreen(false); } };
+    document.documentElement.classList.add("cortex-has-pseudo-fullscreen");
+    window.addEventListener("keydown", close);
+    return () => { document.documentElement.classList.remove("cortex-has-pseudo-fullscreen"); window.removeEventListener("keydown", close); };
+  }, [pseudoFullscreen]);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [showCompositionGrid, setShowCompositionGrid] = useState(false);
   const [showSafeMargins, setShowSafeMargins] = useState(false);
@@ -1610,10 +1618,13 @@ export const Preview: React.FC = () => {
         settings.width,
         settings.height,
         PREVIEW_MAX_DIMENSION *
-          previewQualityScale(playbackQuality, settings.width, settings.height) *
+          // Córtex: on a phone the preview is a few hundred pixels tall; drawing full 1080×1920
+          // frames into it was the main cost of playback and scrubbing. "Auto" renders half size
+          // there (export is unaffected; "Full res" still forces full size).
+          (phone && playbackQuality === "auto" ? 0.5 : previewQualityScale(playbackQuality, settings.width, settings.height)) *
           memoryPolicy.previewScale,
       ),
-    [settings.width, settings.height, playbackQuality, memoryPolicy.previewScale],
+    [settings.width, settings.height, playbackQuality, memoryPolicy.previewScale, phone],
   );
 
   const previewFrameSize = useMemo(
@@ -8622,16 +8633,27 @@ export const Preview: React.FC = () => {
     const container = containerRef.current;
     if (!container) return;
 
+    // Córtex: iPhone Safari has no element fullscreen (only <video> can go fullscreen), so the
+    // button did nothing there. Fall back to an in-page fullscreen that covers the whole screen.
+    if (pseudoFullscreen) {
+      setPseudoFullscreen(false);
+      setIsFullscreen(false);
+      return;
+    }
     if (!document.fullscreenElement) {
       setZoomLevel(1);
-      container
-        .requestFullscreen()
-        .then(() => {
-          setIsFullscreen(true);
-        })
-        .catch((err) => {
-          console.error("Error entering fullscreen:", err);
-        });
+      const enterPseudo = () => { setPseudoFullscreen(true); setIsFullscreen(true); };
+      if (typeof container.requestFullscreen !== "function") { enterPseudo(); return; }
+      try {
+        container
+          .requestFullscreen()
+          .then(() => {
+            setIsFullscreen(true);
+          })
+          .catch(enterPseudo);
+      } catch {
+        enterPseudo();
+      }
     } else {
       document
         .exitFullscreen()
@@ -8642,7 +8664,7 @@ export const Preview: React.FC = () => {
           console.error("Error exiting fullscreen:", err);
         });
     }
-  }, []);
+  }, [pseudoFullscreen]);
 
   const handleMaximize = useCallback(() => {
     setZoomLevel(1);
@@ -8897,6 +8919,7 @@ export const Preview: React.FC = () => {
           containerRef.current?.focus({ preventScroll: true });
         }
       }}
+      data-cortex-fullscreen={pseudoFullscreen || undefined}
       className="w-full h-full min-h-0 min-w-0 bg-stage-bg flex flex-col relative group overflow-hidden outline-none"
     >
       {!phone && previewHeader}

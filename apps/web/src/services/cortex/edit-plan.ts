@@ -70,7 +70,7 @@ export const totalDuration = (ranges: readonly Range[]): number =>
   mergeRanges(ranges).reduce((sum, r) => sum + r.end - r.start, 0);
 
 /** Group words into sentence-like segments for the AI (break on punctuation or a 0.9 s pause). */
-export function buildSegments(words: readonly TimedWord[], maxWords = 28): Segment[] {
+export function buildSegments(words: readonly TimedWord[], maxWords = 14): Segment[] {
   const segments: Segment[] = [];
   let first = 0;
   const close = (endExclusive: number) => {
@@ -89,8 +89,10 @@ export function buildSegments(words: readonly TimedWord[], maxWords = 28): Segme
   for (let i = 0; i < words.length; i += 1) {
     const next = words[i + 1];
     const terminal = /[.!?…]["')\]”’]*$/.test(words[i].text);
-    const pause = next ? next.start - words[i].end > 0.9 : false;
-    if (!next || terminal || pause || i + 1 - first >= maxWords) close(i + 1);
+    // Short phrases let the AI drop just the bad take, not a good sentence glued to it.
+    const pause = next ? next.start - words[i].end > 0.45 : false;
+    const clause = /[,;:]["')\]”’]*$/.test(words[i].text) && i + 1 - first >= 6;
+    if (!next || terminal || pause || clause || i + 1 - first >= maxWords) close(i + 1);
   }
   return segments;
 }
@@ -196,8 +198,17 @@ export function zoomWindows(segments: readonly Segment[], decisions: AiDecisions
 /** Never let the automatic edit remove most of the video because of a confused AI answer. */
 export const MAX_AI_CUT_SHARE = 0.4;
 
+/** One AI cut she can review and bring back. */
+export interface AiCutReview extends Range {
+  /** Index in decisions.cuts. */
+  index: number;
+  text: string;
+  reason: string;
+}
+
 export interface EditPlan {
   cuts: Range[];
+  aiCuts: AiCutReview[];
   captions: CaptionCue[];
   zooms: Range[];
   removedSeconds: number;
@@ -211,16 +222,30 @@ export function buildEditPlan(
   decisions: AiDecisions,
   style: CortexStyle,
   bounds?: Range,
+  options: { isQuiet?: (time: number) => boolean; keepAiCuts?: ReadonlySet<number> } = {},
 ): EditPlan {
-  const pauses = pauseCuts(words, style, bounds);
+  const rawPauses = pauseCuts(words, style, bounds);
+  // A "pause" is only a gap between transcribed words; laughs, mumbles or a word the
+  // transcription missed live there too. With the audio at hand, cut only what is truly quiet.
+  const pauses = options.isQuiet ? refineWithAudio(rawPauses, options.isQuiet, style) : rawPauses;
   const fillers = style.removeFillers ? fillerCuts(words) : [];
-  let badTakes = style.removeBadTakes ? decisionCuts(segments, decisions) : [];
+  const aiCuts: AiCutReview[] = style.removeBadTakes
+    ? decisions.cuts.flatMap((cut, index) => {
+        const from = segments[cut.from];
+        const to = segments[cut.to];
+        if (!from || !to || cut.to < cut.from || options.keepAiCuts?.has(index)) return [];
+        const text = segments.slice(cut.from, cut.to + 1).map((seg) => seg.text).join(" ");
+        return [{ index, start: from.start, end: to.end, text: text.slice(0, 160), reason: cut.reason }];
+      })
+    : [];
+  let badTakes: Range[] = aiCuts.map(({ start, end }) => ({ start, end }));
   const spoken = words.length ? words[words.length - 1].end - words[0].start : 0;
   const aiCutsIgnored = spoken > 0 && totalDuration(badTakes) > spoken * MAX_AI_CUT_SHARE;
   if (aiCutsIgnored) badTakes = [];
   const cuts = mergeRanges([...pauses, ...fillers, ...badTakes]);
   return {
     cuts,
+    aiCuts: aiCutsIgnored ? [] : aiCuts,
     captions: style.captions ? buildCaptionCues(words, cuts, style) : [],
     zooms: style.zooms ? zoomWindows(segments, decisions, cuts) : [],
     removedSeconds: totalDuration(cuts),
@@ -228,6 +253,57 @@ export function buildEditPlan(
     counts: { pauses: pauses.length, fillers: fillers.length, badTakes: badTakes.length },
   };
 }
+
+const LEVEL_STEP = 0.02;
+
+/** Split each candidate pause into its truly quiet stretches (≥ 0.2 s), keeping a breath of margin. */
+export function refineWithAudio(cuts: readonly Range[], isQuiet: (time: number) => boolean, style: CortexStyle): Range[] {
+  const margin = Math.min(0.06, PACE_SETTINGS[style.pace].breath / 2);
+  const out: Range[] = [];
+  for (const cut of cuts) {
+    let runStart: number | null = null;
+    const close = (until: number, atCutEnd: boolean) => {
+      if (runStart === null) return;
+      const start = runStart === cut.start ? runStart : runStart + margin;
+      const end = atCutEnd ? cut.end : until - margin;
+      if (end - start >= 0.2) out.push({ start, end });
+      runStart = null;
+    };
+    const steps = Math.max(1, Math.ceil((cut.end - cut.start) / LEVEL_STEP));
+    for (let k = 0; k < steps; k += 1) {
+      const t = cut.start + k * LEVEL_STEP;
+      if (isQuiet(t)) { if (runStart === null) runStart = t; }
+      else close(t, false);
+    }
+    close(cut.end, true);
+  }
+  return out;
+}
+
+/** dB level of each 20 ms frame of 16 kHz mono speech samples. */
+export function frameLevels(samples: Float32Array, sampleRate = 16000): Float32Array {
+  const size = Math.max(1, Math.round(sampleRate * LEVEL_STEP));
+  const frames = new Float32Array(Math.ceil(samples.length / size));
+  for (let f = 0; f < frames.length; f += 1) {
+    let sum = 0;
+    const end = Math.min(samples.length, (f + 1) * size);
+    for (let i = f * size; i < end; i += 1) sum += samples[i] * samples[i];
+    frames[f] = 10 * Math.log10(sum / Math.max(1, end - f * size) + 1e-10);
+  }
+  return frames;
+}
+
+/** Quiet = closer to the noise floor than to her speaking level (and at least 6 dB above the floor). */
+export function quietThreshold(levels: Float32Array): number {
+  if (!levels.length) return -60;
+  const sorted = Array.from(levels).sort((a, b) => a - b);
+  const pick = (q: number) => sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))];
+  const floor = pick(0.1);
+  const speech = pick(0.9);
+  return Math.max(floor + 6, floor + (speech - floor) * 0.35);
+}
+
+export { LEVEL_STEP };
 
 // ---------------------------------------------------------------------------------------------
 // The AI request: one call with the whole transcript, JSON answer.
@@ -247,8 +323,10 @@ export function buildAiMessages(segments: readonly Segment[], style: CortexStyle
     "Regras:",
     "- cortes: trechos que não devem ir ao ar. Remova começos falsos, frases repetidas porque ela errou",
     "  (quando ela repete uma frase, fique com a ÚLTIMA versão completa e corte as anteriores), erros,",
-    "  pedidos de corte como 'corta isso' ou 'de novo', e conversa fora do conteúdo.",
-    "- Nunca corte conteúdo bom só para encurtar. Se estiver em dúvida, NÃO corte.",
+    "  e pedidos de corte como 'corta isso' ou 'de novo'.",
+    "- Corte só o trecho exato do erro: se um trecho tem o erro e outro tem a versão boa, corte apenas o do erro.",
+    "- Nunca corte conteúdo bom só para encurtar, nem comentários, risadas ou falas espontâneas: fazem parte do estilo dela.",
+    "- Se estiver em dúvida, NÃO corte. Prefira cortar de menos.",
     "- 'de' e 'ate' são números de trecho (inclusive).",
     "- zooms: trechos de ênfase (frase de impacto, revelação, piada, pergunta forte). Cerca de um a cada 20 a 40 segundos.",
     "- titulo: um título curto e chamativo para o vídeo, em português.",

@@ -1592,3 +1592,248 @@ bottom left ⇒ embaixo à esquerda
 bottom right ⇒ embaixo à direita
 top left ⇒ em cima à esquerda
 top right ⇒ em cima à direita
+# --- Córtex: rodada 3 (QA nov/2026) ---
+Stylize ⇒ Estilo
+Distort ⇒ Distorção
+Generate ⇒ Gerar
+Immersive ⇒ 360°
+Keying ⇒ Recorte (chroma)
+Plugins ⇒ Plugins
+Repair ⇒ Correção
+Time ⇒ Tempo
+Graphics sections ⇒ Seções de gráficos
+Overlays ⇒ Sobreposições
+Brand ⇒ Marca
+Rectangle ⇒ Retângulo
+Rounded rectangle ⇒ Retângulo arredondado
+Circle ⇒ Círculo
+Triangle ⇒ Triângulo
+Line ⇒ Linha
+Arrow ⇒ Seta
+Star ⇒ Estrela
+Speech bubble ⇒ Balão de fala
+TITLES ⇒ TÍTULOS
+Bold Title ⇒ Título forte
+Breaking ⇒ Urgente
+Label lower third ⇒ Faixa com etiqueta
+Simple lower third ⇒ Faixa simples
+Notifications ⇒ Notificações
+Render status ⇒ Status de renderização
+Generating ⇒ Gerando
+Generating demo loops ⇒ Gerando trilhas de exemplo
+demo loops ⇒ trilhas de exemplo
+Sort: Recent ▾ ⇒ Ordenar: recentes ▾
+Bin path ⇒ Pasta
+Space ⇒ Espaço
+Analyze ⇒ Analisar
+Click to edit ⇒ Toque para editar
+Edit {0} value ⇒ Editar valor
+Lower values detect more silence ⇒ Valores menores encontram mais silêncio
+Min Duration ⇒ Duração mínima
+Pad After ⇒ Margem depois
+Pad Before ⇒ Margem antes
+Recipe source clip ⇒ Clipe usado
+Silence Threshold ⇒ Nível de silêncio
+All recipes ⇒ Todas
+Audio Source ⇒ Áudio de referência
+Beat-Synced Auto-Edit ⇒ Edição no ritmo da música
+Beat-sync montage ⇒ Montagem no ritmo
+Cut Mode ⇒ Modo de corte
+Cut mode ⇒ Modo de corte
+Generate Auto-Edit ⇒ Gerar edição
+Minimum clip duration ⇒ Duração mínima do clipe
+Sensitivity ⇒ Sensibilidade
+beats ⇒ batidas
+downbeats ⇒ tempos fortes
+segments ⇒ trechos
+Attack ⇒ Ataque
+Balanced ⇒ Equilibrado
+Clean up dialogue ⇒ Limpar a voz
+Collapse Equalizer ⇒ Recolher equalizador
+Collapse noise reduction ⇒ Recolher redução de ruído
+Compressor enabled ⇒ Compressor ligado
+Delay enabled ⇒ Eco ligado
+Equalizer enabled ⇒ Equalizador ligado
+Reverb enabled ⇒ Reverb ligado
+Expand Compressor ⇒ Abrir compressor
+Expand Delay ⇒ Abrir eco
+Expand Reverb ⇒ Abrir reverb
+Expand Equalizer ⇒ Abrir equalizador
+EQ {0} gain ⇒ Ganho em {0}
+Enable noise reduction ⇒ Ativar redução de ruído
+Noise Reduction ⇒ Redução de ruído
+Noise reduction preset ⇒ Tipo de limpeza
+Reduce white noise, wind, hum, room tone, and background music while keeping speech or the wanted audio in front. ⇒ Tira chiado, vento, zumbido, barulho do ambiente e música de fundo, mantendo a voz na frente.
+Reduction ⇒ Redução
+Release ⇒ Liberação
+Threshold ⇒ Limiar
+Speech Focus ⇒ Foco na voz
+White Noise ⇒ Chiado
+Music Bed ⇒ Música de fundo
+Heavy Noise ⇒ Barulho forte
+Wind & Rumble ⇒ Vento e ronco
+Hum & HVAC ⇒ Zumbido e ar-condicionado
+Use {0} noise reduction ⇒ Usar limpeza: {0}
+Current mode: {0} ⇒ Modo atual: {0}
+A/B Preview ⇒ Comparar antes/depois
+Hear Orig ⇒ Ouvir original
+Hear Original ⇒ Ouvir original
+Analyze & Recommend ⇒ Analisar e recomendar
+General cleanup for moderate room noise without pushing too hard. ⇒ Limpeza geral para barulho moderado, sem exagerar.
+Preserve dialog presence while reducing hiss and ambient bed. ⇒ Mantém a voz presente e reduz chiado e ambiente.
+Aggressive broadband hiss removal for fans, air, camera preamp noise, and room tone. ⇒ Tira chiado forte de ventilador, ar e câmera.
+Pushes background music down while keeping speech presence forward. ⇒ Abaixa a música de fundo e mantém a voz na frente.
+More aggressive broadband cleanup for loud air, fan, and street wash. ⇒ Limpeza mais forte para ventilador alto e barulho de rua.
+Targets low-end rumble, handling noise, and outdoor wind pressure. ⇒ Tira ronco grave, barulho de mexer no celular e vento.
+Focused cleanup for tonal hum, AC drone, and power-line style noise. ⇒ Tira zumbido de ar-condicionado e de tomada.
+Community ⇒ Comunidade
+My recipes ⇒ Minhas receitas
+Recipe libraries ⇒ Bibliotecas de receitas
+Run ⇒ Usar
+Remove silences ⇒ Tirar silêncios
+{0} steps · AI ⇒ {0} etapas · IA
+{0} steps ⇒ {0} etapas
+Record up to six recent transform, blend, color, volume or fade adjustments on one clip. Cuts and imported media cannot be rebound to another timeline. ⇒ Grava até seis ajustes recentes de um clipe (posição, mistura, cor, volume ou fade) para usar em outro clipe.
+Save my last {0} edits as a recipe ⇒ Salvar meus últimos {0} ajustes como receita
+edits ⇒ ajustes
+Bring your own recipes ⇒ Traga suas receitas
+Browse clip recipes ⇒ Ver receitas de clipe
+Add a video or audio clip to the timeline to run this recipe. ⇒ Coloque um vídeo ou áudio na timeline para usar esta receita.
+9:16 Portrait ⇒ 9:16 Vertical
+16:9 Landscape ⇒ 16:9 Horizontal
+1:1 Square ⇒ 1:1 Quadrado
+Black ⇒ Preto
+White ⇒ Branco
+Expand Speed Curves section ⇒ Abrir curvas de velocidade
+Expand Stabilization section ⇒ Abrir estabilização
+Inspector sections ⇒ Seções de ajustes
+Range: ⇒ De
+× (fastest) ⇒ × (mais rápido)
+× (slowest) to ⇒ × (mais lento) a
+Time Interpolation ⇒ Suavização do tempo
+Dissolve ⇒ Dissolver
+Wipe ⇒ Cortina
+Glitch ⇒ Glitch
+Additive Dissolve ⇒ Dissolver aditivo
+Band Wipe ⇒ Cortina em faixas
+Band Wipe Vertical ⇒ Cortina em faixas vertical
+Barn Door ⇒ Portas
+Barn Door Horizontal ⇒ Portas horizontais
+Checker Wipe ⇒ Cortina xadrez
+Checker Wipe Up ⇒ Cortina xadrez para cima
+Checkerboard ⇒ Xadrez
+Chromatic Aberration ⇒ Aberração cromática
+Cinematic Punch ⇒ Impacto cinema
+Clock Wipe ⇒ Relógio
+Color Split ⇒ Cores separadas
+Cool Light Leak ⇒ Vazamento de luz frio
+Cross Zoom ⇒ Zoom cruzado
+Cube Spin Down ⇒ Cubo para baixo
+Cube Spin Left ⇒ Cubo para a esquerda
+Cube Spin Right ⇒ Cubo para a direita
+Cube Spin Up ⇒ Cubo para cima
+Deband: Compressed Video ⇒ Suavizar faixas: vídeo comprimido
+Deband: Dither Only ⇒ Suavizar faixas: só ruído fino
+Deband: Sky and Gradients ⇒ Suavizar faixas: céu e degradês
+Deflicker: High Frame Rate ⇒ Tirar tremulação: câmera lenta
+Deflicker: Mains Lights ⇒ Tirar tremulação: lâmpadas
+Deflicker: Time-lapse ⇒ Tirar tremulação: time-lapse
+Dehaze: Aerial and Landscape ⇒ Tirar névoa: paisagem
+Dehaze: Heavy Fog ⇒ Tirar névoa: neblina forte
+Dehaze: Light Haze ⇒ Tirar névoa: leve
+Diamond Reveal ⇒ Revelar em losango
+Dream Bloom ⇒ Brilho de sonho
+Drop Shadow ⇒ Sombra
+Duotone ⇒ Duas cores
+Edge Glow ⇒ Contorno brilhante
+Film Burn ⇒ Queima de filme
+Film Dissolve ⇒ Dissolver filme
+Fisheye ⇒ Olho de peixe
+Flash Cut ⇒ Corte com flash
+Flip Horizontal ⇒ Espelhar na horizontal
+Flip Over Left ⇒ Virar para a esquerda
+Flip Over Up ⇒ Virar para cima
+Flip Vertical ⇒ Espelhar na vertical
+Gaussian blur ⇒ Desfoque gaussiano
+Golden Hour ⇒ Pôr do sol
+Gradient Wipe ⇒ Cortina em degradê
+Hue ⇒ Matiz
+Inset ⇒ Janela
+Inset Bottom Right ⇒ Janela embaixo à direita
+Iris Box ⇒ Íris quadrada
+Iris Cross ⇒ Íris em cruz
+Iris Diamond ⇒ Íris losango
+Iris Round ⇒ Íris redonda
+Iris Round In ⇒ Íris redonda para dentro
+Lens distort ⇒ Distorção de lente
+Linear Dissolve ⇒ Dissolver linear
+Morph Cut ⇒ Corte suave (morph)
+Mosaic Reveal ⇒ Revelar em mosaico
+Motion Blur ⇒ Desfoque de movimento
+Noise Gradient Wipe ⇒ Cortina granulada
+Page Peel ⇒ Virar página
+Page Peel Top Left ⇒ Virar página (canto)
+Page Turn Left ⇒ Folhear para a esquerda
+Page Turn Right ⇒ Folhear para a direita
+Pixelate ⇒ Pixelado
+Posterize ⇒ Pôster
+Prism Split ⇒ Prisma
+Punch Zoom ⇒ Zoom rápido
+Push Down ⇒ Empurrar para baixo
+Push Left ⇒ Empurrar para a esquerda
+Push Right ⇒ Empurrar para a direita
+Push Up ⇒ Empurrar para cima
+RGB Split ⇒ RGB separado
+Radial Blur ⇒ Desfoque radial
+Radial Gradient Wipe ⇒ Cortina radial em degradê
+Radial Wipe ⇒ Cortina radial
+Random Blocks ⇒ Blocos aleatórios
+Random Wipe ⇒ Cortina aleatória
+Red Film Burn ⇒ Queima de filme vermelha
+Retro Grain ⇒ Granulado retrô
+Ripple ⇒ Ondulação
+Scanlines ⇒ Linhas de TV
+Slide Down ⇒ Deslizar para baixo
+Slide Left ⇒ Deslizar para a esquerda
+Slide Right ⇒ Deslizar para a direita
+Slide Up ⇒ Deslizar para cima
+Slow In Dissolve ⇒ Dissolver lento no início
+Slow Out Dissolve ⇒ Dissolver lento no fim
+Soft Clock Wipe ⇒ Relógio suave
+Soft Focus ⇒ Foco suave
+Soft Wipe Left ⇒ Cortina suave para a esquerda
+Soft Wipe Right ⇒ Cortina suave para a direita
+Spin Clockwise ⇒ Girar no sentido horário
+Spin Counterclockwise ⇒ Girar no sentido anti-horário
+Split Horizontal ⇒ Dividir na horizontal
+Split In ⇒ Dividir para dentro
+Split Vertical ⇒ Dividir na vertical
+Temperature ⇒ Temperatura
+Tint ⇒ Tom
+VHS ⇒ VHS
+Venetian Blinds ⇒ Persiana
+Wave Warp ⇒ Ondas
+Wedge Wipe ⇒ Cortina em leque
+Whip Down ⇒ Chicote para baixo
+Whip Left ⇒ Chicote para a esquerda
+Whip Right ⇒ Chicote para a direita
+Whip Up ⇒ Chicote para cima
+Wipe Down ⇒ Cortina para baixo
+Wipe Right ⇒ Cortina para a direita
+Wipe Up ⇒ Cortina para cima
+Zoom Bottom Right ⇒ Zoom no canto inferior direito
+Zoom Top Left ⇒ Zoom no canto superior esquerdo
+Change to Color ⇒ Trocar uma cor
+VR Plane to Sphere ⇒ Plano para esfera 360°
+Teal and Orange Tint ⇒ Tom azul e laranja
+Lens: Fringe and Vignette ⇒ Lente: bordas e vinheta
+{0}. Toque para aplicar no clipe ⇒ {0}. Toque para aplicar no clipe
+Chill ⇒ Tranquila
+Electronic ⇒ Eletrônica
+Cinematic ⇒ Cinematográfica
+Match Frame ⇒ Achar quadro na mídia
+Reveal in Project ⇒ Mostrar nas mídias
+Video Clip ⇒ Clipe de vídeo
+Audio Clip ⇒ Clipe de áudio
+Image Clip ⇒ Clipe de imagem
+Text Clip ⇒ Clipe de texto

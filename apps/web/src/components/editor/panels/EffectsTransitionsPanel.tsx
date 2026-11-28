@@ -1,4 +1,5 @@
 import { TransitionDurationField } from "../inspector/TransitionInspector";
+import { getDictionary, translateText } from "../../../i18n/translator";
 import { Button, Input, Switch, ScrollArea } from "@openreel/ui";
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
 import React, { useCallback, useMemo, useState } from "react";
@@ -1069,12 +1070,12 @@ const EffectCard: React.FC<{
   );
 
   return (
-    <Button variant="ghost" draggable onDragStart={handleDragStart} onDoubleClick={onApply} onKeyDown={(e) => {
+    <Button variant="ghost" draggable onDragStart={handleDragStart} onDoubleClick={onApply} onClick={() => { if (isTouchOnly()) onApply(); }} onKeyDown={(e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           onApply();
         }
-      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} type="button" aria-label={`${def.label}. Drag onto a clip to apply, or double-click to apply to selected clip.`} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
+      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} type="button" aria-label={isTouchOnly() ? `${def.label}. Toque para aplicar no clipe` : `${def.label}. Arraste para um clipe ou clique duas vezes para aplicar no clipe selecionado.`} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
       <div
         data-effect-preview={def.id ?? def.type}
         className="relative aspect-video bg-bg-3 overflow-hidden"
@@ -1134,10 +1135,10 @@ const TransitionCard: React.FC<{
           onSelect();
           onApply();
         }
-      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} type="button" aria-label={`${def.label}. Drag onto a clip edge, or double-click to apply to the selected cut.`} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
+      }} onMouseEnter={() => setIsHover(true)} onMouseLeave={() => setIsHover(false)} onFocus={(e) => setIsFocus(isKeyboardFocus(e.currentTarget))} onBlur={() => setIsFocus(false)} type="button" aria-label={`${def.label}. Arraste para a junção entre dois clipes ou clique duas vezes para aplicar no corte selecionado.`} className="group/card h-auto min-w-0 whitespace-normal rounded-[7px] border transition-[background-color,border-color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 border-border bg-bg-1 hover:bg-bg-2 p-0 workspace-catalog-card group relative flex flex-col items-stretch text-left cursor-grab active:cursor-grabbing">
       <div className="workspace-transition-tile relative aspect-video overflow-hidden">
         <EffectLivePreview def={previewDef} active={isHover || isFocus} />
-        {used && <span className="workspace-transition-used" aria-label="Used in timeline" />}
+        {used && <span className="workspace-transition-used" aria-label="Já usado na timeline" />}
       </div>
       <div className="px-2 py-1.5 border-t border-border">
         <span className="font-bold block overflow-hidden text-[10.5px] text-fg leading-tight" style={{ WebkitBoxOrient: "vertical", WebkitLineClamp: 1, display: "-webkit-box" }}
@@ -1205,11 +1206,16 @@ export const EffectsPanel: React.FC = () => {
 
   const applyToSelection = useCallback(
     async (def: EditorEffectPreviewDef) => {
-      const selectedIds = getSelectedClipIds();
+      let selectedIds = getSelectedClipIds();
+      // Córtex: like CapCut, with nothing selected the effect goes on the clip under the playhead.
+      if (selectedIds.length === 0) {
+        const underPlayhead = visualClipAtPlayhead();
+        if (underPlayhead) selectedIds = [underPlayhead];
+      }
       if (selectedIds.length === 0) {
         toast.warning(
-          "No clip selected",
-          "Drag the effect onto a clip in the timeline, or select a clip and double-click.",
+          "Nenhum clipe na linha branca",
+          "Arraste a timeline até um clipe de vídeo (ou toque num clipe) e toque no efeito de novo.",
         );
         return;
       }
@@ -1219,7 +1225,7 @@ export const EffectsPanel: React.FC = () => {
           !track.locked && track.clips.some(clip => clip.id === id &&
             project.mediaLibrary.items.some(media => media.id === clip.mediaId && media.type === "video"))));
         if (!target || !(await applyEditorEffectToClip(target, { effectType: "stabilize" }))) {
-          toast.warning("Select a video clip", "Choose an unlocked video clip to adjust stabilization.");
+          toast.warning("Escolha um clipe de vídeo", "A estabilização só funciona em clipes de vídeo.");
         }
         return;
       }
@@ -1235,19 +1241,19 @@ export const EffectsPanel: React.FC = () => {
       }
       if (appliedCount === 0) {
         toast.error(
-          "Effect could not be applied",
-          "The selected layers did not accept this effect.",
+          "Não deu para aplicar o efeito",
+          "Esse clipe não aceita esse efeito.",
         );
         return;
       }
       toast.success(
-        "Effect applied",
-        `${def.label} added to ${appliedCount} clip${appliedCount > 1 ? "s" : ""}`,
+        "Efeito aplicado",
+        `${translateText(def.label, getDictionary()) ?? def.label} em ${appliedCount} clipe${appliedCount > 1 ? "s" : ""}. Para tirar, toque em Desfazer.`,
       );
       if (appliedCount < selectedIds.length) {
         toast.warning(
-          "Some layers were skipped",
-          `${selectedIds.length - appliedCount} selected layer${selectedIds.length - appliedCount > 1 ? "s" : ""} could not accept the effect.`,
+          "Alguns clipes ficaram de fora",
+          `${selectedIds.length - appliedCount} ${selectedIds.length - appliedCount > 1 ? "clipes não aceitam" : "clipe não aceita"} esse efeito.`,
         );
       }
     },
@@ -1258,13 +1264,13 @@ export const EffectsPanel: React.FC = () => {
     <EffectPreviewProvider>
     <div className="workspace-effect-library flex flex-col h-full min-h-0">
       <div className="workspace-panel-heading">
-        Effects<small>Drag onto a clip</small>
+        Effects<small>{isTouchOnly() ? "Toque para aplicar" : "Drag onto a clip"}</small>
       </div>
       <div className="workspace-effects-filter shrink-0">
         <label className="workspace-effects-search">
           <Search size={14} aria-hidden />
           <Input
-          aria-label="Search effects"
+          aria-label="Buscar efeitos"
           value={query}
           onChange={event => setQuery(event.target.value)}
           disabled={categoryFilter === "Audio"}
@@ -1274,7 +1280,7 @@ export const EffectsPanel: React.FC = () => {
         <div
           className="workspace-chips mt-2"
           role="group"
-          aria-label="Effect categories"
+          aria-label="Categorias de efeitos"
         >
           {workspaceEffectCategories.map((category) => {
             return (
@@ -1343,7 +1349,7 @@ export const EffectsPanel: React.FC = () => {
                   <label>
                     <Button
                       variant="ghost"
-                      aria-label="Edit LUT"
+                      aria-label="Editar LUT"
                       className="h-6 flex-1 justify-start p-0 text-xs font-normal"
                       onClick={() =>
                         useInspectorNavigationStore
@@ -1355,7 +1361,7 @@ export const EffectsPanel: React.FC = () => {
                     </Button>
                     <small>{Math.round(appliedLut.intensity * 100)}%</small>
                     <Switch
-                      aria-label="Enable LUT"
+                      aria-label="Ativar LUT"
                       checked={appliedLut.intensity > 0}
                       onCheckedChange={async (enabled) => {
                         if (
@@ -1371,14 +1377,14 @@ export const EffectsPanel: React.FC = () => {
                 )}
                 {applied.map((effect) => (
                   <label key={effect.id}>
-                    <Button variant="ghost" aria-label={`Edit ${appliedEffectName(effect)}`} className="workspace-applied-effect-name"
+                    <Button variant="ghost" aria-label={`Editar ${appliedEffectName(effect)}`} className="workspace-applied-effect-name"
                       onClick={() => useInspectorNavigationStore.getState().requestSection("video-effects", selectedClip.id)}>
                       <span aria-hidden="true" className="workspace-effect-grip">⋮⋮</span>
                       <span>{appliedEffectName(effect)}</span>
                     </Button>
                     <small>{appliedEffectValue(effect)}</small>
                     <Switch
-                      aria-label={`Enable ${effect.type}`}
+                      aria-label={`Ativar ${appliedEffectName(effect)}`}
                       checked={effect.enabled}
                       onCheckedChange={(enabled) => {
                         void useProjectStore
@@ -1486,7 +1492,7 @@ const PresetLibraryFile: React.FC<{ hasPresets: boolean }> = ({ hasPresets }) =>
         variant="ghost"
         size="sm"
         disabled={!hasPresets}
-        aria-label="Export preset library"
+        aria-label="Exportar biblioteca de predefinições"
         onClick={async () => {
           const text = await getGlobalTransitionPresets().exportJson();
           const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
@@ -1599,8 +1605,8 @@ export const TransitionsPanel: React.FC = () => {
       const selectedCount = selectedIds.size;
       if (selectedCount === 0) {
         toast.warning(
-          "No clip selected",
-          "Select a clip or two adjacent clips, then double-click the transition.",
+          "Toque num clipe primeiro",
+          "Selecione o clipe que vem antes do corte e toque na transição.",
         );
         return;
       }
@@ -1945,3 +1951,32 @@ export const TransitionsPanel: React.FC = () => {
     </EffectPreviewProvider>
   );
 };
+
+/** Phones and tablets: a single tap applies (there is no double-click or drag onto a hidden timeline). */
+function isTouchOnly(): boolean {
+  return typeof window !== "undefined" && Boolean(window.matchMedia?.("(hover: none) and (pointer: coarse)").matches);
+}
+
+/** The topmost unlocked video/image clip under the playhead, or the first clip when parked at 0. */
+function visualClipAtPlayhead(): string | null {
+  const project = useProjectStore.getState().project;
+  const time = useTimelineStore.getState().playheadPosition;
+  const media = new Map(project.mediaLibrary.items.map((item) => [item.id, item.type]));
+  let fallback: { id: string; gap: number } | null = null;
+  for (const track of project.timeline.tracks) {
+    if (track.locked || track.hidden || track.type === "audio") continue;
+    const visual = track.clips.filter((c) => {
+      const kind = media.get(c.mediaId);
+      return kind === "video" || kind === "image";
+    });
+    const clip = visual.find((c) => time >= c.startTime - 0.05 && time < c.startTime + c.duration)
+      ?? (time <= 0.05 ? [...visual].sort((a, b) => a.startTime - b.startTime)[0] : undefined);
+    if (clip) return clip.id;
+    for (const c of visual) {
+      const gap = Math.min(Math.abs(time - c.startTime), Math.abs(time - (c.startTime + c.duration)));
+      if (!fallback || gap < fallback.gap) fallback = { id: c.id, gap };
+    }
+  }
+  // Fim do vídeo ou buraco: usa o clipe visual mais próximo para não travar.
+  return fallback && fallback.gap < 1 ? fallback.id : null;
+}

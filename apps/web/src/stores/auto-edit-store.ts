@@ -3,8 +3,9 @@
  * AI sheet or rotates the phone. Holds a screen wake lock while it works, because Android may
  * pause a backgrounded tab in the middle of a 20-minute transcription.
  */
+import { toast } from "./notification-store";
 import { create } from "zustand";
-import { runAutoEdit, type AutoEditProgress, type AutoEditReport } from "../services/cortex/auto-edit";
+import { restoreAiCut, runAutoEdit, type AutoEditProgress, type AutoEditReport } from "../services/cortex/auto-edit";
 import { loadStyle, saveStyle, type CortexStyle } from "../services/cortex/style";
 import { useProjectStore } from "./project-store";
 
@@ -20,6 +21,9 @@ interface AutoEditState {
   start: () => Promise<void>;
   cancel: () => void;
   undo: () => Promise<void>;
+  /** Bring one AI cut back (rebuilds the edit without it). */
+  restoreCut: (index: number) => Promise<void>;
+  restoring: number | null;
   reset: () => void;
 }
 
@@ -87,4 +91,17 @@ export const useAutoEditStore = create<AutoEditState>((set, get) => ({
     set({ status: "idle", report: null });
   },
   reset: () => set({ status: "idle", report: null, error: null, progress: null }),
+  restoring: null,
+  restoreCut: async (index) => {
+    if (get().restoring !== null || get().status !== "done") return;
+    set({ restoring: index });
+    try {
+      const report = await restoreAiCut(index);
+      set({ report, restoring: null });
+      toast.success("Trecho de volta", "Refiz a edição sem esse corte.");
+    } catch (error) {
+      set({ restoring: null });
+      toast.error("Não deu para restaurar", error instanceof Error ? error.message : "Tente de novo.");
+    }
+  },
 }));

@@ -45,6 +45,8 @@ import { AutoEditPanel } from "./AutoEditPanel";
 import { AutoCaptionPanel } from "../inspector/AutoCaptionPanel";
 import { NoiseReductionSection } from "../inspector/NoiseReductionSection";
 import { AudioEffectsSection } from "../inspector/AudioEffectsSection";
+import { CleanVoiceCard } from "./CleanVoiceCard";
+import "./clean-voice.css";
 import { useProjectStore } from "../../../stores/project-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
@@ -60,37 +62,37 @@ import { toast } from "../../../stores/notification-store";
 const recipes = [
   {
     id: "silence",
-    name: "Remove silences",
+    name: "Tirar silêncios",
     icon: Activity,
     color: "#2bd49a",
     description:
-      "Cut pauses longer than 0.6 s on dialogue tracks and close the gaps.",
-    steps: "4 steps · On device",
+      "Corta as pausas maiores que 0,6 s da fala e junta os pedaços.",
+    steps: "4 passos · No aparelho",
   },
   {
     id: "shorts",
-    name: "Podcast to Shorts",
+    name: "Podcast em vídeo curto",
     icon: Smartphone,
     color: "#9e79ff",
     description:
-      "Find the 3 strongest moments, reframe to 9:16 and add captions.",
-    steps: "6 steps · AI",
+      "Acha os 3 melhores momentos, deixa em 9:16 e coloca legendas.",
+    steps: "6 passos · IA",
   },
   {
     id: "beats",
-    name: "Beat-sync montage",
+    name: "Montagem na batida",
     icon: Music2,
     color: "#efa838",
-    description: "Cut selected B-roll on the beats of the music track.",
-    steps: "4 steps",
+    description: "Corta as imagens de apoio no ritmo da música.",
+    steps: "4 passos",
   },
   {
     id: "dialogue",
-    name: "Clean up dialogue",
+    name: "Limpar a voz",
     icon: Mic,
     color: "#67a3f6",
-    description: "Reduce background noise and adjust voice EQ and compression.",
-    steps: "3 steps · On device",
+    description: "Tira o barulho de fundo e deixa a voz em destaque, em um toque.",
+    steps: "1 toque · No aparelho",
   },
 ] as const;
 /** Pauses a Remove silences run would cut in the target clip, counted quietly once the panel is idle. */
@@ -122,6 +124,11 @@ export function useSilencePreview(clipId: string | undefined): number | null {
     };
   }, [clipId]);
   return count;
+}
+
+function clipTime(seconds: number) {
+  const total = Math.max(0, Math.round(seconds));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
 export function WorkspaceRecipesPanel() {
@@ -165,7 +172,7 @@ export function WorkspaceRecipesPanel() {
   const silenceClipName =
     project.mediaLibrary.items.find(
       (m) => m.id === clips.find((c) => c.id === clipId)?.mediaId,
-    )?.name ?? "this clip";
+    )?.name ?? "este clipe";
   const run = (id: string) => {
     if (id === "shorts") {
       const c = useAIConnectionStore.getState();
@@ -232,7 +239,7 @@ export function WorkspaceRecipesPanel() {
                     onClick={() => setActive(null)}
                   >
                     <ChevronLeft size={13} />
-                    All recipes
+                    Todas as receitas
                   </Button>
                   <h3>{recipes.find((r) => r.id === active)?.name}</h3>
                   {active !== "beats" && (
@@ -251,7 +258,7 @@ export function WorkspaceRecipesPanel() {
                                 (m) => m.id === c.mediaId,
                               )?.name
                             }{" "}
-                            · {c.startTime.toFixed(1)}s
+                            · começa em {clipTime(c.startTime)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -268,8 +275,14 @@ export function WorkspaceRecipesPanel() {
                       />
                     ) : active === "dialogue" ? (
                       <div className="space-y-4">
-                        <NoiseReductionSection key={clipId} clipId={clipId} />
-                        <AudioEffectsSection clipId={clipId} />
+                        <CleanVoiceCard clipIds={clips.map((c) => c.id)} />
+                        <details className="cortex-advanced">
+                          <summary>Ajustes avançados deste clipe</summary>
+                          <div className="space-y-4 pt-3">
+                            <NoiseReductionSection key={clipId} clipId={clipId} />
+                            <AudioEffectsSection clipId={clipId} />
+                          </div>
+                        </details>
                       </div>
                     ) : (
                       <AutoCaptionPanel clipId={clipId} />
@@ -347,7 +360,7 @@ export function WorkspaceRecipesPanel() {
                             }
                           }}
                         >
-                          Run
+                          Usar
                         </Button>
                       </footer>
                     </article>
@@ -387,8 +400,8 @@ export function WorkspaceRecipesPanel() {
                               data-testid="silence-preview"
                             >
                               {silenceCount === 0
-                                ? `No pauses found in ${silenceClipName}`
-                                : `${silenceCount} ${silenceCount === 1 ? "silence" : "silences"} found in ${silenceClipName}`}
+                                ? `Nenhuma pausa em ${silenceClipName}`
+                                : `${silenceCount} ${silenceCount === 1 ? "pausa encontrada" : "pausas encontradas"} em ${silenceClipName}`}
                             </p>
                           )}
                         </div>
@@ -403,7 +416,7 @@ export function WorkspaceRecipesPanel() {
                             role="status"
                             title={silenceActivity.message}
                           >
-                            <span>Step {silenceActivity.stage} of 4</span>
+                            <span>Passo {silenceActivity.stage} de 4</span>
                             <Progress
                               aria-label="Remove silences progress"
                               value={silenceActivity.progress}
@@ -420,9 +433,9 @@ export function WorkspaceRecipesPanel() {
                           >
                             {r.id === "silence" && active === "silence"
                               ? silenceActivity?.status === "done"
-                                ? "Done"
-                                : "Close"
-                              : "Run"}
+                                ? "Pronto"
+                                : "Fechar"
+                              : "Usar"}
                           </Button>
                         )}
                       </footer>
@@ -457,7 +470,7 @@ export function WorkspaceRecipesPanel() {
                                           (item) => item.id === clip.mediaId,
                                         )?.name
                                       }{" "}
-                                      · {clip.startTime.toFixed(1)}s
+                                      · começa em {clipTime(clip.startTime)}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -491,7 +504,7 @@ export function WorkspaceRecipesPanel() {
               <Button
                 variant="outline"
                 disabled={!recentSteps.length}
-                title="Record up to six recent transform, blend, color, volume or fade adjustments on one clip. Cuts and imported media cannot be rebound to another clip."
+                title="Guarda até seis ajustes recentes (posição, mistura, cor, volume ou fade) de um clipe. Cortes e mídias importadas não passam para outro clipe."
                 onClick={() => {
                   setSavingSteps(recentSteps);
                   setRecipeName("My recipe");

@@ -1,6 +1,5 @@
 /// <reference lib="webworker" />
 
-import { env, pipeline } from "@huggingface/transformers";
 import {
   DEFAULT_WHISPER_MODEL,
   WHISPER_MODELS,
@@ -12,17 +11,30 @@ import { transcribeInCloud } from "./cloud-transcribe";
 
 const MODEL_HOST = "https://media.openreel.video/models/";
 
-env.allowLocalModels = false;
-env.allowRemoteModels = true;
-env.remoteHost = MODEL_HOST;
-env.remotePathTemplate = "{model}/resolve/{revision}/";
-env.useBrowserCache = true;
-// transformers.js defaults to fetching the onnxruntime WASM from a CDN; use the one set the app ships instead (works offline).
-if (env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = ortWasmPathsFor(self.location.href, import.meta.env.DEV);
+// Córtex: transformers.js (~800 KB) is only needed for on-device models. The default "cloud"
+// model never loads it, so phones skip downloading and parsing it for every transcription.
+type Transformers = typeof import("@huggingface/transformers");
+let transformers: Promise<Transformers> | null = null;
+let wantDesktopThreads = false;
+function loadTransformers(): Promise<Transformers> {
+  transformers ??= import("@huggingface/transformers").then((mod) => {
+    const { env } = mod;
+    env.allowLocalModels = false;
+    env.allowRemoteModels = true;
+    env.remoteHost = MODEL_HOST;
+    env.remotePathTemplate = "{model}/resolve/{revision}/";
+    env.useBrowserCache = true;
+    // transformers.js defaults to fetching the onnxruntime WASM from a CDN; use the one set the app ships instead (works offline).
+    if (env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = ortWasmPathsFor(self.location.href, import.meta.env.DEV);
+    configureThreads(env, wantDesktopThreads);
+    return mod;
+  });
+  return transformers;
+}
 
 let threadsConfigured = false;
 /** Desktop-only multi-threaded ONNX wasm; the main thread tells us via `desktop`. */
-function configureThreads(desktop: boolean): void {
+function configureThreads(env: Transformers["env"], desktop: boolean): void {
   if (threadsConfigured) return;
   threadsConfigured = true;
   if (!desktop || !self.crossOriginIsolated) return;
@@ -45,11 +57,14 @@ type WhisperPipeline = (
   audio: Float32Array,
   options: Record<string, unknown>,
 ) => Promise<WhisperOutput | WhisperOutput[]>;
-const createPipeline = pipeline as unknown as (
+const createPipeline = async (
   task: string,
   model: string,
   options: Record<string, unknown>,
-) => Promise<WhisperPipeline>;
+): Promise<WhisperPipeline> => {
+  const { pipeline } = await loadTransformers();
+  return (pipeline as unknown as (task: string, model: string, options: Record<string, unknown>) => Promise<WhisperPipeline>)(task, model, options);
+};
 interface LoadedWhisperModel {
   readonly transcriber: WhisperPipeline;
   readonly backend: "webgpu" | "wasm";
@@ -139,7 +154,7 @@ self.onmessage = async (
   }>,
 ) => {
   const { requestId, type, audio, language } = event.data;
-  configureThreads(event.data.desktop === true);
+  wantDesktopThreads ||= event.data.desktop === true;
   const modelKey = isWhisperModelKey(event.data.model)
     ? event.data.model
     : DEFAULT_WHISPER_MODEL;

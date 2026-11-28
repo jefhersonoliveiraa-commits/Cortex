@@ -481,11 +481,10 @@ const InspectorPanelBody = React.memo(function InspectorPanelBody({ selectedItem
         );
         await waitForEffectApplicationPaint();
       } finally {
-        if (useUIStore.getState().effectApplicationClipId === clipId) {
-          finishEffectApplication();
-          if (useTimelineStore.getState().playbackLockedReason === label)
-            unlockPlayback();
-        }
+        if (useUIStore.getState().effectApplicationClipId === clipId) finishEffectApplication();
+        // Córtex: always release our own lock. It used to stay forever when the selection
+        // changed mid-apply, and Play never worked again until the page was reloaded.
+        if (useTimelineStore.getState().playbackLockedReason === label) unlockPlayback();
       }
     },
     [

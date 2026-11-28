@@ -62,3 +62,19 @@
 .editor-shell.editor-phone .workspace-project-card footer p { flex: 1; min-width: 0; font-size: 10px; line-height: 12px; }
 .editor-shell.editor-phone .workspace-project-card footer button { width: auto; height: 44px; min-height: 44px; flex-shrink: 0; }
 .editor-shell.editor-phone .workspace-timeline-empty { padding: 16px; text-align: center; }
+
+/* Córtex: in-page fullscreen for phones without the Fullscreen API (iPhone). */
+[data-cortex-fullscreen] { position: fixed !important; inset: 0; z-index: 2000; width: 100vw !important; height: 100dvh !important; background: #000 !important; padding-bottom: env(safe-area-inset-bottom); }
+[data-cortex-fullscreen] .mobile-preview-transport { background: #000; }
+html.cortex-has-pseudo-fullscreen, html.cortex-has-pseudo-fullscreen body { overflow: hidden; }
+
+/* Córtex: no celular as categorias rolam de lado, em uma linha, para sobrar espaço para os efeitos */
+.editor-phone .workspace-chips {
+  flex-wrap: nowrap !important;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+.editor-phone .workspace-chips::-webkit-scrollbar { display: none; }
+.editor-phone .workspace-chips > * { flex-shrink: 0; }

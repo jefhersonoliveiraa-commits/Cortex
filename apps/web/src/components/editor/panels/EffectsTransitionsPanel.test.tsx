@@ -98,8 +98,8 @@ describe("transition library", () => {
     } } });
     useUIStore.getState().select({ type: "clip", id: "a", trackId: track.id });
     render(<TransitionsPanel />);
-    const card = (name: string) => screen.getByRole("button", { name: new RegExp(`^${name}\\. Drag`) });
-    expect(screen.queryByLabelText("Used in timeline")).toBeNull();
+    const card = (name: string) => screen.getByRole("button", { name: new RegExp(`^${name}\\. Arraste`) });
+    expect(screen.queryByLabelText("Já usado na timeline")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Search transitions" }));
     fireEvent.click(card("Wipe Right"));
     expect(card("Wipe Right")).toHaveAttribute("aria-pressed", "true");
@@ -108,30 +108,30 @@ describe("transition library", () => {
     const transition = useProjectStore.getState().project.timeline.tracks
       .flatMap(item => item.transitions).find(item => item.clipAId === "a")!;
     expect(transition).toMatchObject({ type: "wipe", duration: 0.5, params: { direction: "right" } });
-    expect(within(card("Wipe Right")).getByLabelText("Used in timeline")).toBeInTheDocument();
-    expect(within(card("Wipe left")).queryByLabelText("Used in timeline")).toBeNull();
+    expect(within(card("Wipe Right")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
+    expect(within(card("Wipe left")).queryByLabelText("Já usado na timeline")).toBeNull();
     await act(async () => { await useProjectStore.getState().updateClipTransition(transition.id,
       { params: { direction: "diagonal", softness: 0 } }); });
-    expect(within(card("Wipe Right")).queryByLabelText("Used in timeline")).toBeNull();
-    expect(within(card("Diagonal wipe")).getByLabelText("Used in timeline")).toBeInTheDocument();
+    expect(within(card("Wipe Right")).queryByLabelText("Já usado na timeline")).toBeNull();
+    expect(within(card("Diagonal wipe")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
     await act(async () => { expect((await useProjectStore.getState().undo()).success).toBe(true); });
-    expect(within(card("Wipe Right")).getByLabelText("Used in timeline")).toBeInTheDocument();
+    expect(within(card("Wipe Right")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
     await act(async () => { expect((await useProjectStore.getState().redo()).success).toBe(true); });
-    expect(within(card("Diagonal wipe")).getByLabelText("Used in timeline")).toBeInTheDocument();
+    expect(within(card("Diagonal wipe")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
     await act(async () => { expect(await useProjectStore.getState().removeClipTransition(transition.id)).toBe(true); });
-    expect(screen.queryByLabelText("Used in timeline")).toBeNull();
+    expect(screen.queryByLabelText("Já usado na timeline")).toBeNull();
     await act(async () => { expect((await useProjectStore.getState().undo()).success).toBe(true); });
-    expect(within(card("Diagonal wipe")).getByLabelText("Used in timeline")).toBeInTheDocument();
+    expect(within(card("Diagonal wipe")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
     await act(async () => { await useProjectStore.getState().updateClipTransition(transition.id,
       { type: "zoom", params: { scale: 2, center: { y: 0.15, x: 0.15 } } }); });
-    expect(within(card("Zoom Top Left")).getByLabelText("Used in timeline")).toBeInTheDocument();
-    expect(within(card("Zoom Bottom Right")).queryByLabelText("Used in timeline")).toBeNull();
+    expect(within(card("Zoom Top Left")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
+    expect(within(card("Zoom Bottom Right")).queryByLabelText("Já usado na timeline")).toBeNull();
     await act(async () => {
       await useProjectStore.getState().removeClipTransition(transition.id);
       await useProjectStore.getState().addClipTransition({ ...transition, type: "wipe", params: {} });
     });
-    expect(within(card("Wipe left")).getByLabelText("Used in timeline")).toBeInTheDocument();
-    expect(within(card("Diagonal wipe")).queryByLabelText("Used in timeline")).toBeNull();
+    expect(within(card("Wipe left")).getByLabelText("Já usado na timeline")).toBeInTheDocument();
+    expect(within(card("Diagonal wipe")).queryByLabelText("Já usado na timeline")).toBeNull();
   });
 
   it("counts only the unlocked visual cuts that bulk apply will attempt", async () => {
@@ -196,13 +196,13 @@ describe("custom transition presets", () => {
     render(<TransitionsPanel />);
     fireEvent.click(screen.getByRole("button", { name: "Wipe", pressed: false }));
     for (const name of ["Iris Box", "Iris Cross", "Band Wipe", "Barn Door", "Clock Wipe", "Gradient Wipe"]) {
-      expect(screen.getByRole("button", { name: new RegExp(`^${name}\\. Drag`) })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: new RegExp(`^${name}\\. Arraste`) })).toBeInTheDocument();
     }
     fireEvent.click(screen.getByRole("button", { name: "Dissolve", pressed: false }));
-    expect(screen.getByRole("button", { name: /^Film Dissolve\. Drag/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Additive Dissolve\. Drag/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Film Dissolve\. Arraste/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Additive Dissolve\. Arraste/ })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Slide", pressed: false }));
-    expect(screen.getByRole("button", { name: /^Cube Spin Left\. Drag/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Cube Spin Left\. Arraste/ })).toBeInTheDocument();
   });
 
   it("shows saved presets under Presets, carries their duration in the drag payload, and sets the default", async () => {
@@ -217,7 +217,7 @@ describe("custom transition presets", () => {
     });
     render(<TransitionsPanel />);
     fireEvent.click(screen.getByRole("button", { name: "Presets", pressed: false }));
-    const card = screen.getByRole("button", { name: /^Green box\. Drag/ });
+    const card = screen.getByRole("button", { name: /^Green box\. Arraste/ });
     const data: Record<string, string> = {};
     fireEvent.dragStart(card, { dataTransfer: { effectAllowed: "", setData: (type: string, value: string) => { data[type] = value; } } });
     expect(JSON.parse(data["application/x-openreel-transition"]!)).toMatchObject({

@@ -36,7 +36,7 @@ describe("AutoEditCard", () => {
 
     useAutoEditStore.setState({
       status: "done",
-      report: { durationBefore: 1200, durationAfter: 790, removedSeconds: 410, pauses: 300, fillers: 41, badTakes: 6, captions: 820, zooms: 14, title: "Café sem erro" },
+      report: { aiCuts: [], durationBefore: 1200, durationAfter: 790, removedSeconds: 410, pauses: 300, fillers: 41, badTakes: 6, captions: 820, zooms: 14, title: "Café sem erro" },
     });
     const onReview = vi.fn();
     rerender(<AutoEditCard onReview={onReview} />);

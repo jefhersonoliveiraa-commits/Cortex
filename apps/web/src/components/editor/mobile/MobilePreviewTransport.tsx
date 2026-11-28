@@ -14,7 +14,7 @@ export function MobilePreviewTransport({position, duration, playing, lockedReaso
         <PopoverContent align="start" className="mobile-preview-options w-[min(366px,calc(100vw-24px))] p-2" aria-label="Preview controls">{children}</PopoverContent>
       </Popover>
     </div>
-    <Button className="mobile-preview-play" aria-label={lockedReason ?? (playing ? "Pause" : "Play")} disabled={Boolean(lockedReason)} onClick={onTogglePlayback}>{lockedReason ? <LoaderCircle className="animate-spin"/> : playing ? <Pause fill="currentColor"/> : <MobileEditorIcon name="play" size={16}/>}</Button>
+    <Button className="mobile-preview-play" aria-label={lockedReason ? `Aguarde: ${lockedReason}` : playing ? "Pause" : "Play"} aria-busy={Boolean(lockedReason)} onClick={onTogglePlayback}>{lockedReason ? <LoaderCircle className="animate-spin"/> : playing ? <Pause fill="currentColor"/> : <MobileEditorIcon name="play" size={16}/>}</Button>
     <div className="mobile-preview-actions">
       <Button variant="ghost" size="icon" aria-label="Undo" onClick={() => void useProjectStore.getState().undo()}><MobileEditorIcon name="undo" size={20}/></Button>
       <Button variant="ghost" size="icon" aria-label="Redo" onClick={() => void useProjectStore.getState().redo()}><MobileEditorIcon name="redo" size={20}/></Button>
