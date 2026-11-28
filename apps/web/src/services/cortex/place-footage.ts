@@ -28,9 +28,11 @@ export async function placeFootageOnTimeline(mediaIds: readonly string[]): Promi
   let placed = 0;
   for (const item of items) {
     const duration = store().project.timeline.duration;
-    const trackId = store().project.timeline.tracks.find(
-      (track) => track.type === "video" && !track.locked && track.clips.length > 0,
-    )?.id;
+    const tracks = store().project.timeline.tracks;
+    // Keep adding to the track that already holds footage; an empty project's footage goes on
+    // its "Main"/"Principal" lane rather than a new track below the template's lanes.
+    const trackId = (tracks.find((track) => track.type === "video" && !track.locked && track.clips.length > 0)
+      ?? tracks.find((track) => track.type === "video" && !track.locked && /^(main|principal)$/i.test(track.name.trim())))?.id;
     const result = await store().placeMediaClip(item.id, trackId, hasClips || placed ? duration : 0);
     if (result.success) placed += 1;
   }

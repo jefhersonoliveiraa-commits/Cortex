@@ -59,7 +59,6 @@ export const MOBILE_TOOL_GROUPS: readonly { title: string; items: readonly Mobil
     { id: "media", label: "Media", icon: "tmpl", keywords: "import video image photo stock record" },
     MOBILE_MAIN_TOOLS[2], MOBILE_MAIN_TOOLS[3], MOBILE_MAIN_TOOLS[4],
     { id: "graphics", label: "Graphics", icon: "sticker", keywords: "shape svg sticker background shader" },
-    { id: "generate", label: "AI Generate", icon: "sparkle", ai: true, keywords: "image video speech text to speech" },
     { id: "recipes", label: "Recipes", icon: "tmpl", keywords: "presets save clip effects" },
     { id: "settings", label: "Project settings", icon: "adjust", keywords: "resolution frame rate preferences" },
     { id: "inspector", label: "Advanced controls", icon: "adjust", keywords: "transform keyframes masks text shades shaders materials color grading blending particles" },

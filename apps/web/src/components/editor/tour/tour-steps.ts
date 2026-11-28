@@ -80,3 +80,50 @@ export const TOUR_STEPS: TourStep[] = [
 ];
 
 export const ONBOARDING_KEY = "openreel-onboarding-complete";
+
+/** Córtex: the phone editor has its own layout (header, preview, timeline, bottom tools). */
+export const PHONE_TOUR_STEPS: TourStep[] = [
+  {
+    id: "welcome",
+    target: null,
+    title: "Boas-vindas ao Córtex",
+    description: "Um giro rápido de 30 segundos pelo editor: onde está a IA, o vídeo, a timeline e a exportação.",
+    position: "center",
+  },
+  {
+    id: "ai",
+    target: ".mobile-editor-ai",
+    title: "IA que edita por você",
+    description: "Toque em IA e depois em “Editar vídeo completo”: ela corta pausas e erros, coloca legenda e zoom no seu estilo.",
+    tips: ["Dá para pedir coisas por escrito ou por voz", "Tudo que a IA faz dá para desfazer"],
+    position: "bottom",
+  },
+  {
+    id: "preview",
+    target: "[data-tour='preview']",
+    title: "Prévia do vídeo",
+    description: "Aqui você assiste ao resultado. O botão de play fica logo abaixo.",
+    position: "bottom",
+  },
+  {
+    id: "timeline",
+    target: "[data-tour='timeline']",
+    title: "Timeline",
+    description: "Arraste para andar pelo vídeo e toque num clipe para cortar, dividir ou mudar a velocidade. Pince para dar zoom.",
+    position: "top",
+  },
+  {
+    id: "tools",
+    target: ".mobile-tool-row",
+    title: "Ferramentas",
+    description: "Legendas, áudio, texto e efeitos ficam aqui embaixo.",
+    position: "top",
+  },
+  {
+    id: "export",
+    target: ".mobile-editor-export",
+    title: "Exportar",
+    description: "Quando estiver pronto, toque em Exportar e escolha TikTok, Reels ou Shorts.",
+    position: "bottom",
+  },
+];

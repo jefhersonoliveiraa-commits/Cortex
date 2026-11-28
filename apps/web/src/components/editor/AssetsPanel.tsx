@@ -941,15 +941,24 @@ export const AssetsPanel: React.FC = () => {
           });
           if (!result.success) toast.error("CinemaDNG sequence not imported", result.error);
         }
+        // Córtex: footage imported into an empty project goes straight onto the timeline, so the
+        // first import is ready to play and for "Editar vídeo completo" without a drag.
+        const startedEmpty = !useProjectStore.getState().project.timeline.tracks.some((track) => track.clips.length > 0);
+        const placeable: string[] = [];
         for (let i = 0; i < fileArray.length; i++) {
           if (!owns()) return;
           const file = fileArray[i];
-          setImportProgress(`Importing ${file.name} (${i + 1}/${fileArray.length})...`);
+          setImportProgress(`Importando ${file.name} (${i + 1}/${fileArray.length})...`);
           const imported = await importMedia(file, stage => {
             if (owns()) setImportProgress(`${stage} · ${file.name} (${i + 1}/${fileArray.length})`);
           });
           if (imported?.success && imported.actionId && owns()) void import("../../services/xmp-import").then((m) => m.applyImportedXmp(imported.actionId!, file));
+          if (imported?.success && imported.actionId && /^(video|audio)\//.test(file.type)) placeable.push(imported.actionId);
           if (!owns()) return;
+        }
+        if (startedEmpty && placeable.length && owns() && !useProjectStore.getState().project.timeline.tracks.some((track) => track.clips.length > 0)) {
+          const { placeFootageOnTimeline } = await import("../../services/cortex/place-footage");
+          await placeFootageOnTimeline(placeable);
         }
       } catch (error) {
         console.error("Import failed:", error);

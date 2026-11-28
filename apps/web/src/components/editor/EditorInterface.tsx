@@ -375,11 +375,25 @@ export const EditorInterface: React.FC = () => {
   useEffect(() => {
     const root = rootRef.current;
     if (!phone || !root) return;
-    const resize = () => { if (root.clientWidth > 0) root.style.setProperty("--phone-preview-height", `${Math.round(root.clientWidth * 9 / 16)}px`); };
+    // Córtex: a 16:9 band left a vertical video ~230px tall on a phone. Size the band to the
+    // project's shape instead, capped so the timeline keeps at least ~45% of the screen.
+    const resize = () => {
+      if (root.clientWidth <= 0) return;
+      const { width, height } = useProjectStore.getState().project.settings;
+      const shaped = root.clientWidth * (height > 0 && width > 0 ? height / width : 9 / 16);
+      const cap = Math.min(Math.max(root.clientWidth * 9 / 16, root.clientHeight * 0.44), root.clientHeight * 0.5);
+      root.style.setProperty("--phone-preview-height", `${Math.round(Math.min(Math.max(shaped, root.clientWidth * 9 / 16), cap))}px`);
+    };
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(root);
-    return () => observer.disconnect();
+    // Settings can be updated in place, so compare against the last shape we laid out for.
+    let shape = "";
+    const unsubscribe = useProjectStore.subscribe((state) => {
+      const next = `${state.project.settings.width}x${state.project.settings.height}`;
+      if (next !== shape) { shape = next; resize(); }
+    });
+    return () => { observer.disconnect(); unsubscribe(); };
   }, [phone, initialized]);
   const resizeRef = useRef<ResizeTarget | null>(null);
   const [mediaWidth, setMediaWidth] = useDockSize("mediaWidth");

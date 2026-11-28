@@ -37,7 +37,7 @@ export function ChatComposer({ text, onTextChange: setText }: { text: string; on
   return (
     <div className="workspace-chat-composer">
       <div className="workspace-chat-suggestions">
-        {["Add captions", "Make a 9:16 version", "Balance audio"].map((s) => (
+        {["Coloca legenda", "Deixa em 9:16", "Equilibra o áudio"].map((s) => (
           <Button
             key={s}
             variant="outline"

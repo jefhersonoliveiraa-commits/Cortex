@@ -20,6 +20,8 @@ const SEPARATOR = " ⇒ ";
 const BRAND = /Open ?Reel(?: Video)?/g;
 
 const ENGLISH_GLUE = /\b(?:to|the|this|that|your|before|after|into|from|with|when|for|and|is|are)\b/i;
+/** A placeholder that is one bare English UI noun ("Add captions", "Rename project") would leave half the phrase in English. */
+const ENGLISH_NOUN = /^(?:captions?|subtitles?|audio|transitions?|project|clips?|tracks?|music|video|text|effects?|position|layers?|markers?|keyframes?|media|title|titles|sequence|timeline|image|images|shapes?|stickers?)$/;
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -59,7 +61,7 @@ export function translateText(value: string, dict: Dictionary): string | null {
       const groups = match.groups;
       // A placeholder stands for a name or a number, never for the rest of an English
       // sentence ("Add {0}" must not turn "Add music to the timeline" into a half translation).
-      if (Object.values(groups).some((part) => part.length > 48 || ENGLISH_GLUE.test(part))) continue;
+      if (Object.values(groups).some((part) => part.length > 48 || ENGLISH_GLUE.test(part) || (ENGLISH_NOUN.test(part) && !dict.exact.has(part)))) continue;
       out = template.replace(/\{(\d)\}/g, (_m, n: string) => {
         const part = groups[`g${n}`] ?? "";
         return dict.exact.get(part) ?? part;

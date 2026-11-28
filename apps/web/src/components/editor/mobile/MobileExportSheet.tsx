@@ -23,11 +23,12 @@ function ratioLabel(width: number, height: number) {
   return ratio ? ratio.join(":") : `${width}×${height}`;
 }
 
+// Generic drawn icons (not the platforms' logos): a single letter in a circle read as a placeholder.
 const shares = [
-  { label: "TikTok", glyph: "T", platform: "TikTok" },
-  { label: "Reels", glyph: "R", platform: "Instagram" },
-  { label: "Shorts", glyph: "S", platform: "YouTube" },
-];
+  { label: "TikTok", icon: "audio", platform: "TikTok" },
+  { label: "Reels", icon: "vertical", platform: "Instagram" },
+  { label: "Shorts", icon: "play", platform: "YouTube" },
+] as const;
 
 export function MobileExportSheet({ open, onOpenChange, settings, onSettingsChange, duration,
   onExport, onAdvanced, disabled, checking, error, adjustment, nativeEncoderRequired,
@@ -87,9 +88,9 @@ export function MobileExportSheet({ open, onOpenChange, settings, onSettingsChan
           {adjustment && <p role="alert" className="mobile-export-notice">Browser safety limits: {adjustment.width}×{adjustment.height} · {adjustment.frameRate} fps.</p>}
           {nativeEncoderRequired && <div className="mobile-export-notice"><p>ProRes, transparency and high bit depth require the desktop encoder.</p>{fallbackAcknowledged ? <p>Will export H.264 without transparency.</p> : <Button variant="secondary" onClick={onAcknowledgeFallback}>Use H.264 without transparency</Button>}</div>}
           <Button className="mobile-export-primary" disabled={disabled} onClick={onExport}>{checking ? "Checking encoder…" : delivery === "file" ? "Choose a file location" : "Save to device"}</Button>
-          {onAddToQueue && <Button variant="secondary" className="mobile-export-queue" disabled={disabled} onClick={onAddToQueue}>Add to queue</Button>}
+          {onAddToQueue && <Button variant="secondary" className="mobile-export-queue" disabled={disabled} onClick={onAddToQueue}>Exportar depois (fila)</Button>}
           <div className="mobile-export-share"><span>Share to</span><div>
-            {shares.map(share => <Popover key={share.label}><PopoverTrigger asChild><Button variant="ghost" className="mobile-export-share-target" aria-label={`Export for ${share.label}`}><span>{share.glyph}</span><span>{share.label}</span></Button></PopoverTrigger>
+            {shares.map(share => <Popover key={share.label}><PopoverTrigger asChild><Button variant="ghost" className="mobile-export-share-target" aria-label={`Export for ${share.label}`}><span><MobileEditorIcon name={share.icon} size={18}/></span><span>{share.label}</span></Button></PopoverTrigger>
               <PopoverContent className="mobile-export-share-options" collisionPadding={16}>
                 <strong>Export for {share.label}</strong><p>Save the video, then upload it in {share.label}. Your current canvas and framing are preserved.</p>
                 <Button disabled={disabled} onClick={onExport}>Export current settings</Button>

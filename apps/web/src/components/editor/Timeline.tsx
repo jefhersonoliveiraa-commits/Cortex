@@ -1743,7 +1743,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = ({ onOpenMedia }
               }
             }}
           >
-            {project.timeline.duration === 0 && <div className="workspace-timeline-empty" aria-hidden="true"><MediaLibraryIcon name="stock-start" /><strong>Drag clips here to start your sequence</strong><span>Or use + on anything in the media bin · Press {keyboardShortcuts.formatShortcut("playback.markLoopStart") || keyboardShortcuts.formatShortcut("file.import")} to import</span></div>}
+            {project.timeline.duration === 0 && <div className="workspace-timeline-empty" aria-hidden="true"><MediaLibraryIcon name="stock-start" /><strong>Arraste clipes para cá para começar</strong><span className="workspace-timeline-empty-pointer">Ou use o + num item da mídia{keyboardShortcuts.formatShortcut("file.import") ? ` · ${keyboardShortcuts.formatShortcut("file.import")} importa` : ""}</span><span className="workspace-timeline-empty-touch">Toque no + para importar um vídeo</span></div>}
             <div
               style={{ width: `${timelineDuration * pixelsPerSecond + timelineInset * 2}px`, paddingLeft: timelineInset, paddingRight: timelineInset }}
               className="workspace-timeline-lanes min-w-full min-h-full relative"

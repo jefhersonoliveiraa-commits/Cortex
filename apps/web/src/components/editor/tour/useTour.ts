@@ -1,15 +1,23 @@
 import { useState, useCallback, useEffect, useSyncExternalStore } from "react";
-import { TOUR_STEPS, ONBOARDING_KEY } from "./tour-steps";
+import { PHONE_QUERY } from "../../../hooks/usePhoneEditor";
+import { TOUR_STEPS, PHONE_TOUR_STEPS, ONBOARDING_KEY, type TourStep } from "./tour-steps";
 
 interface TourState {
   isActive: boolean;
   currentStep: number;
+  /** Chosen when the tour starts, so a rotation mid-tour does not swap the steps under it. */
+  steps: TourStep[];
 }
 
 let tourState: TourState = {
   isActive: false,
   currentStep: 0,
+  steps: TOUR_STEPS,
 };
+
+function stepsForDevice(): TourStep[] {
+  return typeof window !== "undefined" && window.matchMedia?.(PHONE_QUERY).matches ? PHONE_TOUR_STEPS : TOUR_STEPS;
+}
 
 const listeners = new Set<() => void>();
 
@@ -57,21 +65,22 @@ export function shouldAutoStartTour(): boolean {
   if (typeof window !== "undefined" && window.openreel?.platform === "desktop") return false;
   // Córtex: the tour describes the desktop layout (left rail, right inspector); on a phone it
   // points at panels that are not there, so it never starts by itself.
-  if (typeof window !== "undefined" && window.matchMedia?.("(max-width: 600px) and (hover: none) and (pointer: coarse)").matches) return false;
+  if (typeof window !== "undefined" && window.matchMedia?.(PHONE_QUERY).matches) return false;
   return !readTourCompleted();
 }
 
 export function startTour() {
-  setTourState({ isActive: true, currentStep: 0 });
+  setTourState({ isActive: true, currentStep: 0, steps: stepsForDevice() });
 }
 
 export function useTour() {
   const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const [targetRect, setTargetRect] = useState<DOMRect | null>(null);
 
-  const step = TOUR_STEPS[state.currentStep];
+  const steps = state.steps;
+  const step = steps[state.currentStep];
   const isFirstStep = state.currentStep === 0;
-  const isLastStep = state.currentStep === TOUR_STEPS.length - 1;
+  const isLastStep = state.currentStep === steps.length - 1;
 
   const updateTargetRect = useCallback(() => {
     if (!step?.target) {
@@ -104,7 +113,7 @@ export function useTour() {
   }, [state.isActive, state.currentStep, updateTargetRect]);
 
   const start = useCallback(() => {
-    setTourState({ currentStep: 0, isActive: true });
+    setTourState({ currentStep: 0, isActive: true, steps: stepsForDevice() });
   }, []);
 
   const next = useCallback(() => {
@@ -128,10 +137,10 @@ export function useTour() {
   }, []);
 
   const goToStep = useCallback((index: number) => {
-    if (index >= 0 && index < TOUR_STEPS.length) {
+    if (index >= 0 && index < steps.length) {
       setTourState({ currentStep: index });
     }
-  }, []);
+  }, [steps]);
 
   useEffect(() => {
     if (shouldAutoStartTour()) {
@@ -166,7 +175,7 @@ export function useTour() {
     targetRect,
     isFirstStep,
     isLastStep,
-    totalSteps: TOUR_STEPS.length,
+    totalSteps: steps.length,
     start,
     next,
     prev,

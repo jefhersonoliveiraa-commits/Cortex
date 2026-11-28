@@ -26,8 +26,11 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); preferences().closeSettings(); vi.restoreAllMocks(); Reflect.deleteProperty(window, "openreel"); });
 function view() { return render(<><button onClick={() => preferences().openSettings()}>Open preferences</button><SettingsDialog /></>); }
-async function open() { const opener = screen.getByRole("button", { name: "Open preferences" }); opener.focus(); fireEvent.click(opener); await screen.findByRole("dialog", { name: "Settings" }); }
-function tab(name: string) { const trigger = screen.getByRole("tab", { name }); trigger.focus(); fireEvent.mouseDown(trigger, { button: 0, ctrlKey: false }); }
+async function open() { const opener = screen.getByRole("button", { name: "Open preferences" }); opener.focus(); fireEvent.click(opener); await screen.findByRole("dialog", { name: "Configurações" }); }
+function tab(name: string) {
+  // Córtex hides third-party keys from the web settings nav; tests reach them by deep link.
+  if (name === "API Keys") { act(() => preferences().openSettings("api-keys")); name = "Chaves de API"; }
+  const trigger = screen.getByRole("tab", { name }); trigger.focus(); fireEvent.mouseDown(trigger, { button: 0, ctrlKey: false }); }
 
 describe("full settings dialog workflows", () => {
   it("keeps drafts local until Apply and preserves composition history and clip data", async () => {

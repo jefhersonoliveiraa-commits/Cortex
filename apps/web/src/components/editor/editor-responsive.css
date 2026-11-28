@@ -90,3 +90,10 @@
   .workspace-text-animation-phase .workspace-inspector-value,
   .workspace-text-animation-phase .workspace-inspector-value input { min-height: 44px; height: 44px; }
 }
+
+/* Córtex: keyboard and media-bin hints mean nothing on a phone; touch gets its own line. */
+.workspace-timeline-empty-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .workspace-timeline-empty-pointer { display: none; }
+  .workspace-timeline-empty-touch { display: inline; }
+}

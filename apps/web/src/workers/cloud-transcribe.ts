@@ -171,7 +171,7 @@ async function sendChunk(
     }
     if (response.ok) return Array.isArray(payload.segments) ? payload.segments : [];
     const error = new CloudTranscriptionError(
-      payload.message ?? `A transcrição falhou (HTTP ${response.status}).`,
+      payload.message ?? friendlyTranscriptionError(response.status),
       response.status,
       payload.error,
     );
@@ -224,4 +224,14 @@ export async function transcribeInCloud(
     }
   });
   return { text: chunks.map((chunk) => chunk.text).join("").trim(), chunks, words };
+}
+
+/** Plain-language messages: she should learn what to do next, never an HTTP code. */
+export function friendlyTranscriptionError(status: number): string {
+  if (status === 401 || status === 403) return "Sua sessão expirou. Feche e abra o site de novo para entrar.";
+  if (status === 413) return "Esse trecho de áudio ficou grande demais. Tente com um vídeo mais curto.";
+  if (status === 429) return "A cota grátis de transcrição de hoje acabou. Tente de novo amanhã.";
+  if (status === 404) return "O serviço de transcrição não respondeu. Atualize a página e tente de novo.";
+  if (status >= 500) return "O serviço de transcrição está instável agora. Espere um minuto e tente de novo.";
+  return "Não deu para transcrever o áudio. Tente de novo.";
 }

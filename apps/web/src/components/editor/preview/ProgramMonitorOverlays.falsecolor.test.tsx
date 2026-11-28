@@ -12,12 +12,14 @@ describe("Program monitor false colour", () => {
   it("shows the IRE band overlay and legend only while toggled on", () => {
     render(<ProgramMonitorOverlays />);
     expect(screen.queryByTestId("false-color-overlay")).toBeNull();
-    fireEvent.click(screen.getByLabelText("Toggle false colour"));
+    // Córtex: no badge on the video while it is off; it is switched on from the scopes panel.
+    expect(screen.queryByLabelText("Desligar falsa cor")).toBeNull();
+    act(() => useColorMonitorStore.getState().setFalseColor(true));
     expect(screen.getByTestId("false-color-overlay")).toBeTruthy();
     expect(screen.getByText("Skin")).toBeTruthy();
     expect(screen.getByText("Clipped")).toBeTruthy();
-    // driven from the store too (scopes panel, agent tools)
-    act(() => useColorMonitorStore.getState().setFalseColor(false));
+    // the badge switches it off again
+    fireEvent.click(screen.getByLabelText("Desligar falsa cor"));
     expect(screen.queryByTestId("false-color-overlay")).toBeNull();
   });
 });

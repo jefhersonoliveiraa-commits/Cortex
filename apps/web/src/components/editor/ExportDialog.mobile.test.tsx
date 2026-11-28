@@ -15,7 +15,7 @@ vi.mock("@openreel/core", async (importOriginal) => ({
 }));
 
 beforeEach(() => {
-  vi.spyOn(window,"matchMedia").mockImplementation(query => ({ matches: query === "(max-width: 600px) and (hover: none) and (pointer: coarse)", media: query, onchange: null,
+  vi.spyOn(window,"matchMedia").mockImplementation(query => ({ matches: query === "(hover: none) and (pointer: coarse) and ((max-width: 600px) or (max-height: 500px))", media: query, onchange: null,
     addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => true }));
   vi.mocked(checkBrowserExportCapability).mockResolvedValue({ supported: true, reason: null });
   useProjectStore.getState().loadProject(createEmptyProject("Actual phone project"));
@@ -64,13 +64,13 @@ describe("phone export", () => {
     const onAddToQueue=vi.fn(), onClose=vi.fn();
     const { rerender } = render(<ExportDialog isOpen onClose={onClose} onExport={vi.fn()} duration={5}/>);
     await ready();
-    expect(screen.queryByRole("button",{name:"Add to queue"})).toBeNull();
+    expect(screen.queryByRole("button",{name:"Exportar depois (fila)"})).toBeNull();
     rerender(<ExportDialog isOpen onClose={onClose} onExport={vi.fn()} onAddToQueue={onAddToQueue} duration={5}/>);
     await ready();
     fireEvent.click(screen.getByRole("radio",{name:"720p"}));
     fireEvent.click(screen.getByRole("radio",{name:"60 fps"}));
     await ready();
-    fireEvent.click(screen.getByRole("button",{name:"Add to queue"}));
+    fireEvent.click(screen.getByRole("button",{name:"Exportar depois (fila)"}));
     expect(onAddToQueue).toHaveBeenCalledWith(expect.objectContaining({height:720,frameRate:60}),expect.objectContaining({usePreviews:expect.any(Boolean)}));
     expect(onClose).toHaveBeenCalledOnce();
   });

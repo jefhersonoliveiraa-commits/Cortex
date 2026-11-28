@@ -62,7 +62,7 @@ function EmptyState({
   const ready = isConnectionReady(connection);
 
   return (
-    <div className="flex h-full flex-1 flex-col items-center justify-center px-2 text-center">
+    <div className="flex min-h-full flex-1 flex-col items-center justify-center py-3 px-2 text-center [justify-content:safe_center]">
       <div className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent">
         <Sparkles size={18} />
       </div>
@@ -156,7 +156,8 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
 
   useEffect(() => {
     const el = scrollRef.current?.querySelector<HTMLDivElement>("[data-radix-scroll-area-viewport]");
-    if (el) el.scrollTop = el.scrollHeight;
+    // An empty chat reads from the top (its starters); only a conversation follows the newest turn.
+    if (el) el.scrollTop = messages.length || pendingConfirm || error ? el.scrollHeight : 0;
   }, [messages, pendingConfirm, error, phone]);
 
   useEffect(() => {

@@ -9,6 +9,7 @@ import { checkForRecovery, autoSaveManager, type AutoSaveMetadata } from "../../
 import { saveCurrentProjectForReplacement } from "../../services/project-replacement";
 import { getProjectPreview } from "../../services/project-preview-cache";
 import { useProjectStore } from "../../stores/project-store";
+import { useOnboardingStore } from "../../stores/onboarding-store";
 import { useUIStore } from "../../stores/ui-store";
 import { useSettingsStore } from "../../stores/settings-store";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
@@ -84,24 +85,60 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
   const preserveCurrent = async () => {
     await saveCurrentProjectForReplacement(useProjectStore.getState().project.id);
   };
+
+  // Córtex: the AI sheet is phone-wide UI state, so every way into the editor decides it explicitly
+  // instead of inheriting whatever the last project left open (it used to cover the recorder).
+  const setAssistant = (open: boolean) => useUIStore.getState().setPanelVisible("agentChat", open);
+  const aiAfterImport = useRef(false);
+  // On a slow phone the editor can still be mounting when the import finishes; open the AI once
+  // its header exists and has settled, or it opens under (and is closed by) the editor's setup.
+  const openAssistantWhenEditorReady = () => {
+    const started = Date.now();
+    const poll = () => {
+      if (document.querySelector(".mobile-editor-ai")) { window.setTimeout(() => setAssistant(true), 350); return; }
+      if (Date.now() - started < 15_000) window.setTimeout(poll, 150);
+    };
+    poll();
+  };
   const startEmpty = async (format = formats[0]) => {
     if (operation.current) return;
     operation.current = true; setOpening("new");
     try {
       await preserveCurrent();
       useProjectStore.getState().createNewProject("Novo projeto", { width: format.width, height: format.height, frameRate: 30 });
+      useOnboardingStore.getState().markFormatChosen(useProjectStore.getState().project.id);
+      setAssistant(false);
       useEditorWorkspaceStore.getState().setSection("media");
       navigate("editor");
-    } catch { toast.error("Project could not be saved", "Your current project is still open. Try saving it again."); }
+    } catch { toast.error("Não deu para salvar o projeto", "O projeto atual continua aberto. Tente de novo."); }
     finally { operation.current = false; setOpening(null); }
   };
   const openEditor = async (mode: "record" | "ai" | "tour") => {
     if (operation.current) return;
+    if (mode === "ai") {
+      // "Você descreve, a gente corta" needs footage first: pick it, then the AI opens on it.
+      aiAfterImport.current = true;
+      fileInput.current?.click();
+      return;
+    }
+    if (mode === "record") {
+      operation.current = true; setOpening("new");
+      try {
+        await preserveCurrent();
+        // Her content is vertical-first; recording opens straight into a 9:16 project.
+        useProjectStore.getState().createNewProject("Novo projeto", { width: 1080, height: 1920, frameRate: 30 });
+        useOnboardingStore.getState().markFormatChosen(useProjectStore.getState().project.id);
+        setAssistant(false);
+        useUIStore.getState().openModal("recorder");
+        navigate("editor");
+      } catch { toast.error("Não deu para salvar o projeto", "O projeto atual continua aberto. Tente de novo."); }
+      finally { operation.current = false; setOpening(null); }
+      return;
+    }
     if (!useProjectStore.getState().hasOpenProject) useProjectStore.getState().createNewProject("Novo projeto");
-    if (mode === "ai") useUIStore.getState().setPanelVisible("agentChat", true);
-    if (mode === "record") useUIStore.getState().openModal("recorder");
+    setAssistant(false);
     navigate("editor");
-    if (mode === "tour") (await import("../editor/tour/useTour")).startTour();
+    (await import("../editor/tour/useTour")).startTour();
   };
   const importFiles = async (files: File[]) => {
     if (!files.length || operation.current) return;
@@ -110,32 +147,43 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
       await preserveCurrent();
       useProjectStore.getState().createNewProject("Novo projeto");
       const projectId = useProjectStore.getState().project.id;
+      useOnboardingStore.getState().markFormatChosen(projectId);
+      const withAI = aiAfterImport.current;
+      aiAfterImport.current = false;
+      setAssistant(false);
       useEditorWorkspaceStore.getState().setSection("media");
       navigate("editor");
       const imported: string[] = [];
       for (const file of files) {
         if (useProjectStore.getState().project.id !== projectId) break;
         const result = await useProjectStore.getState().importMedia(file);
-        if (!result.success) toast.error(`Could not import ${file.name}`, result.error?.message);
+        if (!result.success) toast.error(`Não deu para importar ${file.name}`, result.error?.message);
         else if (result.actionId) imported.push(result.actionId);
       }
       // Córtex: the picked footage goes straight onto the timeline, ready for the automatic edit.
-      if (imported.length && useProjectStore.getState().project.id === projectId) await placeFootageOnTimeline(imported);
-    } catch { toast.error("Could not start the project", "Your current project is still available. Try again."); }
+      if (imported.length && useProjectStore.getState().project.id === projectId) {
+        await placeFootageOnTimeline(imported);
+        // The imported video is the starting point: Desfazer should never make it vanish.
+        useProjectStore.getState().actionHistory.clear();
+        // After the editor has reacted to the new clip (placing it can ask for the clip inspector,
+        // which closes the assistant on a phone), open the AI on top.
+        if (withAI) openAssistantWhenEditorReady();
+      }
+    } catch { toast.error("Não deu para começar o projeto", "O projeto atual continua disponível. Tente de novo."); }
     finally { operation.current = false; setOpening(null); }
   };
   const openDraft = async (save: AutoSaveMetadata) => {
     if (operation.current) return;
     // A draft card for the open project resumes its live state, including unsaved edits.
     const current = useProjectStore.getState();
-    if (current.hasOpenProject && current.project.id === save.projectId) { navigate("editor"); return; }
+    if (current.hasOpenProject && current.project.id === save.projectId) { setAssistant(false); navigate("editor"); return; }
     operation.current = true;
     setOpening(save.id);
     try {
       await preserveCurrent();
-      if (await useProjectStore.getState().recoverFromAutoSave(save.id)) navigate("editor");
-      else toast.error("Could not open this draft", "The saved project is still available. Try again.");
-    } catch { toast.error("Could not open this draft", "Try opening it again."); }
+      if (await useProjectStore.getState().recoverFromAutoSave(save.id)) { setAssistant(false); navigate("editor"); }
+      else toast.error("Não deu para abrir este rascunho", "O projeto salvo continua disponível. Tente de novo.");
+    } catch { toast.error("Não deu para abrir este rascunho", "Tente abrir de novo."); }
     finally { operation.current = false; setOpening(null); }
   };
   const matching = saves.filter(save => save.projectName.toLowerCase().includes(query.trim().toLowerCase()));
@@ -157,9 +205,9 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
               <span><strong>New project</strong><small>Escolha vídeos e fotos {android ? "da sua galeria" : "da sua biblioteca"}</small></span>
             </Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="min-w-64">
-              <DropdownMenuItem onSelect={() => fileInput.current?.click()}>Choose videos and photos…</DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => { aiAfterImport.current = false; fileInput.current?.click(); }}>Escolher vídeos e fotos…</DropdownMenuItem>
               <DropdownMenuSeparator/>
-              {formats.map(format => <DropdownMenuItem key={format.label} onSelect={() => void startEmpty(format)}>Start empty · {format.label}</DropdownMenuItem>)}
+              {formats.map(format => <DropdownMenuItem key={format.label} onSelect={() => void startEmpty(format)}>Começar vazio · {format.label}</DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
           <Input ref={fileInput} className="sr-only" type="file" tabIndex={-1} multiple accept="video/*,image/*" aria-label="Media for a new project" onChange={e => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void importFiles(files); }}/>

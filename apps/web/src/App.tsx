@@ -145,7 +145,7 @@ function App() {
           width = preset.width;
           height = preset.height;
           frameRate = params.fps ? fps : preset.frameRate || fps;
-          projectName = `New ${presetKey.charAt(0).toUpperCase() + presetKey.slice(1).replace(/-/g, " ")} Project`;
+          projectName = `Projeto ${presetKey.replace(/-/g, " ")}`;
         }
       } else if (parsedDimensions) {
         width = parsedDimensions.width;
@@ -160,11 +160,11 @@ function App() {
 
         const aspectRatio = width / height;
         if (aspectRatio < 1) {
-          projectName = "New Vertical Video";
+          projectName = "Vídeo vertical";
         } else if (aspectRatio > 1) {
-          projectName = "New Horizontal Video";
+          projectName = "Vídeo horizontal";
         } else {
-          projectName = "New Square Video";
+          projectName = "Vídeo quadrado";
         }
       }
 

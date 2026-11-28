@@ -5,7 +5,7 @@ import { ChatComposer } from "./ChatComposer";
 import { useChatStore } from "../../../stores/chat-store";
 import { useAIConnectionStore } from "../../../stores/ai-connection-store";
 
-const STARTERS = ["Add captions", "Make a 9:16 version", "Balance audio"];
+const STARTERS = ["Coloca legenda", "Deixa em 9:16", "Equilibra o áudio"];
 
 function connect(ready: boolean) {
   useAIConnectionStore.setState({
@@ -29,7 +29,7 @@ describe("ChatComposer connection state", () => {
     connect(false);
     const send = vi.fn();
     useChatStore.setState({ send } as never);
-    render(<ChatComposer text="Add captions" onTextChange={() => undefined} />);
+    render(<ChatComposer text="Coloca legenda" onTextChange={() => undefined} />);
     for (const name of STARTERS) expect(screen.getByRole("button", { name })).toBeDisabled();
     const sendButton = screen.getByRole("button", { name: "Send" });
     expect(sendButton).toBeDisabled();
@@ -42,12 +42,12 @@ describe("ChatComposer connection state", () => {
     connect(true);
     const send = vi.fn();
     useChatStore.setState({ send } as never);
-    render(<ChatComposer text="Add captions" onTextChange={() => undefined} />);
+    render(<ChatComposer text="Coloca legenda" onTextChange={() => undefined} />);
     for (const name of STARTERS) expect(screen.getByRole("button", { name })).toBeEnabled();
     const sendButton = screen.getByRole("button", { name: "Send" });
     expect(sendButton).toBeEnabled();
     expect(sendButton).toHaveAttribute("title", "Send");
     fireEvent.keyDown(screen.getByLabelText("AI edit request"), { key: "Enter" });
-    expect(send).toHaveBeenCalledWith("Add captions");
+    expect(send).toHaveBeenCalledWith("Coloca legenda");
   });
 });

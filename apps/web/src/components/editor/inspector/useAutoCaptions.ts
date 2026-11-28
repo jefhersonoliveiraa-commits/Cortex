@@ -111,12 +111,16 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
     const requested = new Set(clipIds ?? (resolvedClipId ? [resolvedClipId] : []));
     const media = new Map(project.mediaLibrary.items.map(item => [item.id, item]));
     const sources: CaptionAudioSource[] = [];
+    // Córtex: with nothing selected, caption what she is talking over: every video clip and every
+    // audio clip that is not on a music track (one raw video is the common case).
+    const everything = requested.size === 0;
     for (const track of project.timeline.tracks) for (const clip of track.clips) {
       const item = media.get(clip.mediaId);
-      if (requested.has(clip.id) && item && (item.type === "video" || item.type === "audio"))
-        sources.push({ clip, media: item });
+      if (!item || (item.type !== "video" && item.type !== "audio")) continue;
+      if (everything ? (track.muted || track.role === "music" || (item.type === "audio" && track.type !== "audio")) : !requested.has(clip.id)) continue;
+      sources.push({ clip, media: item });
     }
-    return { sources: sources.sort((a, b) => a.clip.startTime - b.clip.startTime), requestedCount: requested.size };
+    return { sources: sources.sort((a, b) => a.clip.startTime - b.clip.startTime), requestedCount: everything ? sources.length : requested.size };
   }, [clipIds, resolvedClipId, project.timeline.tracks, project.mediaLibrary.items]);
   const canTranscribe = Boolean(
     sources.length && sources.length === requestedCount && !exporting && !operationLocked,
@@ -480,7 +484,10 @@ export function useAutoCaptions({ clipId, clipIds, sourceTrackId, sourceLabel, m
       setError("Unlock the source track before adding captions."); return;
     }
     busyRef.current = true; setIsAdding(true); setError(null); timeline.pause();
-    const style = SUBTITLE_STYLE_PRESETS[selectedStyle === "pop-words" ? "modern" : selectedStyle] ?? SUBTITLE_STYLE_PRESETS.default;
+    const style = scaleCaptionStyleToFrame(
+      SUBTITLE_STYLE_PRESETS[selectedStyle === "pop-words" ? "modern" : selectedStyle] ?? SUBTITLE_STYLE_PRESETS.default,
+      useProjectStore.getState().project.settings,
+    );
     const store = useProjectStore.getState();
     store.beginHistoryGroup("Add generated captions");
     timeline.lockPlayback("Adding captions");
@@ -545,4 +552,19 @@ export function removeCaptionFillers(text: string): string {
   return text.replace(/(^|[\s,;:—–])(?:um+|uh+|é{2,}|e{2,}h*|ah+n+|hã+|hu+m+|hm+)(?=$|[\s,.!?;:—–])/giu, "$1")
     .replace(/\s+([,.!?;:])/g, "$1").replace(/([,;:])(?:\s*[,;:])+/g, "$1").replace(/^[\s,;:—–]+|[\s,;:—–]+$/g, "")
     .replace(/\s+/g, " ").replace(/^[.!?]+$/, "").trim();
+}
+
+/**
+ * Córtex: the presets are tuned around 24-32px, which is ~2% of a 1080x1920 frame and unreadable
+ * on a phone. Scale every pixel measure by the frame's short side so a 24px preset lands near 62px
+ * on both 1080x1920 and 1920x1080 (and proportionally on 720p or 4K).
+ */
+export function scaleCaptionStyleToFrame<T extends object>(style: T, frame: { width: number; height: number }): T {
+  const unit = (Math.max(360, Math.min(frame.width, frame.height)) / 1080) * 2.6;
+  const scaled = { ...style } as Record<string, unknown>;
+  for (const key of ["fontSize", "strokeWidth", "boxPaddingX", "boxPaddingY", "boxRadius", "shadowBlur", "shadowOffsetX", "shadowOffsetY"]) {
+    const value = scaled[key];
+    if (typeof value === "number" && Number.isFinite(value)) scaled[key] = Math.round(value * unit);
+  }
+  return scaled as T;
 }

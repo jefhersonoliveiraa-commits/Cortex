@@ -17,12 +17,16 @@ export function SettingsDialog() {
   const close = useSettingsStore(state => state.closeSettings);
   const openSettings = useSettingsStore(state => state.openSettings);
   const opener = useRef<HTMLElement | null>(null);
+  const desktopApp = typeof window !== "undefined" && window.openreel?.platform === "desktop";
   const tabs: Array<{ id: SettingsTab; label: string; icon: typeof Settings }> = [
-    { id: "general", label: "General", icon: Settings },
-    { id: "ai-editor", label: "AI Editor", icon: Bot },
-    { id: "api-keys", label: "API Keys", icon: Key },
-    ...(typeof window !== "undefined" && window.openreel?.platform === "desktop" ? [{ id: "mcp" as const, label: "MCP", icon: Plug }] : []),
-    { id: "render-cache" as const, label: "Render cache", icon: HardDrive },
+    { id: "general", label: "Geral", icon: Settings },
+    { id: "ai-editor", label: "IA", icon: Bot },
+    // Córtex (web): the AI key lives on the server, so third-party keys and the render cache
+    // are developer settings; they stay available in the desktop app only.
+    // A deep link (openSettings("api-keys")) still reaches it on the web.
+    ...(desktopApp || selected === "api-keys" ? [{ id: "api-keys" as const, label: "Chaves de API", icon: Key }] : []),
+    ...(desktopApp ? [{ id: "mcp" as const, label: "MCP", icon: Plug }] : []),
+    ...(desktopApp ? [{ id: "render-cache" as const, label: "Cache de renderização", icon: HardDrive }] : []),
     ...(typeof window !== "undefined" && window.openreel?.watchFolders ? [{ id: "watch-folders" as const, label: "Watch folders", icon: FolderInput }] : []),
   ];
   const value = tabs.some(tab => tab.id === selected) ? selected : "general";
@@ -31,8 +35,8 @@ export function SettingsDialog() {
       onOpenAutoFocus={() => { opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null; }}
       onCloseAutoFocus={event => { event.preventDefault(); if (opener.current?.isConnected) opener.current.focus({ preventScroll: true }); }}>
       <DialogHeader className="shrink-0 border-b border-border px-5 py-4 pr-12 text-left">
-        <DialogTitle className="flex items-center gap-2 text-sm"><Settings size={18} className="text-primary" aria-hidden />Settings</DialogTitle>
-        <DialogDescription className="text-xs leading-5 text-fg-2">Configure preferences and manage API keys for external services.</DialogDescription>
+        <DialogTitle className="flex items-center gap-2 text-sm"><Settings size={18} className="text-primary" aria-hidden />Configurações</DialogTitle>
+        <DialogDescription className="text-xs leading-5 text-fg-2">Preferências do editor e da IA.</DialogDescription>
       </DialogHeader>
       <Tabs value={value} onValueChange={next => openSettings(next as SettingsTab)} className="flex min-h-0 flex-1 flex-col">
         <TabsList aria-label="Settings" layoutId="settings-tabs" className="mx-5 mt-4 grid h-auto shrink-0 gap-0.5 rounded-md border border-border bg-bg-1 p-0.5" style={{ gridTemplateColumns: `repeat(${tabs.length},minmax(0,1fr))` }}>

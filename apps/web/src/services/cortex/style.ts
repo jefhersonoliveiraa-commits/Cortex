@@ -101,7 +101,17 @@ export function saveStyle(style: CortexStyle): void {
 }
 
 /** Caption look → engine style + animation. Sized for a vertical 1080×1920 frame. */
-export function captionStyleFor(style: CortexStyle): { style: SubtitleStyle; animation: CaptionAnimationStyle } {
+/**
+ * Caption sizes are canvas pixels of the project frame, so they scale with its width:
+ * on a 1080-wide vertical frame "destaque" lands at ~76px, the size phone viewers read
+ * at a glance (a fixed 36px was ~2% of the frame height and unreadable on TikTok).
+ */
+export function captionStyleFor(
+  style: CortexStyle,
+  frameWidth = 1080,
+): { style: SubtitleStyle; animation: CaptionAnimationStyle } {
+  const unit = Math.max(320, frameWidth) / 1080;
+  const px = (value: number) => Math.round(value * unit);
   const base = {
     fontFamily: "Montserrat",
     color: style.captionColor,
@@ -111,17 +121,17 @@ export function captionStyleFor(style: CortexStyle): { style: SubtitleStyle; ani
   switch (style.captionLook) {
     case "caixa":
       return {
-        style: { ...base, fontSize: 30, backgroundColor: "rgba(0, 0, 0, 0.72)", boxPaddingX: 14, boxPaddingY: 6, boxRadius: 10 },
+        style: { ...base, fontSize: px(62), backgroundColor: "rgba(0, 0, 0, 0.72)", boxPaddingX: px(26), boxPaddingY: px(12), boxRadius: px(18) },
         animation: "word-highlight",
       };
     case "limpa":
       return {
-        style: { ...base, fontSize: 30, backgroundColor: "transparent", shadowColor: "rgba(0, 0, 0, 0.7)", shadowBlur: 8, shadowOffsetY: 2 },
+        style: { ...base, fontSize: px(64), backgroundColor: "transparent", shadowColor: "rgba(0, 0, 0, 0.75)", shadowBlur: px(14), shadowOffsetY: px(4) },
         animation: "word-by-word",
       };
     default:
       return {
-        style: { ...base, fontSize: 36, backgroundColor: "transparent", strokeColor: "#000000", strokeWidth: 6 },
+        style: { ...base, fontSize: px(76), backgroundColor: "transparent", strokeColor: "#000000", strokeWidth: px(10) },
         animation: "word-highlight",
       };
   }

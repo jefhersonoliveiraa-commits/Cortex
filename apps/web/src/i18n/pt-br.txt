@@ -459,7 +459,7 @@ Find a tool or effect… ⇒ Buscar ferramenta ou efeito…
 Find and replace ⇒ Localizar e substituir
 Find and replace captions ⇒ Localizar e substituir nas legendas
 Find caption text ⇒ Buscar texto na legenda
-Find tool ⇒ Buscar ferramenta
+Find tool ⇒ Buscar
 Find words in captions ⇒ Buscar palavras nas legendas
 Fit ⇒ Ajustar
 Fit timeline ⇒ Ajustar timeline à tela
@@ -1331,3 +1331,249 @@ Trilha-alvo Track {0} ⇒ Trilha-alvo {0}
 Used in timeline ⇒ Usado na timeline
 From {0} ⇒ De {0}
 Edited just now ⇒ Editado agora
+# --- Córtex: segunda rodada (teste de uso, nov/2026) ---
+Add captions ⇒ Adicionar legendas
+Make a 9:16 version ⇒ Fazer versão 9:16
+Balance audio ⇒ Equilibrar o áudio
+Add transition ⇒ Adicionar transição
+Rename project ⇒ Renomear projeto
+Listen position ⇒ Posição de escuta
+Project context ⇒ Contexto do projeto
+Click to jump · ⌘Z undoes one ⇒ Toque para ir até lá · ⌘Z desfaz uma
+Start your project ⇒ Comece seu projeto
+Pick a format. You can change it any time in Settings. ⇒ Escolha o formato. Dá para mudar depois nas configurações.
+Or drop footage anywhere to match its format ⇒ Ou solte um vídeo aqui para usar o formato dele
+Create project ⇒ Criar projeto
+Project format ⇒ Formato do projeto
+Current Project ⇒ Projeto atual
+Current project ⇒ Projeto atual
+Project backups ⇒ Backups do projeto
+Download or open a project with media ⇒ Baixe ou abra um projeto com as mídias
+Start fresh with a new canvas ⇒ Comece do zero
+Speed & Direction ⇒ Velocidade e direção
+Collapse Speed & Direction section ⇒ Recolher velocidade e direção
+Expand Speed & Direction section ⇒ Abrir velocidade e direção
+Custom Speed ⇒ Velocidade personalizada
+Range: 0.1× (slowest) to 20× (fastest) ⇒ De 0,1× (mais lento) a 20× (mais rápido)
+Reverse Clip ⇒ Inverter clipe
+Set speed to {0} ⇒ Velocidade {0}
+Color ⇒ Cor
+Import media to get started ⇒ Importe um vídeo para começar
+Nothing selected ⇒ Nada selecionado
+Select a clip, title or transition to edit it here. ⇒ Selecione um clipe, título ou transição para editar aqui.
+Play / pause ⇒ Reproduzir / pausar
+Shuttle ⇒ Avançar / voltar
+Mark in / out ⇒ Marcar entrada / saída
+Blade tool ⇒ Lâmina
+Selection tool ⇒ Seleção
+File ⇒ Arquivo
+View ⇒ Exibir
+Window ⇒ Janela
+Help ⇒ Ajuda
+Program ⇒ Vídeo
+Source ⇒ Original
+Sequence {0} ⇒ Sequência {0}
+Timeline {0} ⇒ Timeline {0}
+Enter a timecode or seconds. Up and Down move one frame; Shift moves ten frames. ⇒ Digite um tempo ou segundos. Setas sobem/descem um quadro; com Shift, dez.
+Go to a frame · 30 fps · HH:MM:SS:FF (non-drop-frame). You can also enter seconds. ⇒ Ir para um quadro · 30 fps · HH:MM:SS:QQ. Também aceita segundos.
+Go to start ⇒ Ir para o início
+Go to end ⇒ Ir para o fim
+Go to start (Home) ⇒ Ir para o início (Home)
+Go to end (End) ⇒ Ir para o fim (End)
+Previous frame ⇒ Quadro anterior
+Next frame ⇒ Próximo quadro
+Mark in ⇒ Marcar entrada
+Mark out ⇒ Marcar saída
+Program frame {0} ⇒ Quadro {0}
+Mask pen tool ⇒ Máscara com caneta
+Object mask tool ⇒ Máscara de objeto
+Mask pen tool: draw and edit Bezier masks on the Program monitor (Esc to leave) ⇒ Máscara com caneta: desenhe máscaras na prévia (Esc para sair)
+Object mask: click or brush an object on the Program monitor to mask it, then track it in the Mask panel (Esc to leave) ⇒ Máscara de objeto: toque ou pinte um objeto na prévia para recortá-lo (Esc para sair)
+Toggle proxies ⇒ Ligar/desligar proxies
+Toggle proxies (Shift+P): preview is using proxies. Exports always use full resolution. ⇒ Proxies (Shift+P): a prévia usa versões leves. A exportação usa sempre a resolução total.
+Zoom (Z) ⇒ Zoom (Z)
+Rolling edit (Shift+N) ⇒ Edição rolante (Shift+N)
+Render In to Out ⇒ Renderizar da entrada à saída
+Render the whole sequence (Enter) ⇒ Renderizar a sequência inteira (Enter)
+Needs render: should play in real time (animation) ⇒ Precisa renderizar para tocar sem travar (animação)
+Left output level ⇒ Nível de saída esquerdo
+Right output level ⇒ Nível de saída direito
+Left output: −∞ dBFS ⇒ Saída esquerda: −∞ dBFS
+Right output: −∞ dBFS ⇒ Saída direita: −∞ dBFS
+Project duration ⇒ Duração do projeto
+Background tasks: No background tasks ⇒ Tarefas em segundo plano: nenhuma
+Sample footage: this clip's own media could not be decoded ⇒ Vídeo de exemplo: não deu para ler a mídia deste clipe
+Use GPU rendering for the preview when available. ⇒ Usar a placa de vídeo na prévia quando der.
+Solo {0} ⇒ Ouvir só {0}
+Sync lock {0} ⇒ Travar sincronia de {0}
+Target {0} ⇒ Alvo {0}
+Music ⇒ Música
+tracks · ⇒ trilhas ·
+Adjust ⇒ Ajustes
+Drag onto a clip ⇒ Arraste para um clipe
+Drop on a cut ⇒ Solte num corte
+Search effects ⇒ Buscar efeitos
+Search {0} effects ⇒ Buscar entre {0} efeitos
+Search sounds ⇒ Buscar sons
+Search transitions ⇒ Buscar transições
+Search all transitions ⇒ Buscar em todas as transições
+Effect categories ⇒ Categorias de efeitos
+Transition categories ⇒ Categorias de transições
+Sound filters ⇒ Filtros de som
+{0}. Drag onto a clip to apply, or double-click to apply to selected clip. ⇒ {0}. Arraste para um clipe ou toque duas vezes para aplicar no clipe selecionado.
+{0}. Drag onto a clip edge, or double-click to apply to the selected cut. ⇒ {0}. Arraste para a borda de um clipe ou toque duas vezes para aplicar no corte selecionado.
+Gaussian Blur ⇒ Desfoque gaussiano
+Black & white ⇒ Preto e branco
+Brightness ⇒ Brilho
+Contrast ⇒ Contraste
+Saturation ⇒ Saturação
+Sepia ⇒ Sépia
+Vignette ⇒ Vinheta
+Glow ⇒ Brilho suave
+Sharpen ⇒ Nitidez
+Invert ⇒ Inverter cores
+Mirror ⇒ Espelhar
+Mosaic ⇒ Mosaico
+Film grain ⇒ Granulado de filme
+Chroma key ⇒ Fundo verde (chroma key)
+Stabilize ⇒ Estabilizar
+Lens Distortion ⇒ Distorção de lente
+Tonal Balance ⇒ Equilíbrio de tons
+LUT · Warm ⇒ LUT · Quente
+Blur ⇒ Desfoque
+Cross dissolve ⇒ Dissolver
+Dip to black ⇒ Fade para preto
+Dip to white ⇒ Fade para branco
+Wipe left ⇒ Cortina para a esquerda
+Diagonal wipe ⇒ Cortina diagonal
+Push ⇒ Empurrar
+Slide ⇒ Deslizar
+Iris ⇒ Íris
+Whip pan ⇒ Chicote
+Zoom in ⇒ Aproximar
+Zoom ⇒ Zoom
+Apply Cross dissolve to all cuts ⇒ Aplicar Dissolver em todos os cortes
+Apply {0} to all cuts ⇒ Aplicar {0} em todos os cortes
+Set {0} as default transition ⇒ Usar {0} como transição padrão
+Set as default ⇒ Usar como padrão
+Default duration ⇒ Duração padrão
+Default transition duration ⇒ Duração padrão da transição
+Default: ⇒ Padrão:
+Import presets ⇒ Importar predefinições
+Import presets file ⇒ Importar arquivo de predefinições
+Import preset library ⇒ Importar biblioteca de predefinições
+Export preset library ⇒ Exportar biblioteca de predefinições
+Edit transition between clips: Add transition ⇒ Transição entre clipes: adicionar
+Shapes ⇒ Formas
+SHAPES ⇒ FORMAS
+Stickers ⇒ Figurinhas
+Import & Add Sticker ⇒ Importar e adicionar figurinha
+Import SVG File ⇒ Importar arquivo SVG
+More shapes, 3D & backgrounds ⇒ Mais formas, 3D e fundos
+Multi-step edits you can run on any timeline. Every step lands on the undo stack. ⇒ Edições em várias etapas para qualquer timeline. Cada etapa pode ser desfeita.
+{0} steps · On device ⇒ {0} etapas · No aparelho
+Podcast to Shorts ⇒ Podcast para Shorts
+Cut pauses longer than 0.6 s on dialogue tracks and close the gaps. ⇒ Corta pausas de mais de 0,6 s na fala e fecha os buracos.
+Cut selected B-roll on the beats of the music track. ⇒ Corta o B-roll selecionado na batida da música.
+Find the 3 strongest moments, reframe to 9:16 and add captions. ⇒ Acha os 3 melhores momentos, deixa em 9:16 e coloca legenda.
+Reduce background noise and adjust voice EQ and compression. ⇒ Reduz o ruído de fundo e ajusta a equalização e a compressão da voz.
+Save my last ⇒ Salvar meus últimos
+Record up to six recent transform, blend, color, volume or fade adjustments on one clip. Cuts and imported media cannot be rebound to another timeline. ⇒ Grava até seis ajustes recentes de um clipe (posição, mistura, cor, volume ou fade) para reaplicar.
+Project Composition ⇒ Composição do projeto
+PROJECT ⇒ PROJETO
+Use proxy media for 4K ⇒ Usar versões leves para vídeos 4K
+Scale graphics to new frame size ⇒ Ajustar gráficos ao novo tamanho
+Scale graphics to new frame size: titles, text, shapes and templates keep their proportion to the frame (one undo step). ⇒ Ajustar gráficos ao novo tamanho: títulos, textos e formas mantêm a proporção (um único desfazer).
+Burn in timecode ⇒ Gravar o tempo no vídeo
+Draws the ⇒ Desenha o
+timecode into every frame. Frames are re-rendered, so no stream copy. ⇒ tempo em cada quadro. O vídeo é renderizado de novo.
+Optimized for TikTok (3min max) ⇒ Feito para TikTok (até 3 min)
+Vertical format for Reels (90s max) ⇒ Vertical para Reels (até 90 s)
+Vertical format for Stories (15s per clip) ⇒ Vertical para Stories (15 s por parte)
+Vertical format for YouTube Shorts (60s max) ⇒ Vertical para YouTube Shorts (até 60 s)
+Show device export estimate details ⇒ Ver detalhes da estimativa de exportação
+Template platforms ⇒ Plataformas dos modelos
+Frame Rate ⇒ Quadros por segundo
+Frame Sampling ⇒ Amostragem de quadros
+Repeats the nearest source frame (default). ⇒ Repete o quadro mais próximo (padrão).
+System Audio ⇒ Áudio do sistema
+Audio Settings ⇒ Áudio
+Video Settings ⇒ Vídeo
+Screen Recording ⇒ Gravar a tela
+Screen recording ⇒ Gravar a tela
+Start Recording ⇒ Começar a gravar
+Stop Recording ⇒ Parar de gravar
+Recording will start after a 3-second countdown ⇒ Começa após 3 segundos
+Webcam will be recorded as a separate file, giving you full control in the editor. ⇒ A câmera é gravada num arquivo separado, para você ajustar no editor.
+Camera ⇒ Câmera
+Microphone ⇒ Microfone
+Voice ⇒ Voz
+{0} editable ⇒ {0} editável
+Loop {0} to {1} • I: mark start • O: mark end • Shift+L: toggle ⇒ Repetir de {0} a {1} • I: início • O: fim • Shift+L: liga/desliga
+Generation model and settings ⇒ Modelo e ajustes de geração
+Saved to device ⇒ Salvo no aparelho
+Open or create a project before chatting. ⇒ Abra ou crie um projeto antes de conversar com a IA.
+Continue where you left off. ⇒ Continue de onde parou.
+New chat ⇒ Nova conversa
+YouTube Intro ⇒ Abertura para YouTube
+10-second animated intro with logo and channel name ⇒ Abertura animada de 10 segundos com logo e nome do canal
+TikTok Promo ⇒ Divulgação para TikTok
+Vertical 15-second promo with call-to-action text ⇒ Divulgação vertical de 15 segundos com chamada para ação
+Lower Third ⇒ Faixa de nome
+Professional name & title overlay for interviews ⇒ Nome e cargo na tela para entrevistas
+Photo Slideshow ⇒ Apresentação de fotos
+30-second slideshow with 5 image slots ⇒ Apresentação de 30 segundos com 5 fotos
+Instagram Reel ⇒ Reel do Instagram
+30-second vertical reel with animated hook text ⇒ Reel vertical de 30 segundos com gancho animado
+YouTube Short ⇒ YouTube Short
+60-second vertical short with title and subscribe CTA ⇒ Short vertical de 60 segundos com título e “inscreva-se”
+Quote Card ⇒ Cartão de frase
+Animated quote card with author attribution ⇒ Frase animada com o nome do autor
+Product Promo ⇒ Divulgação de produto
+15-second TikTok-style product showcase ⇒ Produto em destaque estilo TikTok, 15 segundos
+Event Countdown ⇒ Contagem regressiva
+Event countdown with date and title ⇒ Contagem regressiva com data e título
+Main Video ⇒ Vídeo principal
+Channel Name ⇒ Nome do canal
+CTA Text ⇒ Texto da chamada
+Background Video ⇒ Vídeo de fundo
+Hook Text ⇒ Texto do gancho
+Subscribe CTA ⇒ Chamada para se inscrever
+Quote ⇒ Frase
+Author ⇒ Autor
+Photos ⇒ Fotos
+intro ⇒ abertura
+animated ⇒ animado
+vertical ⇒ vertical
+promo ⇒ divulgação
+name ⇒ nome
+title ⇒ título
+interview ⇒ entrevista
+slideshow ⇒ apresentação
+photos ⇒ fotos
+memories ⇒ memórias
+hook ⇒ gancho
+subscribe ⇒ inscrever-se
+quote ⇒ frase
+inspiration ⇒ inspiração
+square ⇒ quadrado
+product ⇒ produto
+countdown ⇒ contagem
+event ⇒ evento
+General ⇒ Geral
+Countdown Timer ⇒ Contagem regressiva
+YouTube, desktop ⇒ YouTube, computador
+Reels, TikTok, Shorts ⇒ Reels, TikTok, Shorts
+Feed posts ⇒ Posts no feed
+Portrait feed ⇒ Feed em retrato
+Webcam Recording ⇒ Gravar a câmera
+Webcam recording ⇒ Gravar a câmera
+{0} - Recommended ⇒ {0} · Recomendado
+Recommended ⇒ Recomendado
+Dip to black. Drag onto a clip edge, or double-click to apply to the selected cut. ⇒ Fade para preto. Arraste para a borda de um clipe ou toque duas vezes para aplicar no corte selecionado.
+Dip to white. Drag onto a clip edge, or double-click to apply to the selected cut. ⇒ Fade para branco. Arraste para a borda de um clipe ou toque duas vezes para aplicar no corte selecionado.
+Preview position ⇒ Posição da prévia
+Add marker ⇒ Adicionar marcador
+{0} silences found in {1} ⇒ {0} silêncios encontrados em {1}
+~{0} seconds ⇒ ~{0} segundos
+~{0} minutes ⇒ ~{0} minutos

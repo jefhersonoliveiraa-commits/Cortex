@@ -3768,10 +3768,10 @@ export const Preview: React.FC = () => {
         !timelineTracks.some((track) => track.clips.length > 0)
       ) {
         ctx.fillStyle = emptyText;
-        ctx.font = "24px Inter, sans-serif";
+        ctx.font = `${Math.max(24, Math.round(Math.min(canvas.width, canvas.height) * 0.045))}px Inter, sans-serif`;
         ctx.textAlign = "center";
         ctx.fillText(
-          "Import media to get started",
+          "Importe um vídeo para começar",
           canvas.width / 2,
           canvas.height / 2,
         );

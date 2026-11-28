@@ -197,19 +197,22 @@ export const TourPopover: React.FC<TourPopoverProps> = ({
             </motion.div>
           )}
 
-          <div className="flex items-center justify-center gap-1.5 mb-4">
+          <div className="flex items-center justify-center gap-0.5 mb-4">
             {Array.from({ length: totalSteps }).map((_, index) => (
-              <ShadcnButton variant="ghost" size="sm"
+              <button
                 key={index}
                 type="button"
-                aria-label={`Go to step ${index + 1}`}
+                aria-label={`Ir para o passo ${index + 1}`}
+                aria-current={index === currentStep ? "step" : undefined}
                 onClick={() => onGoToStep(index)}
-                className={`w-2 h-2 rounded-full p-0 transition-all ${
-                  index === currentStep
-                    ? "bg-accent scale-110 hover:bg-accent"
-                    : "bg-border hover:bg-fg-muted"
-                }`}
-              />
+                className="group inline-flex size-6 min-h-0 min-w-0 items-center justify-center rounded-full p-0"
+              >
+                <span
+                  className={`block size-2 rounded-full transition-colors duration-150 ${
+                    index === currentStep ? "bg-accent" : "bg-border group-hover:bg-fg-muted"
+                  }`}
+                />
+              </button>
             ))}
           </div>
         </div>

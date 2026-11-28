@@ -183,7 +183,7 @@ async function askAi(messages: ReturnType<typeof buildAiMessages>, segmentCount:
         decisions: { cuts: [], zooms: [] } as AiDecisions,
         note: response.status === 429
           ? "A cota gratuita da IA está no limite agora. Cortei pausas e vícios de fala; tente a análise de takes daqui a pouco."
-          : `A IA não respondeu (erro ${response.status}). Cortei pausas e vícios de fala.`,
+          : "A IA não respondeu agora. Cortei as pausas e os vícios de fala mesmo assim.",
       };
     }
     const payload = (await response.json()) as { choices?: Array<{ message?: { content?: string } }> };
@@ -332,7 +332,7 @@ export async function runAutoEdit(options: {
     report("montagem", 0.85, "Escrevendo as legendas…");
     let captions = 0;
     if (plan.captions.length) {
-      const { style: captionStyle, animation } = captionStyleFor(style);
+      const { style: captionStyle, animation } = captionStyleFor(style, useProjectStore.getState().project.settings.width);
       const shift = (t: number) => mapThroughCuts(t, plan.cuts);
       const added: Subtitle[] = [];
       for (const cue of plan.captions) {
@@ -361,6 +361,11 @@ export async function runAutoEdit(options: {
       });
       if (!result.success) throw new AutoEditError(result.error?.message ?? "Não consegui adicionar as legendas.");
       captions = added.length;
+    }
+    // A project still called by its default name takes the AI's title, so drafts are told apart.
+    const named = useProjectStore.getState().project.name;
+    if (decisions.title && /^(?:Novo projeto|Projeto sem nome|Vídeo (?:vertical|horizontal|quadrado))$/.test(named)) {
+      await useProjectStore.getState().renameProject(decisions.title.slice(0, 80)).catch(() => undefined);
     }
     report("montagem", 1, "Pronto!");
     return {

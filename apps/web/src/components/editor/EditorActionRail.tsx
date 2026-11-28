@@ -6,7 +6,6 @@ import {
   Pencil,
   PanelsTopLeft,
   Shapes,
-  Sparkles,
   BookText,
   SlidersHorizontal,
   Bookmark,
@@ -35,7 +34,7 @@ const tools = [
   ["effects", "Effects", Pencil],
   ["transitions", "Transitions", PanelsTopLeft],
   ["graphics", "Graphics", Shapes],
-  ["ai", "AI Generate", Sparkles],
+  // Córtex: "AI Generate" needs a paid third-party (KieAI) key, so it is not offered here.
   ["recipes", "Recipes", BookText],
   ["markers", "Markers", Bookmark],
   ["browser", "Media Browser", FolderSearch],

@@ -96,7 +96,7 @@ describe("preserved welcome project creation", () => {
         expect(mocks.navigate).toHaveBeenCalledWith("editor"),
       );
       expect(useProjectStore.getState().project).toMatchObject({
-        name: `New ${label} Video`,
+        name: `Vídeo ${({ Vertical: "vertical", Horizontal: "horizontal", Square: "quadrado" } as Record<string, string>)[label]}`,
         settings: { width, height, frameRate: 30 },
       });
       expect(

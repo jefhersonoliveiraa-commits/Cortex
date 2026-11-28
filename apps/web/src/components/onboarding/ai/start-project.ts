@@ -51,7 +51,7 @@ export async function startProjectWithClips(
   if (!projectId) {
     options.onProgress?.("Creating your project…");
     const project = await d.createProject({
-      name: options.name ?? `New ${options.format.label} Video`,
+      name: options.name ?? `Vídeo ${({ Vertical: "vertical", Horizontal: "horizontal", Square: "quadrado" } as Record<string, string>)[options.format.label] ?? options.format.label.toLowerCase()}`,
       settings: formatSettings(options.format),
       signal: options.signal,
     });

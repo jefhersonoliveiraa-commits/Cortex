@@ -1,3 +1,4 @@
+import { usePhoneEditor } from "../../../hooks/usePhoneEditor";
 import React, { useCallback, useEffect, useRef } from "react";
 import {
   ultraKeyColorFromSample,
@@ -391,14 +392,17 @@ const FalseColorOverlay: React.FC = () => {
 const FalseColorToggle: React.FC = () => {
   const on = useColorMonitorStore((state) => state.falseColor);
   const set = useColorMonitorStore((state) => state.setFalseColor);
+  // Córtex: an always-on "FC" badge sat on top of every video and read as a glitch. False colour
+  // is switched on from the Scopes panel; the badge only appears while it is on, to switch it off.
+  if (!on) return null;
   return (
     <>
-      {on ? <FalseColorOverlay /> : null}
+      <FalseColorOverlay />
       <button
         type="button"
-        aria-label="Toggle false colour"
+        aria-label="Desligar falsa cor"
         aria-pressed={on}
-        title="False colour (IRE bands)"
+        title="Falsa cor ligada (faixas de exposição)"
         onClick={() => set(!on)}
         className={`absolute right-2 top-2 z-[12] rounded px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide ${
           on ? "bg-accent text-white" : "bg-black/55 text-white/70 hover:text-white"
@@ -463,6 +467,7 @@ const EyedropperLayer: React.FC = () => {
 };
 
 export const ProgramMonitorOverlays: React.FC = () => {
+  const phone = usePhoneEditor();
   useSecondaryViewSync();
   useKeyPickerSync();
   return (
@@ -472,7 +477,8 @@ export const ProgramMonitorOverlays: React.FC = () => {
       <FalseColorToggle />
       <EyedropperLayer />
       <WhiteBalanceEyedropperLayer />
-      <DroppedFrameIndicator />
+      {/* Córtex: a pro playback diagnostic; on a phone it read as a stray badge on her video. */}
+      {!phone && <DroppedFrameIndicator />}
     </>
   );
 };

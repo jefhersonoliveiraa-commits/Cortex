@@ -315,7 +315,7 @@ class ProjectManager {
 
     const project: Project = {
       id: uuidv4(),
-      name: options.name || "Untitled Project",
+      name: options.name || "Projeto sem nome",
       createdAt: Date.now(),
       modifiedAt: Date.now(),
       settings,

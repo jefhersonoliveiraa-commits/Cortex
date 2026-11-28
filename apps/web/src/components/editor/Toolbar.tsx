@@ -296,11 +296,13 @@ export const Toolbar: React.FC = () => {
       {phone ? <MobileEditorHeader
         onAI={() => useUIStore.getState().setPanelVisible("agentChat", true)}
         onExport={() => { if (exportState.isExporting) handleCancelExport(); else { if (exportState.error) resetError(); openExportDialog(); } }}
-        exportLabel={exportState.isExporting ? `${Math.round(exportState.progress)}%` : exportState.error ? "Retry" : exportState.complete ? "Saved" : "Export"}
+        exportLabel={exportState.isExporting ? `${Math.round(exportState.progress)}%` : exportState.error ? "Tentar de novo" : exportState.complete ? "Salvo" : "Exportar"}
         exportDisabled={exportState.complete}
         exportControl={isDesktop ? <span className="mobile-native-export"><DesktopExportButton compact /></span> : <EditorExportControl
           state={exportState} disabled={false} compact onOpen={openExportDialog} onCancel={handleCancelExport} onDismissError={resetError} />}
-        menu={<EditorMenuBar onExport={openExportDialog} onQuickExport={handleQuickExport} onCompress={() => setIsCompressOpen(true)}/>}
+        // Córtex: the desktop menu bar folded into an unlabeled ☰ row here; on the phone every one
+        // of its jobs already has a home (Exportar, IA, the tool dock), so it is left out.
+        menu={null}
       /> : <><ProjectSwitcher trigger={<ShadcnButton variant="ghost" className="workspace-brand p-0 h-auto" aria-label="Project menu">
         <img src={`${import.meta.env.BASE_URL}icons/editor-reel.svg`} alt="" />Córtex
       </ShadcnButton>} />

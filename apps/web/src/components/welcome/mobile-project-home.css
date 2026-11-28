@@ -62,3 +62,7 @@
 .mobile-project-home[data-platform="android"] .mobile-project-nav > .is-active > span { background: #1e3a30; color: #c4f5e2; }
 [data-theme="light"] .mobile-project-home { --mobile-bg: #f7f8fa; --mobile-panel: #fff; --mobile-border: #dedfe3; --mobile-fg: #17181b; --mobile-muted: #60646d; }
 [data-theme="light"] .mobile-project-nav { background: #f1f2f5; border-color: #dedfe3; }
+
+/* Córtex: "Ver tudo" was a 20px-tall text link; give it a full 44px touch target. */
+.mobile-project-section-title > button { position: relative; }
+.mobile-project-section-title > button::after { content: ""; position: absolute; inset: -12px -8px; }

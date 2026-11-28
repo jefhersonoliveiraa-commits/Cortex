@@ -80,7 +80,7 @@ export const TemplateCard: React.FC<TemplateCardProps> = memo(
             </div>
             <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
               <Layers size={11} />
-              <span>{template.placeholderCount} editable</span>
+              <span>{template.placeholderCount} {template.placeholderCount === 1 ? "campo editável" : "campos editáveis"}</span>
             </div>
           </div>
 

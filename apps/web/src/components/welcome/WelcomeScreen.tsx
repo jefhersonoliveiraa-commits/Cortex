@@ -148,7 +148,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ initialTab }) => {
       try {
         const created = await withUserProjectCreation(() =>
           createEditorProject({
-            name: `New ${option.label} Video`,
+            name: `Vídeo ${({ Vertical: "vertical", Horizontal: "horizontal", Square: "quadrado" } as Record<string, string>)[option.label] ?? option.label.toLowerCase()}`,
             settings: {
               width: preset.width,
               height: preset.height,

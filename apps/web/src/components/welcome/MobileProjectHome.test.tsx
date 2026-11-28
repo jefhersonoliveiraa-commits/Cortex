@@ -83,9 +83,9 @@ describe("mobile Projects", () => {
   it("retains all three empty formats and saves current work before creating one", async () => {
     render(<MobileProjectHome/>);
     fireEvent.keyDown(screen.getByRole("button", {name: /New project Escolha/}), {key: "ArrowDown", code: "ArrowDown"});
-    const vertical = await screen.findByRole("menuitem", {name: "Start empty · Vertical · 9:16"});
-    expect(screen.getByRole("menuitem", {name: "Start empty · Horizontal · 16:9"})).toBeInTheDocument();
-    expect(screen.getByRole("menuitem", {name: "Start empty · Square · 1:1"})).toBeInTheDocument();
+    const vertical = await screen.findByRole("menuitem", {name: "Começar vazio · Vertical · 9:16"});
+    expect(screen.getByRole("menuitem", {name: "Começar vazio · Horizontal · 16:9"})).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", {name: "Começar vazio · Square · 1:1"})).toBeInTheDocument();
     fireEvent.click(vertical);
     await waitFor(() => expect(mocks.createNewProject).toHaveBeenCalledWith("Novo projeto", {width: 1080, height: 1920, frameRate: 30}));
     expect(mocks.forceSave.mock.invocationCallOrder[0]).toBeLessThan(mocks.createNewProject.mock.invocationCallOrder[0]);

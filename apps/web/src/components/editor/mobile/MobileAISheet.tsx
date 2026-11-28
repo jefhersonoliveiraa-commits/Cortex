@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Button, Dialog, DialogContent, DialogTitle, ScrollArea, Textarea } from "@openreel/ui";
 import { Square, ArrowUp } from "lucide-react";
+import { useProjectStore } from "../../../stores/project-store";
 import { useChatStore } from "../../../stores/chat-store";
 import { useVoiceEdit } from "../../../hooks/useVoiceEdit";
 import { MobileEditorIcon } from "./MobileEditorIcon";
@@ -40,17 +41,25 @@ export function MobileAISheet({ open, onOpenChange, provider, auxiliary, childre
 function MobileAIComposer({ draft, onDraftChange, open }: { draft: string; onDraftChange: Dispatch<SetStateAction<string>>; open: boolean }) {
   const status = useChatStore(s => s.status), send = useChatStore(s => s.send), stop = useChatStore(s => s.stop);
   const busy = status === "running" || status === "awaiting_confirm";
+  // Starters help an empty chat; once she is talking to the AI they just push the reply up.
+  const hasConversation = useChatStore(s => s.messages.length > 0);
+  const vertical = useProjectStore(s => s.project.settings.height > s.project.settings.width);
+  const suggestions = [vertical ? "Coloca legenda no vídeo todo" : "Deixa o vídeo vertical", "Aumenta o volume da voz", "Coloca um título no começo", "Corta os 3 primeiros segundos"];
   const voice = useVoiceEdit(open && !busy, text => onDraftChange(current => `${current.trimEnd()} ${text}`.trimStart()));
   const voiceHint = useId();
   const submit = () => {
     const text = draft.trim();
     if (!text || busy) return;
-    const before = useChatStore.getState().messages;
-    onDraftChange(""); void send(text);
-    if (useChatStore.getState().messages === before) onDraftChange(current => current || text);
+    const before = useChatStore.getState().messages.length;
+    onDraftChange("");
+    // send() awaits its runtime before adding the message, so only judge it once it settles:
+    // a guard that refused the request (no project, busy) gives the text back to edit.
+    void send(text).finally(() => {
+      if (useChatStore.getState().messages.length === before) onDraftChange(current => current || text);
+    });
   };
   return <div className="mobile-ai-composer">
-    <div className="mobile-ai-suggestions">{["Deixa o vídeo vertical", "Aumenta o volume da voz", "Coloca um título no começo", "Corta os 3 primeiros segundos"].map(text => <Button key={text} variant="secondary" disabled={busy} onClick={() => onDraftChange(text)}>{text}</Button>)}</div>
+    {!hasConversation && <div className="mobile-ai-suggestions">{suggestions.map(text => <Button key={text} variant="secondary" disabled={busy} onClick={() => onDraftChange(text)}>{text}</Button>)}</div>}
     <div className="mobile-ai-input">
       <Textarea aria-label="Peça uma edição" placeholder="Peça uma edição…" value={draft} rows={1} onChange={event => onDraftChange(event.currentTarget.value)}
         onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); submit(); } }}/>

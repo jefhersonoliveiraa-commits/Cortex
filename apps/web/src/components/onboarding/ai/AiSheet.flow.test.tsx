@@ -82,7 +82,7 @@ describe("AiSheet flow", () => {
     expect(await screen.findByRole("heading", { name: "Describe your video" })).toBeInTheDocument();
     expect(mocks.createProject).toHaveBeenCalledTimes(1);
     expect(mocks.createProject.mock.calls[0][0]).toMatchObject({
-      name: "New Horizontal Video",
+      name: "Vídeo horizontal",
       settings: { width: 1920, height: 1080 },
     });
     expect(importMedia).toHaveBeenCalledWith(file, expect.any(Function));
