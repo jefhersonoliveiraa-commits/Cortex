@@ -29,10 +29,12 @@ const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const DEFAULT_MODEL = "gemini-flash-latest";
 /** Tried in order when the main model answers 429/500/503 (each model has its own free quota). */
 const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash"];
-const RETRYABLE = new Set([429, 500, 503]);
+const RETRYABLE = new Set([429, 500, 502, 503, 504, 524]);
+/** The main model may think for a while; a fallback only gets a shorter try so the whole reply stays bounded. */
+const FALLBACK_TIMEOUT_MS = 60_000;
 const PUBLIC_MODEL = "cortex";
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
-const TIMEOUT_MS = 150_000;
+const TIMEOUT_MS = 90_000;
 /** iPhone Safari drops a request that gets no bytes for ~60 s; Gemini can think longer than that. */
 const KEEP_ALIVE_MS = 8_000;
 
@@ -142,12 +144,20 @@ export const onRequest = async (context: Context): Promise<Response> => {
     let last: Response | null = null;
     for (let attempt = 0; attempt < models.length; attempt++) {
       if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
-      const response = await fetch(`${GEMINI_BASE}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: rewriteModel(outgoing, models[attempt]),
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
+      const lastTry = attempt === models.length - 1;
+      let response: Response;
+      try {
+        response = await fetch(`${GEMINI_BASE}/chat/completions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+          body: rewriteModel(outgoing, models[attempt]),
+          signal: AbortSignal.timeout(attempt === 0 ? TIMEOUT_MS : FALLBACK_TIMEOUT_MS),
+        });
+      } catch (error) {
+        // Timed out or dropped: a lighter model usually answers.
+        if (lastTry) throw error;
+        continue;
+      }
       if (response.ok || !RETRYABLE.has(response.status)) return response;
       last = response;
       if (attempt < models.length - 1) await response.body?.cancel().catch(() => undefined);
