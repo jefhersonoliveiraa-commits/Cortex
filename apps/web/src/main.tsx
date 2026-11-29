@@ -11,6 +11,7 @@ import { startRawThumbnailSync } from "./services/raw-thumbnails";
 import { compositionIdFromHash } from "./services/linked-comp-protocol";
 import { segmentWorkerFromHash } from "./services/export-queue/segment-worker-protocol";
 import { installTranslator } from "./i18n/translator";
+import { CrashRecovery } from "./components/CrashRecovery";
 
 performance.mark("openreel:entry");
 
@@ -130,7 +131,9 @@ async function renderApplication(): Promise<void> {
   performance.mark("openreel:first-render");
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
-      <AppProviders>{application}</AppProviders>
+      <CrashRecovery>
+        <AppProviders>{application}</AppProviders>
+      </CrashRecovery>
     </React.StrictMode>,
   );
 }

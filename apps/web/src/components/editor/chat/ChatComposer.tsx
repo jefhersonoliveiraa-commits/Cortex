@@ -52,6 +52,9 @@ export function ChatComposer({ text, onTextChange: setText }: { text: string; on
       </div>
       <div className="workspace-chat-input">
         <Textarea
+          data-gramm="false"
+          data-gramm_editor="false"
+          data-enable-grammarly="false"
           aria-label="AI edit request"
           aria-describedby={hintId}
           title="Enter to send · Shift+Enter for a new line"

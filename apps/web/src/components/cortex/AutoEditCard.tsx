@@ -38,6 +38,7 @@ const plural = (n: number, one: string, many: string) => `${n.toLocaleString("pt
 
 export function AutoEditCard({ onReview }: { onReview?: () => void }) {
   const status = useAutoEditStore((s) => s.status);
+  const lastCuts = useAutoEditStore((s) => s.report?.aiCuts.length ?? null);
   const hasOpenProject = useProjectStore((s) => s.hasOpenProject);
   const [styleOpen, setStyleOpen] = useState(false);
   const styleId = useId();
@@ -62,6 +63,11 @@ export function AutoEditCard({ onReview }: { onReview?: () => void }) {
             Corta pausas, “éé” e takes repetidos, coloca legenda e zoom no seu estilo. Dá para desfazer com um toque.
           </p>
           {status === "error" && <ErrorView />}
+          {status === "idle" && lastCuts !== null && (
+            <Button variant="ghost" className="cortex-auto-style-toggle" onClick={() => useAutoEditStore.getState().showReport()}>
+              Ver o resumo da última edição{lastCuts > 0 ? ` (${lastCuts} cortes da IA)` : ""}
+            </Button>
+          )}
           <Button
             variant="ghost"
             className="cortex-auto-style-toggle"
@@ -154,7 +160,7 @@ function DoneView({ onReview }: { onReview?: () => void }) {
         <Button
           className="cortex-auto-primary"
           onClick={() => {
-            useAutoEditStore.getState().reset();
+            useAutoEditStore.getState().hideReport();
             onReview?.();
           }}
         >

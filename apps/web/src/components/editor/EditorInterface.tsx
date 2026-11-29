@@ -2,7 +2,7 @@ import { TimelineImportDialog } from "./TimelineImportDialog";
 import { InterchangeExportReportDialog } from "./InterchangeExportReportDialog";
 import { InterchangeExportDialog } from "./InterchangeExportDialog";
 import "./reference-workspace.css";
-import React, { useEffect, useState, useRef, useCallback } from "react";
+import React, { useEffect, useState, useRef, useCallback, useSyncExternalStore } from "react";
 import { ChevronLeft } from "@/icons/lucide-compat";
 import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { Button, Button as ShadcnButton, Dialog, DialogContent, DialogTitle, ScrollArea } from "@openreel/ui";
@@ -409,6 +409,10 @@ export const EditorInterface: React.FC = () => {
   const [timelineVh, setTimelineVh] = useDockSize("timelineVh");
 
   const chatVisible = panels.agentChat?.visible ?? false;
+  // Córtex: a narrow desktop window (half screen, small laptop) shrinks the side panels so the
+  // video keeps its space instead of the inspector being pushed off the right edge.
+  const windowWidth = useWindowWidth();
+  const fittedDocks = fitDockWidths(windowWidth, chatVisible ? chatWidth : mediaWidth, inspectorWidth);
   useEffect(() => {
     if (chatVisible) {
       setHasOpenedChat(true);
@@ -593,7 +597,7 @@ export const EditorInterface: React.FC = () => {
         gridTemplateAreas: compactPanel === "media" ? "'stage' 'rail' 'media'" : `'stage' '${compactPanel}'`,
       }
     : {
-        gridTemplateColumns: `${RAIL_WIDTH}px ${chatVisible ? chatWidth : mediaWidth}px ${RESIZE_HANDLE}px minmax(0, 1fr) ${RESIZE_HANDLE}px ${inspectorWidth}px`,
+        gridTemplateColumns: `${RAIL_WIDTH}px ${fittedDocks.left}px ${RESIZE_HANDLE}px minmax(0, 1fr) ${RESIZE_HANDLE}px ${fittedDocks.right}px`,
         gridTemplateRows: `minmax(0, 1fr) ${RESIZE_HANDLE}px ${effectiveTimelineVh}vh`,
         gridTemplateAreas: chatVisible
           ? "'rail chat mh stage ih inspector' 'th th th th th th' 'timeline timeline timeline timeline timeline timeline'"
@@ -856,3 +860,28 @@ export const EditorInterface: React.FC = () => {
     </div>
   );
 };
+
+const MIN_PREVIEW_WIDTH = 360;
+const MIN_DOCK_WIDTH = 220;
+
+/** Side panel widths that fit the window: shared proportionally, never below a usable minimum. */
+export function fitDockWidths(windowWidth: number, left: number, right: number): { left: number; right: number } {
+  const budget = windowWidth - RAIL_WIDTH - 2 * RESIZE_HANDLE - MIN_PREVIEW_WIDTH;
+  if (!(windowWidth > 0) || left + right <= budget) return { left, right };
+  const scale = Math.max(0, budget) / (left + right);
+  return {
+    left: Math.max(MIN_DOCK_WIDTH, Math.floor(left * scale)),
+    right: Math.max(MIN_DOCK_WIDTH, Math.floor(right * scale)),
+  };
+}
+
+function useWindowWidth(): number {
+  return useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("resize", onChange);
+      return () => window.removeEventListener("resize", onChange);
+    },
+    () => window.innerWidth,
+    () => 0,
+  );
+}

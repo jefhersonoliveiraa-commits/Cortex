@@ -25,6 +25,9 @@ interface AutoEditState {
   restoreCut: (index: number) => Promise<void>;
   restoring: number | null;
   reset: () => void;
+  /** Back to the start button, keeping the last report so its cuts can still be reviewed. */
+  hideReport: () => void;
+  showReport: () => void;
 }
 
 let controller: AbortController | null = null;
@@ -91,6 +94,8 @@ export const useAutoEditStore = create<AutoEditState>((set, get) => ({
     set({ status: "idle", report: null });
   },
   reset: () => set({ status: "idle", report: null, error: null, progress: null }),
+  hideReport: () => set({ status: "idle", error: null, progress: null }),
+  showReport: () => { if (get().report) set({ status: "done" }); },
   restoring: null,
   restoreCut: async (index) => {
     if (get().restoring !== null || get().status !== "done") return;

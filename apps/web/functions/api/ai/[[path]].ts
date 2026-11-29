@@ -27,6 +27,9 @@ interface Context {
 
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const DEFAULT_MODEL = "gemini-flash-latest";
+/** Tried in order when the main model answers 429/500/503 (each model has its own free quota). */
+const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash"];
+const RETRYABLE = new Set([429, 500, 503]);
 const PUBLIC_MODEL = "cortex";
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const TIMEOUT_MS = 150_000;
@@ -65,6 +68,9 @@ export function upstreamError(status: number, text: string): { error: { message:
     if (inner && typeof inner.message === "string") message = inner.message.slice(0, 300);
   } catch { /* not JSON */ }
   if (status === 429) message = "A cota grátis da IA acabou por agora. Espere um minuto e tente de novo.";
+  else if (status === 503 || status === 500 || /high demand|overloaded|unavailable/i.test(message)) {
+    message = "A IA do Google está sobrecarregada agora. Espere alguns segundos e tente de novo.";
+  }
   return { error: { message: message || `O Gemini respondeu com erro ${status}.`, code: status } };
 }
 
@@ -105,20 +111,37 @@ export const onRequest = async (context: Context): Promise<Response> => {
     return jsonResponse({ error: { message: "Pedido grande demais." } }, 413, request);
   }
 
-  const outgoing = withLightReasoning(rewriteModel(body, resolveModel(env)));
+  const outgoing = withLightReasoning(body);
+  // Córtex: the free Gemini models get "high demand" (503) and per-model quota (429) spikes. Try the
+  // configured model, then lighter siblings, with a short pause, before giving up.
+  const models = [...new Set([resolveModel(env), ...FALLBACK_MODELS])];
+  const callGemini = async (): Promise<Response> => {
+    let last: Response | null = null;
+    for (let attempt = 0; attempt < models.length; attempt++) {
+      if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
+      const response = await fetch(`${GEMINI_BASE}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: rewriteModel(outgoing, models[attempt]),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+      });
+      if (response.ok || !RETRYABLE.has(response.status)) return response;
+      last = response;
+      if (attempt < models.length - 1) await response.body?.cancel().catch(() => undefined);
+    }
+    return last!;
+  };
 
   // Streaming replies (SSE) already send bytes early; pass them straight through.
   if (/"stream"\s*:\s*true/.test(body)) {
     let upstream: Response;
     try {
-      upstream = await fetch(`${GEMINI_BASE}/chat/completions`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: outgoing,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
+      upstream = await callGemini();
     } catch {
       return jsonResponse({ error: { message: "Não foi possível falar com o Gemini." } }, 502, request);
+    }
+    if (!upstream.ok) {
+      return jsonResponse(upstreamError(upstream.status, await upstream.text()), upstream.status, request);
     }
     const headers = new Headers(corsHeaders(request));
     headers.set("Content-Type", upstream.headers.get("Content-Type") ?? "text/event-stream");
@@ -137,12 +160,7 @@ export const onRequest = async (context: Context): Promise<Response> => {
       await writer.write(encoder.encode(" "));
       let upstream: Response;
       try {
-        upstream = await fetch(`${GEMINI_BASE}/chat/completions`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-          body: outgoing,
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
+        upstream = await callGemini();
       } catch {
         clearInterval(keepAlive);
         await writer.write(encoder.encode(JSON.stringify({ error: { message: "A IA demorou demais para responder. Tente de novo.", code: 504 } })));

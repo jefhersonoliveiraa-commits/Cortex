@@ -105,6 +105,22 @@ describe("/api/ai", () => {
     expect(JSON.parse(await res.text())).toEqual({ error: { message: "Too many tools", code: 400 } });
   });
 
+  it("falls back to a lighter Gemini model when the main one is overloaded", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response('[{"error":{"code":503,"message":"This model is currently experiencing high demand."}}]', { status: 503 }))
+      .mockResolvedValueOnce(new Response('{"choices":[{"message":{"content":"ok"}}]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { GEMINI_API_KEY: "k" }, params: { path: ["chat", "completions"] } });
+    expect(JSON.parse(await res.text())).toEqual({ choices: [{ message: { content: "ok" } }] });
+    expect(fetchMock.mock.calls[1][1].body).toContain('"model":"gemini-flash-lite-latest"');
+  });
+
+  it("explains an overloaded Gemini in Portuguese when every model is busy", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => new Response('[{"error":{"code":503,"message":"This model is currently experiencing high demand."}}]', { status: 503 })));
+    const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { GEMINI_API_KEY: "k" }, params: { path: ["chat", "completions"] } });
+    expect(JSON.parse(await res.text()).error.message).toMatch(/sobrecarregada/);
+  });
+
   it("keeps an explicit reasoning level and passes streams straight through", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("data: [DONE]\n\n", { status: 200, headers: { "Content-Type": "text/event-stream" } }));
     vi.stubGlobal("fetch", fetchMock);
