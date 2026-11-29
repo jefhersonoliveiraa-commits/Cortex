@@ -238,3 +238,35 @@ describe("browser AI media and effect tools", () => {
     expect(session.getProject().timeline.tracks.find((track) => track.id === trackId)!.clips).toHaveLength(0);
   });
 });
+
+describe("Córtex: captions and animated phrases in the chat", () => {
+  beforeEach(() => {
+    useProjectStore.getState().createNewProject("Legendas");
+    const { project } = useProjectStore.getState();
+    const subtitles = [0, 1, 2, 3].map((i) => ({ id: `cap-${i}`, text: `legenda ${i}`, startTime: i * 2, endTime: i * 2 + 1.5 }));
+    useProjectStore.setState({ project: { ...project, timeline: { ...project.timeline, subtitles } } });
+  });
+
+  it("lists captions and removes all of them in one committed edit", async () => {
+    const session = new EditingSession(); const tx = session.beginTransaction();
+    expect(data(await executeEditingTool("get_editor_state", {}, session)).captionCount).toBe(4);
+    const listed = data(await executeEditingTool("list_subtitles", {}, session));
+    expect(listed.total).toBe(4);
+    expect((listed.subtitles as Array<{ subtitleId: string }>)[0].subtitleId).toBe("cap-0");
+    expect(data(await executeEditingTool("remove_subtitles", {}, session))).toMatchObject({ removed: 4, remaining: 0 });
+    await session.commitTransaction(tx, "Remover legendas");
+    expect(useProjectStore.getState().project.timeline.subtitles ?? []).toHaveLength(0);
+  });
+
+  it("removes only the captions in a time range", async () => {
+    const session = new EditingSession(); session.beginTransaction();
+    expect(data(await executeEditingTool("remove_subtitles", { fromSec: 1.8, toSec: 4.2 }, session))).toMatchObject({ removed: 2, remaining: 2 });
+    expect(session.getProject().timeline.subtitles?.map((s) => s.id)).toEqual(["cap-0", "cap-3"]);
+  });
+
+  it("tells the model that captions are not text overlays", () => {
+    expect(EDITING_SYSTEM).toMatch(/list_subtitles/);
+    const names = editingToolDefs("openai").map((d) => (d as { function: { name: string } }).function.name);
+    expect(names).toEqual(expect.arrayContaining(["list_subtitles", "remove_subtitles"]));
+  });
+});
