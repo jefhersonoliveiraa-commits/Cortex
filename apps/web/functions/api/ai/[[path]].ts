@@ -58,6 +58,29 @@ export function withLightReasoning(body: string): string {
   return body.replace(/^\s*\{/, '{"reasoning_effort":"low",');
 }
 
+/**
+ * Gemini 3 rejects a follow-up request whose earlier tool call lost its thought signature (old saved
+ * chats, other clients). Google documents a placeholder for that case; only the first call of each
+ * assistant message needs one. Parsed only when the body has tool calls without any signature.
+ */
+export function withThoughtSignatures(body: string): string {
+  if (!body.includes('"tool_calls"')) return body;
+  try {
+    const parsed = JSON.parse(body) as { messages?: Array<{ role?: string; tool_calls?: Array<Record<string, unknown>> }> };
+    let changed = false;
+    for (const message of parsed.messages ?? []) {
+      const first = message.role === "assistant" ? message.tool_calls?.[0] : undefined;
+      if (first && !first.extra_content) {
+        first.extra_content = { google: { thought_signature: "skip_thought_signature_validator" } };
+        changed = true;
+      }
+    }
+    return changed ? JSON.stringify(parsed) : body;
+  } catch {
+    return body;
+  }
+}
+
 /** Gemini errors come as {error:{...}} or [{error:{...}}]; keep only a safe message and code. */
 export function upstreamError(status: number, text: string): { error: { message: string; code: number } } {
   let message = "";
@@ -111,7 +134,7 @@ export const onRequest = async (context: Context): Promise<Response> => {
     return jsonResponse({ error: { message: "Pedido grande demais." } }, 413, request);
   }
 
-  const outgoing = withLightReasoning(body);
+  const outgoing = withThoughtSignatures(withLightReasoning(body));
   // Córtex: the free Gemini models get "high demand" (503) and per-model quota (429) spikes. Try the
   // configured model, then lighter siblings, with a short pause, before giving up.
   const models = [...new Set([resolveModel(env), ...FALLBACK_MODELS])];

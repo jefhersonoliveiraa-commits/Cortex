@@ -2,6 +2,12 @@ export interface LLMToolUse {
   readonly id: string;
   readonly name: string;
   readonly input: Record<string, unknown>;
+  /**
+   * Provider data that must travel back with this call on the next request. Gemini's OpenAI-compatible
+   * API signs its reasoning (`extra_content.google.thought_signature`) and rejects the follow-up
+   * request with "Function call is missing a thought_signature" when it is dropped.
+   */
+  readonly extraContent?: Record<string, unknown>;
 }
 
 /** Informational only — the loop drives control flow off toolUses, not this. */
@@ -317,6 +323,7 @@ export function buildOpenAIBody(
                 id: tu.id,
                 type: "function",
                 function: { name: tu.name, arguments: JSON.stringify(tu.input) },
+                ...(tu.extraContent ? { extra_content: tu.extraContent } : {}),
               })),
             }
           : {}),
@@ -406,6 +413,7 @@ export function parseOpenAIResponse(raw: unknown): LLMResponse {
       id,
       name,
       input: parseToolInput(fn.arguments, name),
+      ...(isRecord(rawToolCall.extra_content) ? { extraContent: rawToolCall.extra_content } : {}),
     };
   });
   const stopReason: LLMStopReason =

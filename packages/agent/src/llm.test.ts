@@ -189,3 +189,22 @@ describe("OpenAI normalization", () => {
     expect(res.text).toBe("yo");
   });
 });
+
+describe("Gemini thought signatures (OpenAI-compatible API)", () => {
+  it("keeps extra_content from a tool call and sends it back on the next request", () => {
+    const sig = { google: { thought_signature: "abc123" } };
+    const parsed = parseOpenAIResponse({
+      choices: [{ finish_reason: "tool_calls", message: { content: null, tool_calls: [
+        { id: "c1", type: "function", function: { name: "list_tracks", arguments: "{}" }, extra_content: sig },
+      ] } }],
+    });
+    expect(parsed.toolUses[0].extraContent).toEqual(sig);
+    const body = buildOpenAIBody({ system: "", tools: [], messages: [
+      { role: "user", content: "oi" },
+      { role: "assistant", content: "", toolUses: parsed.toolUses },
+      { role: "tool", results: [{ toolUseId: "c1", content: "ok", isError: false }] },
+    ] } as never, "m") as { messages: Array<{ tool_calls?: Array<{ extra_content?: unknown }> }> };
+    const assistant = body.messages.find((m) => m.tool_calls);
+    expect(assistant?.tool_calls?.[0].extra_content).toEqual(sig);
+  });
+});

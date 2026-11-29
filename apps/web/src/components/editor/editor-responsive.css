@@ -1,7 +1,8 @@
 .editor-shell [hidden] { display: none !important; }
 /* Keep the desktop panels reachable when the browser is narrower than the workspace. */
 .editor-shell:not(.editor-compact) .editor-body { overflow-x: auto; }
-.editor-shell:not(.editor-compact) .editor-workspace { min-width: 1024px; }
+/* Córtex: the side panels shrink to fit (fitDockWidths) and below 760 px the compact layout takes over. */
+.editor-shell:not(.editor-compact) .editor-workspace { min-width: 760px; }
 .editor-compact { height: 100dvh; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .editor-compact .editor-body { flex-direction: column; }
 .editor-compact .editor-workspace { padding: 4px; gap: 4px; }

@@ -44,16 +44,16 @@ function formatDate(timestamp: number): string {
 }
 function formatTimeAgo(timestamp: number, now: number): string {
   const seconds = Math.max(0, Math.floor((now - timestamp) / 1000));
-  if (!Number.isFinite(seconds)) return "at an unknown time";
-  if (seconds < 60) return "just now";
+  if (!Number.isFinite(seconds)) return "em data desconhecida";
+  if (seconds < 60) return "agora mesmo";
   const amount =
     seconds < 3600
       ? Math.floor(seconds / 60)
       : seconds < 86400
         ? Math.floor(seconds / 3600)
         : Math.floor(seconds / 86400);
-  const unit = seconds < 3600 ? "minute" : seconds < 86400 ? "hour" : "day";
-  return `${amount} ${unit}${amount === 1 ? "" : "s"} ago`;
+  const unit = seconds < 3600 ? "minuto" : seconds < 86400 ? "hora" : "dia";
+  return `há ${amount} ${unit}${amount === 1 ? "" : "s"}`;
 }
 export function RecoveryDialog({
   saves,
@@ -220,8 +220,7 @@ export function RecoveryDialog({
                       className={older ? "rotate-180" : ""}
                     />
                     <span className="truncate">
-                      {previous.length} older{" "}
-                      {previous.length === 1 ? "save" : "saves"} available
+                      {previous.length === 1 ? "1 versão anterior salva" : `${previous.length} versões anteriores salvas`}
                     </span>
                   </Button>
                 </CollapsibleTrigger>

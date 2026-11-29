@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestPost as transcribe, normalizeWhisperOutput } from "../functions/api/transcribe";
-import { onRequest as ai, rewriteModel, resolveModel } from "../functions/api/ai/[[path]]";
+import { onRequest as ai, rewriteModel, resolveModel, withThoughtSignatures } from "../functions/api/ai/[[path]]";
 import { checkAccess } from "../functions-lib/cortex-access";
 
 const SITE = "https://cortex.pages.dev";
@@ -103,6 +103,18 @@ describe("/api/ai", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response('[{"error":{"code":400,"message":"Too many tools"}}]', { status: 400 })));
     const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { GEMINI_API_KEY: "k" }, params: { path: ["chat", "completions"] } });
     expect(JSON.parse(await res.text())).toEqual({ error: { message: "Too many tools", code: 400 } });
+  });
+
+  it("adds Google's placeholder signature to tool calls that lost theirs, and keeps real ones", () => {
+    const body = JSON.stringify({ model: "m", messages: [
+      { role: "assistant", tool_calls: [{ id: "a", function: { name: "x", arguments: "{}" } }] },
+      { role: "tool", tool_call_id: "a", content: "ok" },
+      { role: "assistant", tool_calls: [{ id: "b", function: { name: "y", arguments: "{}" }, extra_content: { google: { thought_signature: "real" } } }] },
+    ] });
+    const out = JSON.parse(withThoughtSignatures(body));
+    expect(out.messages[0].tool_calls[0].extra_content.google.thought_signature).toBe("skip_thought_signature_validator");
+    expect(out.messages[2].tool_calls[0].extra_content.google.thought_signature).toBe("real");
+    expect(withThoughtSignatures('{"messages":[]}')).toBe('{"messages":[]}');
   });
 
   it("falls back to a lighter Gemini model when the main one is overloaded", async () => {

@@ -72,7 +72,7 @@ describe("RecoveryDialog", () => {
       />,
     );
 
-    fireEvent.click(screen.getByText("1 older save available"));
+    fireEvent.click(screen.getByText("1 versão anterior salva"));
     fireEvent.click(screen.getByText("Older Save"));
 
     expect(mockOnRecover).toHaveBeenCalledWith("save-2");
@@ -196,7 +196,7 @@ describe("recovery failures", () => {
       />,
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "55 older saves available" }),
+      screen.getByRole("button", { name: "55 versões anteriores salvas" }),
     );
     expect(
       screen.getAllByRole("button", { name: /^Recover Older / }),

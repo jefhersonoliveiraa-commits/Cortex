@@ -1846,3 +1846,21 @@ Text Clip ⇒ Clipe de texto
 just now ⇒ agora mesmo
 We found an unsaved project ⇒ Encontramos um projeto não salvo
 Choose a saved project or start fresh... ⇒ Escolha um projeto salvo ou comece do zero...
+Match source ⇒ Igual ao vídeo original
+Broadcast ⇒ TV
+Delivery ⇒ Entrega
+Archive ⇒ Arquivo
+{0} options ⇒ {0} opções
+Standard HD quality for YouTube ⇒ Qualidade HD padrão para o YouTube
+Optimized for Twitter (2min 20s max) ⇒ Feito para o Twitter (máx. 2 min 20 s)
+Facebook Feed ⇒ Feed do Facebook
+Standard format for Facebook feed ⇒ Formato padrão do feed do Facebook
+Professional format for LinkedIn (10min max) ⇒ Formato profissional para o LinkedIn (máx. 10 min)
+1080p High Quality ⇒ 1080p alta qualidade
+High bitrate 1080p - 20Mbps ⇒ 1080p com taxa alta (20 Mbps)
+Get accurate estimate ⇒ Calcular tempo exato
+Smart render when possible ⇒ Renderização inteligente quando der
+Use previews ⇒ Usar prévias renderizadas
+When the export format matches the source files (codec, size, frame rate, colour), parts of the timeline you did not edit are copied without re-encoding: faster, and no quality loss there. Edited parts and the group of pictures around each cut are re-encoded. The finished export reports how many seconds were copied. ⇒ Quando o formato da exportação é igual ao dos vídeos originais, as partes que você não editou são copiadas sem recodificar: fica mais rápido e sem perder qualidade. As partes editadas são recodificadas.
+No frames rendered with Render In to Out match this export's resolution and frame rate, so everything renders fresh. ⇒ Nenhuma prévia renderizada tem o mesmo tamanho e fps desta exportação, então tudo será renderizado de novo.
+sequence ⇒ sequência

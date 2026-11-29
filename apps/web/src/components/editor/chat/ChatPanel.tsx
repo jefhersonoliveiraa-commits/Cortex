@@ -229,8 +229,9 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
     {error && <ChatErrorCard error={error} onDismiss={clearError} onOpenSettings={openSettings} onNewChat={() => { newChat(); setDraft(""); setHistoryOpen(false); }}/>}
   </>;
   const closeAssistant = () => { if (onClose) onClose(); else useUIStore.getState().setPanelVisible("agentChat", false); };
+  const autoEdit = hasOpenProject ? <AutoEditCard onReview={phone ? closeAssistant : undefined}/> : null;
   const auxiliary = <>
-    {hasOpenProject && <AutoEditCard onReview={phone ? closeAssistant : undefined}/>}
+    {phone && autoEdit}
     <div hidden={!sharingOpen} className="max-h-[40%] shrink-0 overflow-y-auto"><EditSharingPanel disabled={busy}/></div>
     {historyOpen && <ChatHistoryPanel projectId={projectId} onClose={() => setHistoryOpen(false)}/>}
   </>;
@@ -301,7 +302,8 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
         aria-live="polite"
         className="workspace-chat-log min-h-0 flex-1"
       >
-        <div className="workspace-chat-log-content">{conversation}</div>
+        {/* Córtex: the auto-edit card scrolls with the conversation, so a short window still shows the chat. */}
+        <div className="workspace-chat-log-content">{autoEdit}{conversation}</div>
       </ScrollArea>
 
       <ChatComposer text={draft} onTextChange={setDraft}/>
