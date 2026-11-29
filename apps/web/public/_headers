@@ -4,3 +4,8 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Córtex: file names under /assets carry a content hash, so the phone can keep them for a year
+# instead of re-checking ~230 files on every visit.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

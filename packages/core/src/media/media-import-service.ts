@@ -66,6 +66,8 @@ interface MediaImportOptions {
   waveformSamplesPerSecond?: number;
   useFallback?: boolean;
   quickMode?: boolean;
+  /** Ask ffmpeg whether a one-track file hides more audio streams (loads ffmpeg.wasm). */
+  probeAudioStreams?: boolean;
 }
 
 const DEFAULT_OPTIONS: Required<MediaImportOptions> = {
@@ -77,6 +79,7 @@ const DEFAULT_OPTIONS: Required<MediaImportOptions> = {
   waveformSamplesPerSecond: 100,
   useFallback: true,
   quickMode: false,
+  probeAudioStreams: true,
 };
 
 /**
@@ -170,7 +173,7 @@ export class MediaImportService {
         };
       }
 
-      if (metadata.hasAudio && shouldProbeAudioStreamsWithFfmpeg(metadata.audioTrackCount, file.size)) {
+      if (opts.probeAudioStreams && metadata.hasAudio && shouldProbeAudioStreamsWithFfmpeg(metadata.audioTrackCount, file.size)) {
         try {
           opts.onProgress?.("Checking audio tracks");
           const probeResult = await this.probeAudioStreamsCompat(file);

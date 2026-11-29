@@ -8,6 +8,7 @@ import React, {
   useRef,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useState,
 } from "react";
@@ -318,11 +319,21 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
 
   const timelineInset = phone ? viewportWidth / 2 : 0;
   const scrollX = viewportScrollX - timelineInset;
-  const onPhoneScroll = usePhoneTimeline(phone, tracksRef, pixelsPerSecond, viewportWidth);
+  // Córtex: on the phone the ruler follows the finger/playback by a direct style write. The store's
+  // scrollX (which re-renders the whole timeline) is only refreshed every quarter screen and when the
+  // scroll settles, instead of on every frame.
+  const rulerTrackRef = useRef<HTMLDivElement>(null);
+  const phoneScrollLeft = useRef(viewportScrollX);
+  const syncPhoneRuler = useCallback((left: number) => {
+    phoneScrollLeft.current = left;
+    const ruler = rulerTrackRef.current;
+    if (ruler) ruler.style.transform = `translateX(${-(left - timelineInset)}px)`;
+  }, [timelineInset]);
+  const onPhoneScroll = usePhoneTimeline(phone, tracksRef, pixelsPerSecond, viewportWidth, syncPhoneRuler);
   const phoneImportRef = useRef<HTMLInputElement>(null);
-  const pendingScrollX = useRef<number | null>(null);
-  const scrollFrame = useRef<number | null>(null);
-  useEffect(() => () => { if (scrollFrame.current !== null) cancelAnimationFrame(scrollFrame.current); }, []);
+  const scrollSettle = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (scrollSettle.current !== null) clearTimeout(scrollSettle.current); }, []);
+  useLayoutEffect(() => { if (phone && tracksRef.current) syncPhoneRuler(tracksRef.current.scrollLeft); });
   const [phoneTrackScale, setPhoneTrackScale] = useState(1);
 
   const getTrackHeight = useCallback((id: string, type?: string, name?: string) => {
@@ -1518,9 +1529,10 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
           </div>
           <div className="flex-1 overflow-hidden relative bg-bg-1">
             <div
+              ref={rulerTrackRef}
               style={{
                 width: `${timelineDuration * pixelsPerSecond}px`,
-                transform: `translateX(${-scrollX}px)`,
+                transform: `translateX(${-(phone ? phoneScrollLeft.current - timelineInset : scrollX)}px)`,
               }}
             >
               <RenderStatusBar pixelsPerSecond={pixelsPerSecond} width={timelineDuration * pixelsPerSecond} />
@@ -1530,8 +1542,8 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
                 rangeDuration={project.timeline.duration}
                 frameRate={project.settings.frameRate}
                 pixelsPerSecond={pixelsPerSecond}
-                scrollX={scrollX}
-                viewportWidth={viewportWidth}
+                scrollX={phone ? scrollX - viewportWidth / 2 : scrollX}
+                viewportWidth={phone ? viewportWidth * 2 : viewportWidth}
                 snapPoints={playheadSnapPoints}
                 markers={project.timeline.markers}
                 selectedMarkerId={selectedMarkerId}
@@ -1628,12 +1640,16 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
               // or the playhead-follow subscriber snaps the finger's scroll back.
               onPhoneScroll(e.currentTarget.scrollLeft);
               if (phone) {
-                // Córtex: one timeline render per frame while a finger drags (scroll fires more often).
-                pendingScrollX.current = e.currentTarget.scrollLeft;
-                if (scrollFrame.current === null) scrollFrame.current = requestAnimationFrame(() => {
-                  scrollFrame.current = null;
-                  if (pendingScrollX.current !== null) setScrollX(pendingScrollX.current);
-                });
+                const left = e.currentTarget.scrollLeft;
+                syncPhoneRuler(left);
+                const stored = useTimelineStore.getState().scrollX;
+                if (Math.abs(stored - left) >= Math.max(80, viewportWidth / 4)) setScrollX(left);
+                if (scrollSettle.current !== null) clearTimeout(scrollSettle.current);
+                scrollSettle.current = setTimeout(() => {
+                  scrollSettle.current = null;
+                  const el = tracksRef.current;
+                  if (el && Math.abs(useTimelineStore.getState().scrollX - el.scrollLeft) > 0.5) setScrollX(el.scrollLeft);
+                }, 160);
               } else setScrollX(e.currentTarget.scrollLeft);
               const nextScrollTop = e.currentTarget.scrollTop;
               const headers = trackHeadersRef.current;

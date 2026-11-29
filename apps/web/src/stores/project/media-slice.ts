@@ -10,6 +10,7 @@ import { toast } from "../notification-store";
 import { useSettingsStore } from "../settings-store";
 import { nativePathForFile } from "../../services/native-path";
 import { sourceTimecodeMetadata } from "../../services/source-timecode";
+import { PHONE_QUERY } from "../../hooks/usePhoneEditor";
 
 /** Colour tags for the item's metadata: the desktop's ffmpeg tags win over the container's (they read the real stream). */
 function detectedSourceColor(
@@ -122,8 +123,12 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
         }
         if (!ownsRequest()) return unavailableResult();
 
+        // Córtex: on a phone the clip appears first; thumbnails and the waveform follow in the background.
+        const phoneDevice = isPhoneDevice();
         const isLargeFile = file.size > 50 * 1024 * 1024;
-        const importResult = await mediaBridge.importFile(file, true, isLargeFile, onProgress, { untracked: true, signal: options?.signal });
+        performance.mark("cortex-import:start");
+        const importResult = await mediaBridge.importFile(file, true, isLargeFile || phoneDevice, (stage) => { performance.mark(`cortex-import:${stage}`); onProgress?.(stage); }, { untracked: true, signal: options?.signal });
+        performance.mark("cortex-import:probed");
         if (!ownsRequest()) return unavailableResult();
 
         if (!importResult.success || !importResult.media) {
@@ -186,7 +191,7 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
           mediaType = "image";
         }
 
-        if (mediaType === "video" && !thumbnailUrl) {
+        if (mediaType === "video" && !thumbnailUrl && !phoneDevice) {
           try {
             const thumbs = await mediaBridge.generateThumbnailsForMedia(
               processedMedia.blob ?? file,
@@ -207,6 +212,7 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
           }
         }
 
+        performance.mark("cortex-import:thumbs");
         const nativeSource = await nativeSourceOf(file);
         const claimedNative = await claimNativeSource(file).catch(() => null);
         const nativeSourceColor = claimedNative?.sourceColor;
@@ -272,23 +278,25 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
         // The published item now owns these URLs, including when persistence
         // fails or the caller closes while the storage write is pending.
         createdThumbnails.clear();
+        performance.mark("cortex-import:metadata");
         set({ project: updatedProject });
 
-        try {
-          await saveMediaBlob(
-            updatedProject.id,
-            newMediaItem.id,
-            file,
-            newMediaItem.metadata,
-          );
-        } catch (err) {
+        const persisted = saveMediaBlob(
+          updatedProject.id,
+          newMediaItem.id,
+          file,
+          newMediaItem.metadata,
+        ).catch((err) => {
           console.error("[ProjectStore] Failed to persist media blob:", err);
           toast.warning(
             "Media could not be saved in browser storage",
             `Keep the original ${file.name} so you can relink it after reloading.`,
           );
-        }
+        });
+        // A phone writes a big camera file to storage in the background instead of holding the clip back.
+        if (!phoneDevice) await persisted;
 
+        performance.mark("cortex-import:saved");
         if (mediaType === "video" && !thumbnailUrl) {
           setTimeout(async () => {
             try {
@@ -680,5 +688,13 @@ export function createMediaSlice(set: Set, get: Get): MediaSlice {
 class ImportActionFailure extends Error {
   constructor(readonly result: Awaited<ReturnType<MediaSlice["importMedia"]>>) {
     super(result.error?.message ?? "Import failed");
+  }
+}
+
+function isPhoneDevice(): boolean {
+  try {
+    return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(PHONE_QUERY).matches;
+  } catch {
+    return false;
   }
 }

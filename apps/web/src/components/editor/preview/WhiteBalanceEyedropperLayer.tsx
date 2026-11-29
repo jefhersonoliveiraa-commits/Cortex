@@ -59,7 +59,8 @@ export const WhiteBalanceEyedropperLayer: React.FC = () => {
   const [hover, setHover] = useState<HoverState | null>(null);
   const frame = useRef(0);
   const project = useProjectStore((state) => state.project);
-  const playhead = useTimelineStore((state) => state.playheadPosition);
+  // Córtex: the playhead only matters while the white balance picker is armed.
+  const playhead = useTimelineStore((state) => (pick ? state.playheadPosition : 0));
   const playing = useTimelineStore((state) => state.playbackState === "playing");
   const holdRef = useRef<HTMLCanvasElement>(null);
   const snapshot = useRef<ImageBitmap | null>(null);

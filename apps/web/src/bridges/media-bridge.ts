@@ -257,6 +257,8 @@ export class MediaBridge {
         waveformSamplesPerSecond: 100,
         useFallback: true,
         quickMode,
+        // Córtex: a quick (phone or large-file) import must not wait for ffmpeg.wasm just to count audio tracks.
+        probeAudioStreams: !quickMode,
         onProgress,
       });
 

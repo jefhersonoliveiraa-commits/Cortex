@@ -162,7 +162,9 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
       }
       // Córtex: the picked footage goes straight onto the timeline, ready for the automatic edit.
       if (imported.length && useProjectStore.getState().project.id === projectId) {
+        performance.mark("cortex-import:place");
         await placeFootageOnTimeline(imported);
+        performance.mark("cortex-import:placed");
         // The imported video is the starting point: Desfazer should never make it vanish.
         useProjectStore.getState().actionHistory.clear();
         // After the editor has reacted to the new clip (placing it can ask for the clip inspector,

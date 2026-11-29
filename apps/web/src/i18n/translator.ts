@@ -93,10 +93,24 @@ function skipped(element: Element | null): boolean {
   return !element || element.closest(SKIP) !== null;
 }
 
+// Córtex: the same strings come back thousands of times (re-renders, lists); each is looked up once.
+const memo = new Map<string, string | null>();
+function translateCached(value: string, dict: Dictionary): string | null {
+  if (value.length > 400) return translateText(value, dict);
+  let hit = memo.get(value);
+  if (hit === undefined) {
+    hit = translateText(value, dict);
+    if (memo.size > 20000) memo.clear();
+    memo.set(value, hit);
+  }
+  return hit;
+}
+
 function translateTextNode(node: Text, dict: Dictionary): void {
   const value = node.nodeValue;
-  if (!value || skipped(node.parentElement)) return;
-  const next = translateText(value, dict);
+  // Numbers, times and symbols ("0:12 / 0:45") never need a translation: skip the DOM walk too.
+  if (!value || !/[A-Za-z]{2}/.test(value) || skipped(node.parentElement)) return;
+  const next = translateCached(value, dict);
   if (next !== null) node.nodeValue = next;
 }
 
@@ -104,7 +118,7 @@ function translateAttributes(element: Element, dict: Dictionary): void {
   for (const name of ATTRIBUTES) {
     const value = element.getAttribute(name);
     if (!value) continue;
-    const next = translateText(value, dict);
+    const next = translateCached(value, dict);
     if (next !== null) element.setAttribute(name, next);
   }
 }

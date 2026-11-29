@@ -10,7 +10,11 @@ export function usePhoneTimeline(
   viewport: RefObject<HTMLDivElement | null>,
   pixelsPerSecond: number,
   width: number,
+  /** Córtex: moves the ruler with the view without a React render. */
+  onViewScroll?: (left: number) => void,
 ) {
+  const viewScroll = useRef(onViewScroll);
+  viewScroll.current = onViewScroll;
   const views = useRef({ desktop: { zoom: pixelsPerSecond, scroll: useTimelineStore.getState().scrollX }, phone: { zoom: 24, scroll: 0 } });
   const scrubEnd = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrolling = useRef(false);
@@ -55,10 +59,17 @@ export function usePhoneTimeline(
         // A trim that shortened the video can leave the playhead past the new end.
         const end = useProjectStore.getState().project.timeline.duration;
         if (end > 0 && state.playheadPosition > end + 0.01 && state.playbackState !== "playing") { state.seekTo(end); return; }
-        if (state.playheadPosition === last.playhead && state.pixelsPerSecond === last.zoom) return;
+        if (state.playheadPosition === last.playhead && state.pixelsPerSecond === last.zoom) {
+          // Playback just stopped: settle the store on the exact view once.
+          if (state.playbackState !== "playing" && Math.abs(state.scrollX - element.scrollLeft) > 0.5) state.setScrollX(element.scrollLeft);
+          return;
+        }
         last = { playhead: state.playheadPosition, zoom: state.pixelsPerSecond };
         element.scrollLeft = target;
-        if (Math.abs(state.scrollX - target) > 0.5) state.setScrollX(target);
+        viewScroll.current?.(element.scrollLeft);
+        // Playback moves the view 60x per second: a timeline render each quarter screen is enough.
+        const step = state.playbackState === "playing" ? Math.max(80, width / 4) : 0.5;
+        if (Math.abs(state.scrollX - target) > step) state.setScrollX(target);
       } else if (state.playbackState === "playing") {
         const margin = Math.min(Math.max(width * 0.12, 60), 220);
         if (target > state.scrollX + width - margin || target < state.scrollX) {
@@ -83,6 +94,7 @@ export function usePhoneTimeline(
       if (!element.clientWidth || scrolling.current || pinching.current) return;
       const state = useTimelineStore.getState();
       element.scrollLeft = state.playheadPosition * state.pixelsPerSecond;
+      viewScroll.current?.(element.scrollLeft);
       if (Math.abs(state.scrollX - element.scrollLeft) > 0.5) state.setScrollX(element.scrollLeft);
     });
     observer.observe(element);
@@ -143,6 +155,7 @@ export function usePhoneTimeline(
       state.setZoom(zoom);
       // The playhead remains the anchor as the thumbnails spread beneath it.
       element.scrollLeft = state.playheadPosition * zoom;
+      viewScroll.current?.(element.scrollLeft);
       state.setScrollX(element.scrollLeft);
     };
     const end = (event: TouchEvent) => {

@@ -1,3 +1,4 @@
+import { useShallow } from "zustand/react/shallow";
 import { selectVoiceOverPlaybackMuted, useVoiceOverStore } from "../../services/voiceover/voiceover-recorder";
 import { followWarpFootage } from "../../services/warp-footage";
 import { consumedMaskId } from "@openreel/core/video/content-aware-fill/apply";
@@ -24,6 +25,8 @@ import React, {
   useCallback,
   useState,
   useMemo,
+  useSyncExternalStore,
+  type ReactNode,
 } from "react";
 import type { InputVideoTrack } from "mediabunny";
 import { PreviewTimecode } from "./PreviewTimecode";
@@ -177,7 +180,8 @@ import { getSeekAnchorService } from "./preview/seek-anchor-service";
 import { createScrubVideoReleaser } from "./preview/scrub-video-release";
 import { createBitmapCache, followBitmapBudget, type PreviewBitmapCache } from "./preview/bitmap-cache";
 import { APPROXIMATION_DELAY_MS, APPROXIMATION_MAX_DISTANCE, PresentedFrameTracker, isPlainVideoClip } from "./preview/seek-approximation";
-import { LatestPreviewFrames, type PreviewFrameRequest, type PreviewFrameState } from "./preview/latest-preview-frames";
+import { LatestPreviewFrames, type PreviewFrameRequest } from "./preview/latest-preview-frames";
+import { FrameStatusStore, frameFailed, framePending } from "./preview/frame-status-store";
 import { resolvePlaybackLoop, resolvePlaybackStart } from "../../utils/playback-loop";
 import { ProcessingOverlay } from "./ProcessingOverlay";
 import { editingFrameDurationMs } from "./editing-frame-rate";
@@ -226,6 +230,9 @@ const OcioDialog = React.lazy(() => import("./ocio/OcioDialog"));
 const ScopesPanel = React.lazy(() => import("./scopes/ScopesPanel").then((m) => ({ default: m.ScopesPanel })));
 
 /** Seek-anchor sampling window: this many sources nearest the playhead are decoded in the background. */
+const PLAYING_RENDER_STEP = 0.5;
+/** A finger crosses seconds of footage per frame: scrub frames are requested from the store instead. */
+const SCRUB_RENDER_STEP = 2;
 const ANCHOR_SAMPLED_MEDIA = 2;
 /** A clip needed within this many seconds (its start, or the transition into it) gets its decoder opened ahead of time. */
 const PLAYBACK_DECODER_LOOKAHEAD_S = PLAYBACK_LOOKAHEAD_S;
@@ -892,8 +899,7 @@ export const Preview: React.FC = () => {
     sync();
     return previewProxyCache.store.subscribe(sync);
   }, []);
-  const [presentedFrameTime, setPresentedFrameTime] = useState<number | null>(null);
-  const [presentedFrameIsFallback, setPresentedFrameIsFallback] = useState(false);
+  const frameStatus = useRef(new FrameStatusStore()).current;
   // Time of the last EXACT paused frame committed to the canvas (a seek
   // approximation never sets it), so a late approximation can never overwrite it.
   const presentedExact = useRef(new PresentedFrameTracker()).current;
@@ -901,12 +907,11 @@ export const Preview: React.FC = () => {
   const pausedFramesRef = useRef<LatestPreviewFrames | null>(null);
   if (!pausedFramesRef.current) pausedFramesRef.current = new LatestPreviewFrames();
   const pausedFrames = pausedFramesRef.current;
-  const [pausedFrameState, setPausedFrameState] = useState<PreviewFrameState>({ busy: false, time: null, error: null });
   const requestPausedFrameRef = useRef<(time: number) => void>(() => {});
   useEffect(() => pausedFrames.subscribe((state) => {
     pausedBusyRef.current = state.busy;
-    setPausedFrameState(state);
-  }), [pausedFrames]);
+    frameStatus.update({ paused: state });
+  }), [pausedFrames, frameStatus]);
   useEffect(() => () => pausedFrames.cancel(), [pausedFrames]);
   const offscreenCanvasRef = useRef<OffscreenCanvas | null>(null);
   const decodeDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -1679,8 +1684,16 @@ export const Preview: React.FC = () => {
   const motionPathClipId = useUIStore((state) => state.motionPathClipId);
   const select = useUIStore((state) => state.select);
 
+  // Córtex: while playing, the frames are drawn by the playback loop (it reads the store directly).
+  // Re-rendering this whole component on every frame cost more than drawing the video, so during
+  // playback it only re-renders twice per second; paused and scrubbing it follows every change.
+  const playheadPosition = useTimelineStore((state) =>
+    state.playbackState === "playing"
+      ? Math.floor(state.playheadPosition / PLAYING_RENDER_STEP) * PLAYING_RENDER_STEP
+      : state.isScrubbing
+        ? Math.floor(state.playheadPosition / SCRUB_RENDER_STEP) * SCRUB_RENDER_STEP
+        : state.playheadPosition);
   const {
-    playheadPosition,
     playbackState,
     playbackLockedReason,
     playbackRate,
@@ -1688,13 +1701,25 @@ export const Preview: React.FC = () => {
     loopStart,
     loopEnd,
     isScrubbing,
-    scrubPosition,
     pause,
     togglePlayback,
     seekTo,
     seekRelative,
     setPlayheadPosition,
-  } = useTimelineStore();
+  } = useTimelineStore(useShallow((state) => ({
+    playbackState: state.playbackState,
+    playbackLockedReason: state.playbackLockedReason,
+    playbackRate: state.playbackRate,
+    loopEnabled: state.loopEnabled,
+    loopStart: state.loopStart,
+    loopEnd: state.loopEnd,
+    isScrubbing: state.isScrubbing,
+    pause: state.pause,
+    togglePlayback: state.togglePlayback,
+    seekTo: state.seekTo,
+    seekRelative: state.seekRelative,
+    setPlayheadPosition: state.setPlayheadPosition,
+  })));
 
   useEffect(() => {
     isScrubbingRef.current = isScrubbing;
@@ -2664,7 +2689,6 @@ export const Preview: React.FC = () => {
   // Audible scrubbing: short grains at the playhead while it is dragged (toggle in the timeline toolbar).
   useScrubAudio({
     scrubbing: isScrubbing && playbackState !== "playing",
-    position: scrubPosition,
     getSchedules: getAudioClipsForScheduler,
     getGraph: () => {
       if (!audioGraphRef.current) audioGraphRef.current = getRealtimeAudioGraph();
@@ -2978,7 +3002,7 @@ export const Preview: React.FC = () => {
           if (!canCommit()) { frame.image.close(); return false; }
           mainCtx.clearRect(0, 0, canvas.width, canvas.height);
           mainCtx.drawImage(frame.image, 0, 0, canvas.width, canvas.height);
-          if (!isPlaying) { presentedExact.markExact(playheadTime); setPresentedFrameTime(playheadTime); setPresentedFrameIsFallback(false); }
+          if (!isPlaying) { presentedExact.markExact(playheadTime); frameStatus.update({ presentedTime: playheadTime, fallback: false }); }
           return true;
         }
         missingVisualFrame = true;
@@ -3538,7 +3562,7 @@ export const Preview: React.FC = () => {
         mainCtx.clearRect(0, 0, canvas.width, canvas.height);
         mainCtx.drawImage(frameCanvas, 0, 0);
         if (!isPlaying && !missingVisualFrame) cacheProjectPreview(project, actualEndTime, canvas);
-        if (!isPlaying) { presentedExact.markExact(playheadTime); setPresentedFrameTime(playheadTime); setPresentedFrameIsFallback(missingVisualFrame); }
+        if (!isPlaying) { presentedExact.markExact(playheadTime); frameStatus.update({ presentedTime: playheadTime, fallback: missingVisualFrame }); }
         // The last-good fallback copy is a full-resolution GPU copy; mid-drag
         // frames are superseded within milliseconds, so only keep it once the
         // playhead settles.
@@ -3793,8 +3817,7 @@ export const Preview: React.FC = () => {
       mainCtx.clearRect(0, 0, canvas.width, canvas.height);
       mainCtx.drawImage(frameCanvas, 0, 0);
       presentedExact.markExact(time);
-      setPresentedFrameTime(time);
-      setPresentedFrameIsFallback(hasVideoContent || timelineTracks.some(track => !track.hidden && track.clips.some(clip => getCompoundClipId(clip) !== null && time >= clip.startTime && time < clip.startTime + clip.duration)));
+      frameStatus.update({ presentedTime: time, fallback: hasVideoContent || timelineTracks.some(track => !track.hidden && track.clips.some(clip => getCompoundClipId(clip) !== null && time >= clip.startTime && time < clip.startTime + clip.duration)) });
       return true;
     },
     [
@@ -3934,6 +3957,12 @@ export const Preview: React.FC = () => {
   // Mid-drag frames can be reduced-quality cache hits or slightly stale, and the
   // playhead already equals the final position when the drag ends, so redraw the
   // settled frame at full quality explicitly.
+  // Córtex: scrub frames are requested straight from the store, so the preview does not re-render per drag frame.
+  useEffect(() => useTimelineStore.subscribe((state, previous) => {
+    if (!state.isScrubbing || state.playbackState === "playing") return;
+    if (state.playheadPosition === previous.playheadPosition) return;
+    requestPausedFrameRef.current(state.playheadPosition);
+  }), []);
   const wasScrubbingRef = useRef(false);
   useEffect(() => {
     if (wasScrubbingRef.current && !isScrubbing) {
@@ -3945,11 +3974,24 @@ export const Preview: React.FC = () => {
     if (fontRevision > 0) requestPausedFrameRef.current(useTimelineStore.getState().playheadPosition);
   }, [fontRevision]);
 
-  const previewFramePending = !isPlaying && !pausedFrameState.error && (pausedFrameState.busy
-    || presentedFrameTime === null || Math.abs(presentedFrameTime - playheadPosition) > 1e-7);
-  const previewFrameFailed = !isPlaying && (Boolean(pausedFrameState.error)
-    || (!pausedFrameState.busy && presentedFrameIsFallback && presentedFrameTime !== null
-      && Math.abs(presentedFrameTime - playheadPosition) < 1e-7));
+  // Only flips re-render the preview; the busy spinner and the canvas label follow the store directly.
+  const previewFrameFailed = useSyncExternalStore(frameStatus.subscribe,
+    () => frameFailed(frameStatus.get(), isPlaying, useTimelineStore.getState().playheadPosition));
+  useEffect(() => {
+    const canvasLabel = () => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const status = frameStatus.get();
+      const playing = useTimelineStore.getState().playbackState === "playing";
+      canvas.setAttribute("aria-busy", String(framePending(status, playing, useTimelineStore.getState().playheadPosition)));
+      canvas.setAttribute("aria-label", playing ? "Program preview (playing)" : status.presentedTime === null ? "Program preview"
+        : `${status.fallback ? "Program preview unavailable at" : "Program frame"} ${formatFrameTimecode(status.presentedTime, settings.frameRate)}`);
+    };
+    canvasLabel();
+    const offStatus = frameStatus.subscribe(canvasLabel);
+    const offTimeline = useTimelineStore.subscribe((state, previous) => { if (state.playbackState !== previous.playbackState) canvasLabel(); });
+    return () => { offStatus(); offTimeline(); };
+  }, [frameStatus, settings.frameRate, canvasEpoch]);
 
   // A failed frame on a codec the browser cannot decode gets an explanation instead of a bare "unavailable".
   const [previewFailureReason, setPreviewFailureReason] = useState<string | null>(null);
@@ -7193,7 +7235,7 @@ export const Preview: React.FC = () => {
 
     if (isInteractingRef.current) {
       lastProjectForRenderRef.current = project;
-      if (interactionTargetType === "text-clip") requestPausedFrame(playheadPosition);
+      if (interactionTargetType === "text-clip") requestPausedFrame(useTimelineStore.getState().playheadPosition);
       return;
     }
 
@@ -7219,7 +7261,7 @@ export const Preview: React.FC = () => {
 
     // A live dynamic-trim preview changes every tick; the usual 150 ms edit debounce would never fire mid-shuttle.
     if (surfaceChanged || playheadChanged || sourceChanged || textChanged || (projectChanged && trimPreviewProject !== null)) {
-      requestPausedFrame(playheadPosition);
+      requestPausedFrame(useTimelineStore.getState().playheadPosition);
     } else if (projectChanged) {
       pausedFrames.cancel();
       if (modifiedRenderTimerRef.current) {
@@ -8870,13 +8912,13 @@ export const Preview: React.FC = () => {
   const transportControls = (<>
       {/* Shared transport controls, backed by the existing playback engine. */}
       <div className="workspace-preview-controls">
-        <div className="workspace-preview-scrub-row"><PreviewScrubber position={playheadPosition} duration={actualEndTime} frameRate={settings.frameRate} disabled={Boolean(playbackLockedReason) || exportState.isExporting} onSeek={seekTo} /></div>
+        <div className="workspace-preview-scrub-row"><LivePlayhead>{(livePosition) => <PreviewScrubber position={livePosition} duration={actualEndTime} frameRate={settings.frameRate} disabled={Boolean(playbackLockedReason) || exportState.isExporting} onSeek={seekTo} />}</LivePlayhead></div>
 
         {/* Controls row */}
         <div data-preview-transport className="min-h-12 px-3 py-1 flex flex-wrap items-center gap-2">
         <div data-preview-timecode className="flex items-center gap-2">
-          <PreviewTimecode position={playheadPosition} duration={actualEndTime} frameRate={settings.frameRate} startTimecode={settings.startTimecode}
-            disabled={Boolean(playbackLockedReason) || exportState.isExporting} />
+          <LivePlayhead>{(livePosition) => <PreviewTimecode position={livePosition} duration={actualEndTime} frameRate={settings.frameRate} startTimecode={settings.startTimecode}
+            disabled={Boolean(playbackLockedReason) || exportState.isExporting} />}</LivePlayhead>
         </div>
 
         <PreviewTransportControls duration={actualEndTime} frameRate={settings.frameRate} playing={isPlaying}
@@ -8954,7 +8996,7 @@ export const Preview: React.FC = () => {
         onMouseMove={interactionMode !== "none" ? handleMouseMove : undefined}
         onMouseUp={handleMouseUp}
       >
-        <div className="workspace-preview-meta"><span>{settings.width}×{settings.height} · {Math.round(previewFrameSize.width / programWidth * 100)}%</span><span>{previewLabelAt(previewLabelIndex, playheadPosition)}</span></div>
+        <div className="workspace-preview-meta"><span>{settings.width}×{settings.height} · {Math.round(previewFrameSize.width / programWidth * 100)}%</span><LivePlayhead>{(livePosition) => <span>{previewLabelAt(previewLabelIndex, livePosition)}</span>}</LivePlayhead></div>
         <EmptyProjectStart />
         {scopesVisible && (
           <React.Suspense fallback={null}>
@@ -8986,8 +9028,6 @@ export const Preview: React.FC = () => {
             key={canvasEpoch}
             ref={canvasRef}
             role="img"
-            aria-busy={previewFramePending}
-            aria-label={isPlaying ? "Program preview (playing)" : presentedFrameTime === null ? "Program preview" : `${presentedFrameIsFallback ? "Program preview unavailable at" : "Program frame"} ${formatFrameTimecode(presentedFrameTime, settings.frameRate)}`}
             width={previewRes.width}
             height={previewRes.height}
             className="w-full h-full object-contain bg-[var(--screen-bg)] rounded-[10px]"
@@ -9029,7 +9069,7 @@ export const Preview: React.FC = () => {
               {decoderLimitMessage(decoderFallback)}
             </div>
           )}
-          <PreviewFrameStatus busy={previewFramePending} failed={previewFrameFailed} reason={previewFailureReason} onRetry={() => requestPausedFrame(useTimelineStore.getState().playheadPosition)} />
+          <LiveFrameStatus frameStatus={frameStatus} playing={isPlaying} failed={previewFrameFailed} reason={previewFailureReason} onRetry={() => requestPausedFrame(useTimelineStore.getState().playheadPosition)} />
 
           {showCompositionGrid && !cropMode ? (
             <div
@@ -9230,7 +9270,19 @@ export const Preview: React.FC = () => {
         {exportState.isExporting && <ExportProgressOverlay progress={exportState.progress} phase={exportState.phase} width={videoAreaSize.width} height={videoAreaSize.height} />}
       </div>
 
-      {phone ? <MobilePreviewTransport position={playheadPosition} duration={actualEndTime} playing={isPlaying} lockedReason={playbackLockedReason ?? null} onTogglePlayback={() => { togglePlayback(); }} onFullscreen={handleFullscreen}>{transportControls}{previewHeader}</MobilePreviewTransport> : transportControls}
+      {phone ? <MobilePreviewTransport duration={actualEndTime} playing={isPlaying} lockedReason={playbackLockedReason ?? null} onTogglePlayback={() => { togglePlayback(); }} onFullscreen={handleFullscreen}>{transportControls}{previewHeader}</MobilePreviewTransport> : transportControls}
     </div>
   );
 };
+
+/** Córtex: the one part of the preview that must follow every frame while playing. */
+function LivePlayhead({ children }: { children: (position: number) => ReactNode }) {
+  const position = useTimelineStore((state) => state.playheadPosition);
+  return <>{children(position)}</>;
+}
+
+function LiveFrameStatus({ frameStatus, playing, ...rest }: { frameStatus: FrameStatusStore; playing: boolean } & Omit<React.ComponentProps<typeof PreviewFrameStatus>, "busy">) {
+  const playhead = useTimelineStore((state) => (playing ? 0 : state.playheadPosition));
+  const busy = useSyncExternalStore(frameStatus.subscribe, () => framePending(frameStatus.get(), playing, playhead));
+  return <PreviewFrameStatus busy={busy} {...rest} />;
+}

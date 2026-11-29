@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ScrubGrainThrottle, type AudioClipSchedule } from "@openreel/core";
 import { useScrubAudioStore } from "../stores/scrub-audio-store";
+import { useTimelineStore } from "../stores/timeline-store";
 
 export interface ScrubAudioTarget {
   playScrubGrains(schedules: readonly AudioClipSchedule[], time: number): number;
@@ -11,7 +12,8 @@ export interface ScrubAudioTarget {
 interface Options {
   /** True while the playhead is being dragged (and nothing is playing). */
   scrubbing: boolean;
-  position: number | null;
+  /** Omit to follow the timeline store directly (no re-render of the caller per scrub frame). */
+  position?: number | null;
   /** The clips (with decoded audio) around `time`, as the playback scheduler builds them. */
   getSchedules: (time: number) => AudioClipSchedule[];
   getGraph: () => ScrubAudioTarget;
@@ -31,19 +33,33 @@ export function useScrubAudio({ scrubbing, position, getSchedules, getGraph, now
   const latest = useRef({ getSchedules, getGraph, now });
   latest.current = { getSchedules, getGraph, now };
 
-  useEffect(() => {
-    if (!scrubbing || !enabled || position === null) return;
+  const fire = useRef((at: number) => {
     const clock = latest.current.now ?? (() => performance.now() / 1000);
-    if (!throttle.current.take(clock(), position)) return;
+    if (!throttle.current.take(clock(), at)) return;
     try {
       const graph = latest.current.getGraph();
       void graph.resume().catch(() => {});
       played.current = true;
-      graph.playScrubGrains(latest.current.getSchedules(position), position);
+      graph.playScrubGrains(latest.current.getSchedules(at), at);
     } catch {
       /* audio unavailable (tests, locked-down browsers) */
     }
+  });
+
+  useEffect(() => {
+    if (position === undefined || !scrubbing || !enabled || position === null) return;
+    fire.current(position);
   }, [scrubbing, enabled, position]);
+
+  const followsStore = position === undefined;
+  useEffect(() => {
+    if (!followsStore || !scrubbing || !enabled) return;
+    return useTimelineStore.subscribe((state, previous) => {
+      if (!state.isScrubbing || state.playbackState === "playing") return;
+      if (state.scrubPosition === null || state.scrubPosition === previous.scrubPosition) return;
+      fire.current(state.scrubPosition);
+    });
+  }, [followsStore, scrubbing, enabled]);
 
   useEffect(() => {
     if (scrubbing && enabled) return;

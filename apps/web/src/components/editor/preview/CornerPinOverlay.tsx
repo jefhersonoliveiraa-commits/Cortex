@@ -15,7 +15,8 @@ const NAMES = ["top left", "top right", "bottom right", "bottom left"];
 export const CornerPinOverlay: React.FC = () => {
   const { clipId, effectId } = useCornerPinOverlayStore();
   const clip = useProjectStore((s) => (clipId ? s.project.timeline.tracks.flatMap((t) => t.clips).find((c) => c.id === clipId) : undefined));
-  const playhead = useTimelineStore((s) => s.playheadPosition);
+  // Córtex: only follow the playhead while the corner pin handles are actually shown.
+  const playhead = useTimelineStore((s) => (clipId ? s.playheadPosition : 0));
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ corner: number } | null>(null);
   const [live, setLive] = useState<number[] | null>(null);
