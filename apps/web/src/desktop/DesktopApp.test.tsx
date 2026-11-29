@@ -196,7 +196,7 @@ describe("Desktop shared application", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.crashApp = true;
     render(<DesktopApp />);
-    expect(screen.getByText("Something went wrong")).toBeInTheDocument();
+    expect(screen.getByText("Algo deu errado aqui")).toBeInTheDocument();
     expect(mocks.reportCrash).toHaveBeenCalledWith(
       expect.objectContaining({ type: "react-error", message: "Test renderer failed" }),
     );

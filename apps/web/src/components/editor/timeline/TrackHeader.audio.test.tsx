@@ -125,7 +125,7 @@ describe("TrackHeader audio controls", () => {
   it.each([390, 820])("retains undoable mute and solo in the compact menu at %ipx", async (width) => {
     Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
     vi.spyOn(window, "matchMedia").mockImplementation(query => ({
-      matches: query === "(max-width: 1366px) and (hover: none) and (pointer: coarse)", media: query, onchange: null,
+      matches: query === "((max-width: 1366px) and (hover: none) and (pointer: coarse)), (max-width: 760px)", media: query, onchange: null,
       addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => true,
     }));
     function LiveHeader() {
