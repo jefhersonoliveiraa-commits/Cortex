@@ -343,6 +343,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
       messages: state.messages.map((message) => {
         if (message.id !== assistantId) return message;
         const finalText = wasAborted ? "Cancelado. Nenhuma edição foi aplicada." : !result.committed ? "Não deu certo desta vez. Nada foi alterado no vídeo." : result.text || message.text;
+        // Córtex: the model sometimes says "Pronto!" after only reading the timeline. Say plainly when nothing changed.
+        const madeNoChange = !wasAborted && result.committed && !host.committed
+          && message.toolCalls.some((call) => !editingToolReadOnly(call.name));
+        const onlyLooked = !wasAborted && result.committed && !host.committed && message.toolCalls.length > 0
+          && message.toolCalls.every((call) => editingToolReadOnly(call.name));
         const emptyNotice =
           !finalText && result.stoppedReason === "end_turn"
             ? message.toolCalls.length > 0
@@ -352,7 +357,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
         return {
           ...message,
           text: finalText,
-          notice: stopNotice ?? emptyNotice,
+          notice: stopNotice ?? emptyNotice ?? (onlyLooked || madeNoChange
+            ? "A IA só olhou o projeto e não mudou nada no vídeo. Peça de novo de forma mais direta (ex.: \"aumenta o volume da fala para 0 dB\")."
+            : undefined),
           ...(result.committed && host.committed && Number.isFinite(beforeDuration) && Number.isFinite(useProjectStore.getState().project.timeline?.duration)
             ? { editSummary: { beforeDuration, afterDuration: useProjectStore.getState().project.timeline.duration,
                 ...(committedCheckpoint?.actionId && currentProjectId ? { checkpoint: { projectId: currentProjectId, actionId: committedCheckpoint.actionId, undoSize: committedCheckpoint.size } } : {}) } } : {}),

@@ -799,8 +799,8 @@ Record screen or camera… ⇒ Gravar tela ou câmera…
 Record voice-over ⇒ Gravar narração
 Recording failed ⇒ A gravação falhou
 Recordings ⇒ Gravações
-Recover Project ⇒ Recuperar projeto
-Recover Your Work ⇒ Recupere seu trabalho
+Recover Project ⇒ Continuar editando
+Recover Your Work ⇒ Continuar de onde parou
 Recovering... ⇒ Recuperando...
 Redo ⇒ Refazer
 Redo (⇧⌘Z) ⇒ Refazer (⇧⌘Z)
@@ -1118,7 +1118,7 @@ View assistant response and edit details ⇒ Ver resposta do assistente e detalh
 Voiceover ⇒ Narração
 Volume ⇒ Volume
 Watch each step appear ⇒ Veja cada etapa acontecer
-We found an unsaved project ⇒ Encontramos um projeto não salvo
+We found an unsaved project ⇒ Seu último projeto ficou salvo neste aparelho
 Webcam, screen, or both ⇒ Webcam, tela ou as duas
 Welcome & Setup… ⇒ Boas-vindas e configuração…
 What gets sent to the provider? ⇒ O que é enviado para o provedor?
@@ -1844,7 +1844,7 @@ Text Clip ⇒ Clipe de texto
 {0} day ago ⇒ há {0} dia
 {0} days ago ⇒ há {0} dias
 just now ⇒ agora mesmo
-We found an unsaved project ⇒ Encontramos um projeto não salvo
+We found an unsaved project ⇒ Seu último projeto ficou salvo neste aparelho
 Choose a saved project or start fresh... ⇒ Escolha um projeto salvo ou comece do zero...
 Match source ⇒ Igual ao vídeo original
 Broadcast ⇒ TV
