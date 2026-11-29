@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="pt-BR" translate="no">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <!-- Córtex já é traduzido por dentro: a tradução automática do navegador mexe no HTML e derruba o React. -->
+    <!-- Córtex já é traduzido por dentro: a tradução automática do navegador mexe no HTML e derruba o React.
+         (meta + class="notranslate"; translate="no" não, pois o tradutor do Córtex pula esses elementos) -->
     <meta name="google" content="notranslate" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
@@ -15,7 +16,7 @@
     <link href="/fonts/google-fonts.css" rel="stylesheet" />
     <title>Córtex · editor de vídeo com IA</title>
   </head>
-  <body data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
+  <body class="notranslate" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

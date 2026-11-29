@@ -1837,3 +1837,12 @@ Video Clip ⇒ Clipe de vídeo
 Audio Clip ⇒ Clipe de áudio
 Image Clip ⇒ Clipe de imagem
 Text Clip ⇒ Clipe de texto
+{0} minute ago ⇒ há {0} minuto
+{0} minutes ago ⇒ há {0} minutos
+{0} hour ago ⇒ há {0} hora
+{0} hours ago ⇒ há {0} horas
+{0} day ago ⇒ há {0} dia
+{0} days ago ⇒ há {0} dias
+just now ⇒ agora mesmo
+We found an unsaved project ⇒ Encontramos um projeto não salvo
+Choose a saved project or start fresh... ⇒ Escolha um projeto salvo ou comece do zero...
