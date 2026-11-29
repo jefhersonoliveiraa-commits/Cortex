@@ -76,6 +76,20 @@ export const setPreviewSequencePar = (par: number | undefined | null): void => {
 
 export const getPreviewSequencePar = (): number => previewSequencePar;
 
+/**
+ * Height in pixels of the project frame the Program monitor shows. Title sizes are project
+ * pixels; when the monitor draws at a lower resolution (phones, memory pressure) titles are
+ * scaled by canvas height / project height so they keep their place in the frame, like export.
+ */
+let previewProjectHeight = 0;
+export const setPreviewProjectHeight = (height: number | undefined | null): void => {
+  previewProjectHeight = typeof height === "number" && height > 0 ? height : 0;
+};
+const titleContentScale = (canvasHeight: number): { x: number; y: number } => {
+  const s = previewProjectHeight > 0 ? canvasHeight / previewProjectHeight : 1;
+  return { x: s, y: s };
+};
+
 async function getThreeJSRenderer(
   width: number,
   height: number,
@@ -726,6 +740,7 @@ const renderTextClipLayer = (
     canvasWidth,
     canvasHeight,
     clipLocalTime,
+    titleContentScale(canvasHeight),
   );
   ctx.drawImage(rendered.canvas, 0, 0, storedWidth, canvasHeight);
 };

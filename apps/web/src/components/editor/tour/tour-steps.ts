@@ -94,7 +94,7 @@ export const PHONE_TOUR_STEPS: TourStep[] = [
     id: "ai",
     target: ".mobile-editor-ai",
     title: "IA que edita por você",
-    description: "Toque em IA e depois em “Editar vídeo completo”: ela corta pausas e erros, coloca legenda e zoom no seu estilo.",
+    description: "Toque em IA e depois em “Editar vídeo completo”: ela corta pausas e erros, coloca legenda, zoom e frases animadas no seu estilo.",
     tips: ["Dá para pedir coisas por escrito ou por voz", "Tudo que a IA faz dá para desfazer"],
     position: "bottom",
   },

@@ -82,7 +82,7 @@ describe("deferred preview 3D renderer", () => {
       ...text, style: { ...text.style, shader: { shaderId: "paper-mesh-gradient", params: { color1: "#ffffff" } } },
     };
     expect(s.api.renderTextClipToCanvas(s.ctx, shaderTitle, 640, 360, 1.25)).toBeUndefined();
-    expect(renderText).toHaveBeenCalledWith(shaderTitle, 640, 360, 1.25);
+    expect(renderText).toHaveBeenCalledWith(shaderTitle, 640, 360, 1.25, { x: 1, y: 1 });
     expect(s.drawImage).toHaveBeenCalledWith(rendered.canvas, 0, 0, 640, 360);
     expect(s.moduleLoad).not.toHaveBeenCalled();
   });

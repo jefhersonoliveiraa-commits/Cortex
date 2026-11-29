@@ -11,7 +11,7 @@
  */
 import { executeTool } from "@openreel/agent";
 import { planTranscriptCut } from "@openreel/core/captions/transcript-edit";
-import type { Clip, MediaItem, Subtitle } from "@openreel/core";
+import { createCanvasMeasurer, type Clip, type MediaItem, type RunMeasurer, type Subtitle } from "@openreel/core";
 import { useProjectStore } from "../../stores/project-store";
 import { useAIConnectionStore, isAIConnectionReady } from "../../stores/ai-connection-store";
 import { EditingSession } from "../agent/editing-session";
@@ -23,6 +23,9 @@ import {
   buildSegments,
   mapThroughCuts,
   parseAiDecisions,
+  planPhrases,
+  captionsOutsidePhrases,
+  type PhraseWindow,
   frameLevels,
   quietThreshold,
   LEVEL_STEP,
@@ -30,6 +33,8 @@ import {
   type TimedWord,
 } from "./edit-plan";
 import { captionStyleFor, type CortexStyle } from "./style";
+import { buildPhraseClips, PHRASE_FONTS } from "./phrases";
+import { ensureFontFamily } from "../project-fonts";
 
 export type AutoEditStage = "audio" | "transcricao" | "ia" | "montagem";
 
@@ -51,6 +56,8 @@ export interface AutoEditReport {
   badTakes: number;
   captions: number;
   zooms: number;
+  /** "Frases animadas" placed on strong moments. */
+  phrases: number;
   title?: string;
   /** Set when the AI step did not run or its answer was not used. */
   aiNote?: string;
@@ -257,7 +264,7 @@ export async function runAutoEdit(options: {
   const segments = buildSegments(words);
   let decisions: AiDecisions = { cuts: [], zooms: [] };
   let aiNote: string | undefined;
-  if (style.removeBadTakes || style.zooms) {
+  if (style.removeBadTakes || style.zooms || style.phrases) {
     report("ia", 0.1, "A IA está assistindo à sua fala…");
     const answer = await askAi(buildAiMessages(segments, style), segments.length, signal);
     decisions = answer.decisions;
@@ -386,13 +393,34 @@ async function applyAutoEditPlan(
     }
     await host.commitTransaction(handle, "Córtex: cortes e zooms");
 
+    // Phrases go straight to the project (still inside this undo group): the editing session
+    // keeps portable projects portable, and shapes are outside that format.
+    let phrases: PhraseWindow[] = [];
+    if (style.phrases && decisions.phrases?.length) {
+      report("montagem", 0.75, "Colocando as frases animadas…");
+      try {
+        phrases = await addPhrases(context, plan.cuts);
+      } catch (error) {
+        if (signal?.aborted) throw error;
+        aiNote = [aiNote, "Não consegui colocar as frases animadas desta vez; o resto da edição está pronto."].filter(Boolean).join(" ");
+      }
+    }
+
     report("montagem", 0.85, "Escrevendo as legendas…");
     let captions = 0;
     if (plan.captions.length) {
       const { style: captionStyle, animation } = captionStyleFor(style, useProjectStore.getState().project.settings.width);
       const shift = (t: number) => mapThroughCuts(t, plan.cuts);
       const added: Subtitle[] = [];
+      // While a phrase is on screen the captions step aside (same spot, same words).
+      const shifted = plan.captions.flatMap((cue) => {
+        const start = shift(cue.start);
+        const end = shift(cue.end);
+        return start === null || end === null ? [] : [{ cue, start, end }];
+      });
+      const visible = new Set(captionsOutsidePhrases(shifted, phrases).map((s) => s.cue));
       for (const cue of plan.captions) {
+        if (!visible.has(cue)) continue;
         const words = cue.words
           .map((w) => ({ text: w.text, startTime: shift(w.startTime), endTime: shift(w.endTime) }))
           .filter((w): w is { text: string; startTime: number; endTime: number } => w.startTime !== null && w.endTime !== null);
@@ -437,6 +465,7 @@ async function applyAutoEditPlan(
       badTakes: plan.counts.badTakes,
       captions,
       zooms,
+      phrases: phrases.length,
       ...(decisions.title ? { title: decisions.title } : {}),
       ...(aiNote ? { aiNote } : {}),
     };
@@ -446,4 +475,58 @@ async function applyAutoEditPlan(
   } finally {
     store.endHistoryGroup();
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// "Frases animadas"
+
+function phraseMeasurer(): RunMeasurer {
+  const canvas: OffscreenCanvas | HTMLCanvasElement =
+    typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(8, 8) : document.createElement("canvas");
+  const ctx = canvas.getContext("2d") as CanvasRenderingContext2D | null;
+  if (!ctx) throw new AutoEditError("Este navegador não consegue desenhar as frases.");
+  return createCanvasMeasurer(ctx);
+}
+
+/**
+ * Places the AI's phrases on two new tracks ("Frases animadas" above "Brilhos") inside the
+ * edit's history group, so one Desfazer removes them with everything else.
+ */
+async function addPhrases(context: AutoEditContext, cuts: Parameters<typeof planPhrases>[3]): Promise<PhraseWindow[]> {
+  const { style, words, segments, decisions } = context;
+  const apply = (action: Parameters<ReturnType<typeof useProjectStore.getState>["executeAction"]>[0]) =>
+    useProjectStore.getState().executeAction(action);
+  const project = useProjectStore.getState().project;
+  const windows = planPhrases(words, segments, decisions.phrases ?? [], cuts, style.phraseAmount, project.timeline.duration);
+  if (!windows.length) return [];
+  // The fonts must be ready before measuring, or the sparkles would hug a fallback font.
+  const sample = windows.map((w) => `${w.text}${w.script ?? ""}`).join("");
+  await Promise.all(PHRASE_FONTS.map(([family, weight]) => ensureFontFamily(family, weight, sample).catch(() => undefined)));
+  const measure = phraseMeasurer();
+  const graphicsTrackId = `track-${crypto.randomUUID()}`;
+  const textTrackId = `track-${crypto.randomUUID()}`;
+  for (const [trackId, trackType, name] of [
+    [graphicsTrackId, "graphics", "Brilhos"],
+    [textTrackId, "text", "Frases animadas"],
+  ] as const) {
+    const result = await apply({
+      type: "track/add",
+      id: crypto.randomUUID(),
+      timestamp: Date.now(),
+      params: { trackId, trackType, position: 0, name },
+    });
+    if (!result.success) throw new AutoEditError(result.error?.message ?? "Não consegui criar a faixa das frases.");
+  }
+  const frame = { width: project.settings.width, height: project.settings.height };
+  for (const phrase of windows) {
+    const clips = buildPhraseClips({ phrase, frame, accent: style.phraseAccent, textTrackId, graphicsTrackId, measure });
+    for (const action of [
+      { type: "shape/create" as const, params: { clip: clips.decoration } },
+      { type: "text/create" as const, params: { clip: clips.text } },
+    ]) {
+      const result = await apply({ ...action, id: crypto.randomUUID(), timestamp: Date.now() } as Parameters<typeof apply>[0]);
+      if (!result.success) throw new AutoEditError(result.error?.message ?? "Não consegui colocar uma frase.");
+    }
+  }
+  return windows;
 }

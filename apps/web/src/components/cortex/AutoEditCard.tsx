@@ -8,14 +8,23 @@ import { Check, ChevronDown, Loader2, Scissors, Undo2 } from "lucide-react";
 import { useAutoEditStore } from "../../stores/auto-edit-store";
 import { useProjectStore } from "../../stores/project-store";
 import type { AutoEditStage } from "../../services/cortex/auto-edit";
-import type { CortexCaptionLook, CortexPace, CortexStyle } from "../../services/cortex/style";
+import type { CortexCaptionLook, CortexPace, CortexPhraseAmount, CortexStyle } from "../../services/cortex/style";
 import "./auto-edit.css";
 
 const STAGES: ReadonlyArray<{ id: AutoEditStage; label: string }> = [
   { id: "audio", label: "Lendo o áudio" },
   { id: "transcricao", label: "Transcrevendo a fala" },
   { id: "ia", label: "Escolhendo os melhores takes" },
-  { id: "montagem", label: "Cortando, legendando e dando zoom" },
+  { id: "montagem", label: "Cortando, legendando e colocando as frases" },
+];
+
+/** Accent of the animated phrases: handwritten line, underline and sparkles. */
+const PHRASE_ACCENTS = [
+  { color: "#ff9cc2", name: "Rosa" },
+  { color: "#c9a7ff", name: "Lilás" },
+  { color: "#f2c77b", name: "Dourado" },
+  { color: "#9fe3cf", name: "Menta" },
+  { color: "#ffffff", name: "Branco" },
 ];
 
 const HIGHLIGHTS = [
@@ -60,7 +69,7 @@ export function AutoEditCard({ onReview }: { onReview?: () => void }) {
             Editar vídeo completo
           </Button>
           <p className="cortex-auto-hint">
-            Corta pausas, “éé” e takes repetidos, coloca legenda e zoom no seu estilo. Dá para desfazer com um toque.
+            Corta pausas, “éé” e takes repetidos, coloca legenda, zoom e frases animadas nos momentos fortes. Dá para desfazer com um toque.
           </p>
           {status === "error" && <ErrorView />}
           {status === "idle" && lastCuts !== null && (
@@ -131,6 +140,7 @@ function DoneView({ onReview }: { onReview?: () => void }) {
     report.badTakes > 0 && plural(report.badTakes, "take ruim tirado", "takes ruins tirados"),
     report.captions > 0 && plural(report.captions, "legenda", "legendas"),
     report.zooms > 0 && plural(report.zooms, "zoom", "zooms"),
+    report.phrases > 0 && plural(report.phrases, "frase animada", "frases animadas"),
   ].filter(Boolean);
   return (
     <div className="cortex-auto-done">
@@ -232,6 +242,42 @@ function StyleEditor() {
       <ToggleRow label="Tirar “éé”, “ahn” e “hum”" checked={style.removeFillers} onChange={(v) => update({ removeFillers: v })} />
       <ToggleRow label="Tirar takes repetidos e erros" checked={style.removeBadTakes} onChange={(v) => update({ removeBadTakes: v })} />
       <ToggleRow label="Zoom nas partes fortes" checked={style.zooms} onChange={(v) => update({ zooms: v })} />
+      <ToggleRow label="Frases animadas nos momentos fortes" checked={style.phrases} onChange={(v) => update({ phrases: v })} />
+
+      {style.phrases && (
+        <>
+          <fieldset>
+            <legend>Quantas frases</legend>
+            <ToggleGroup
+              type="single"
+              value={style.phraseAmount}
+              onValueChange={(value) => value && update({ phraseAmount: value as CortexPhraseAmount })}
+              className="cortex-segment"
+              aria-label="Quantas frases animadas"
+            >
+              <ToggleGroupItem value="poucas">Poucas</ToggleGroupItem>
+              <ToggleGroupItem value="algumas">Algumas</ToggleGroupItem>
+              <ToggleGroupItem value="muitas">Muitas</ToggleGroupItem>
+            </ToggleGroup>
+          </fieldset>
+          <fieldset>
+            <legend>Cor da letra cursiva e dos brilhos</legend>
+            <div className="cortex-swatches">
+              {PHRASE_ACCENTS.map(({ color, name }) => (
+                <button
+                  key={color}
+                  type="button"
+                  className="cortex-swatch"
+                  style={{ background: color }}
+                  aria-label={name}
+                  aria-pressed={style.phraseAccent === color}
+                  onClick={() => update({ phraseAccent: color })}
+                />
+              ))}
+            </div>
+          </fieldset>
+        </>
+      )}
       <ToggleRow label="Legendas" checked={style.captions} onChange={(v) => update({ captions: v })} />
 
       {style.captions && (

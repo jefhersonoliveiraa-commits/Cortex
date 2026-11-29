@@ -5,7 +5,7 @@
  * Output: what to cut (long pauses, filler words, bad takes the AI flagged), the captions to
  * add, and where to punch in. No browser APIs here, so everything is unit tested.
  */
-import { PACE_SETTINGS, type CortexStyle } from "./style";
+import { PACE_SETTINGS, type CortexPhraseAmount, type CortexStyle } from "./style";
 
 export interface TimedWord {
   text: string;
@@ -32,6 +32,19 @@ export interface AiDecisions {
   /** Segment indices worth a punch-in. */
   zooms: number[];
   title?: string;
+  /** "Frases animadas": a few strong moments that get a big animated phrase on screen. */
+  phrases?: PhraseDecision[];
+}
+
+export interface PhraseDecision {
+  /** Segment the phrase belongs to (it appears when she starts saying it). */
+  segment: number;
+  /** Short headline, 1–7 words, in her words. */
+  text: string;
+  /** The word(s) of `text` drawn big. Empty when the AI gave none that fits. */
+  key: string;
+  /** Optional handwritten line under the headline. */
+  script?: string;
 }
 
 export interface CaptionCue extends Range {
@@ -331,6 +344,17 @@ export function buildAiMessages(segments: readonly Segment[], style: CortexStyle
     "- zooms: trechos de ênfase (frase de impacto, revelação, piada, pergunta forte). Cerca de um a cada 20 a 40 segundos.",
     "- titulo: um título curto e chamativo para o vídeo, em português.",
   ];
+  if (style.phrases) {
+    system[system.findIndex((line) => line.startsWith('{"cortes"'))] = '{"cortes":[{"de":0,"ate":0,"motivo":"..."}],"zooms":[0],"titulo":"...","frases":[{"trecho":0,"frase":"...","destaque":"...","apoio":"..."}]}';
+    system.push(
+      "- frases: 'frases animadas' que aparecem grandes na tela SÓ em alguns momentos fortes, nunca no vídeo todo.",
+      `  Escolha os trechos que mais combinam: uma frase de impacto, a ideia principal, um número, uma lista, uma virada ou uma piada. ${PHRASE_RHYTHM[style.phraseAmount]}`,
+      "  'trecho': número do trecho em que ela fala isso. 'frase': de 1 a 6 palavras, com as palavras dela, resumindo o que ela diz ali.",
+      "  'destaque': a palavra ou as duas palavras mais fortes da frase (copiadas exatamente da frase), que vão aparecer enormes.",
+      "  'apoio': opcional, uma linha curta (até 7 palavras) que completa a ideia, escrita como se fosse à mão. Deixe vazio se não precisar.",
+      "  Não repita a mesma frase e não coloque duas frases em trechos vizinhos.",
+    );
+  }
   if (style.notes.trim()) {
     system.push("Preferências dela (siga quando fizer sentido):", style.notes.trim());
   }
@@ -367,5 +391,98 @@ export function parseAiDecisions(text: string, segmentCount: number): AiDecision
   const zoomsRaw = Array.isArray(raw.zooms) ? raw.zooms : [];
   const zooms = zoomsRaw.filter(valid);
   const title = typeof (raw.titulo ?? raw.title) === "string" ? String(raw.titulo ?? raw.title).slice(0, 120) : undefined;
-  return { cuts, zooms, ...(title ? { title } : {}) };
+  const phrasesRaw = Array.isArray(raw.frases) ? raw.frases : Array.isArray(raw.phrases) ? raw.phrases : null;
+  const phrases = phrasesRaw ? parsePhrases(phrasesRaw, valid) : null;
+  return { cuts, zooms, ...(title ? { title } : {}), ...(phrases ? { phrases } : {}) };
+}
+
+const cleanLine = (value: unknown, maxWords: number): string =>
+  typeof value === "string"
+    ? value.replace(/\s+/g, " ").trim().replace(/^["'“”‘’]+|["'“”‘’]+$/g, "").split(" ").slice(0, maxWords).join(" ").slice(0, 70)
+    : "";
+
+function parsePhrases(items: unknown[], valid: (n: unknown) => n is number): PhraseDecision[] {
+  const out: PhraseDecision[] = [];
+  for (const item of items) {
+    if (!item || typeof item !== "object") continue;
+    const p = item as Record<string, unknown>;
+    const segment = p.trecho ?? p.segment;
+    if (!valid(segment)) continue;
+    const text = cleanLine(p.frase ?? p.text, 7);
+    if (!text) continue;
+    let key = cleanLine(p.destaque ?? p.key, 3);
+    // The big word must be part of the headline; otherwise the layout would show it twice.
+    if (key && !text.toLocaleLowerCase("pt-BR").includes(key.toLocaleLowerCase("pt-BR"))) key = "";
+    const script = cleanLine(p.apoio ?? p.script, 8);
+    out.push({ segment, text, key, ...(script ? { script } : {}) });
+  }
+  return out;
+}
+
+/** Guidance for the AI and the minimum gap the plan enforces between two phrases (seconds). */
+const PHRASE_RHYTHM: Record<CortexPhraseAmount, string> = {
+  poucas: "Coloque poucas: no máximo uma a cada 40 a 60 segundos de vídeo.",
+  algumas: "Coloque uma a cada 20 a 35 segundos de vídeo, só onde encaixar bem.",
+  muitas: "Pode colocar com frequência: uma a cada 10 a 20 segundos de vídeo, sempre em momentos fortes.",
+};
+export const PHRASE_MIN_GAP: Record<CortexPhraseAmount, number> = { poucas: 30, algumas: 14, muitas: 7 };
+
+/** A phrase placed on the edited timeline. */
+export interface PhraseWindow extends Range {
+  text: string;
+  key: string;
+  script?: string;
+}
+
+/** How long a phrase stays on screen: while she says it, at least 2.2 s and at most 4.2 s. */
+export const PHRASE_MIN_SECONDS = 2.2;
+export const PHRASE_MAX_SECONDS = 4.2;
+
+/**
+ * Where each AI phrase lands after the cuts: from the first kept word of its segment until a
+ * moment after she finishes the sentence. Phrases on cut segments are dropped, and phrases too
+ * close to the previous one are skipped so the video never turns into a wall of text.
+ */
+export function planPhrases(
+  words: readonly TimedWord[],
+  segments: readonly Segment[],
+  phrases: readonly PhraseDecision[],
+  cuts: readonly Range[],
+  amount: CortexPhraseAmount,
+  timelineEnd = Infinity,
+): PhraseWindow[] {
+  const minGap = PHRASE_MIN_GAP[amount];
+  const merged = mergeRanges(cuts);
+  const seen = new Set<string>();
+  const out: PhraseWindow[] = [];
+  const ordered = [...phrases].sort((a, b) => a.segment - b.segment);
+  for (const phrase of ordered) {
+    const segment = segments[phrase.segment];
+    if (!segment) continue;
+    const textKey = phrase.text.toLocaleLowerCase("pt-BR");
+    if (seen.has(textKey)) continue;
+    const kept = words
+      .slice(segment.wordStart, segment.wordEnd)
+      .filter((w) => !isFiller(w.text) && !merged.some((c) => (w.start + w.end) / 2 > c.start && (w.start + w.end) / 2 < c.end));
+    if (!kept.length) continue;
+    const start = mapThroughCuts(kept[0].start, merged);
+    const spokenEnd = mapThroughCuts(kept[kept.length - 1].end, merged);
+    if (start === null || spokenEnd === null) continue;
+    const previous = out[out.length - 1];
+    if (previous && (start < previous.end + 0.4 || start - previous.start < minGap)) continue;
+    const end = Math.min(
+      timelineEnd,
+      start + PHRASE_MAX_SECONDS,
+      Math.max(start + PHRASE_MIN_SECONDS, spokenEnd + 0.6),
+    );
+    if (end - start < 1.2) continue;
+    seen.add(textKey);
+    out.push({ start, end, text: phrase.text, key: phrase.key, ...(phrase.script ? { script: phrase.script } : {}) });
+  }
+  return out;
+}
+
+/** Captions step aside while a phrase is on screen (both would fight for the same spot). */
+export function captionsOutsidePhrases<T extends Range>(captions: readonly T[], phrases: readonly Range[]): T[] {
+  return captions.filter((cue) => !phrases.some((p) => cue.start < p.end && cue.end > p.start));
 }

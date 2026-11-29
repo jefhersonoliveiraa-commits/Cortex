@@ -8,6 +8,8 @@ import type { CaptionAnimationStyle, SubtitleStyle } from "@openreel/core";
 
 export type CortexPace = "calmo" | "normal" | "rapido";
 export type CortexCaptionLook = "destaque" | "limpa" | "caixa";
+/** How many animated phrases the AI places: only the strongest moments, never the whole video. */
+export type CortexPhraseAmount = "poucas" | "algumas" | "muitas";
 
 export interface CortexStyle {
   /** How tight the jump cuts are. */
@@ -26,6 +28,11 @@ export interface CortexStyle {
   zooms: boolean;
   /** Punch-in scale, 1.05–1.3. */
   zoomScale: number;
+  /** "Frases animadas": big animated phrase cards on a few strong moments the AI picks. */
+  phrases: boolean;
+  phraseAmount: CortexPhraseAmount;
+  /** Color of the script line, the underline and the sparkles. */
+  phraseAccent: string;
   /** Free text: how she likes her videos. Sent to the AI with every automatic edit. */
   notes: string;
 }
@@ -42,6 +49,9 @@ export const DEFAULT_CORTEX_STYLE: CortexStyle = {
   uppercase: false,
   zooms: true,
   zoomScale: 1.12,
+  phrases: true,
+  phraseAmount: "algumas",
+  phraseAccent: "#ff9cc2",
   notes: "",
 };
 
@@ -79,6 +89,9 @@ export function normalizeStyle(raw: unknown): CortexStyle {
     uppercase: bool(value.uppercase, d.uppercase),
     zooms: bool(value.zooms, d.zooms),
     zoomScale: clamp(value.zoomScale, 1.05, 1.3, d.zoomScale),
+    phrases: bool(value.phrases, d.phrases),
+    phraseAmount: pick(value.phraseAmount, ["poucas", "algumas", "muitas"], d.phraseAmount),
+    phraseAccent: color(value.phraseAccent, d.phraseAccent),
     notes: typeof value.notes === "string" ? value.notes.slice(0, 1200) : d.notes,
   };
 }
@@ -100,7 +113,6 @@ export function saveStyle(style: CortexStyle): void {
   }
 }
 
-/** Caption look → engine style + animation. Sized for a vertical 1080×1920 frame. */
 /**
  * Caption sizes are canvas pixels of the project frame, so they scale with its width:
  * on a 1080-wide vertical frame "destaque" lands at ~76px, the size phone viewers read

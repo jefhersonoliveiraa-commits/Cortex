@@ -36,13 +36,14 @@ describe("AutoEditCard", () => {
 
     useAutoEditStore.setState({
       status: "done",
-      report: { aiCuts: [], durationBefore: 1200, durationAfter: 790, removedSeconds: 410, pauses: 300, fillers: 41, badTakes: 6, captions: 820, zooms: 14, title: "Café sem erro" },
+      report: { aiCuts: [], durationBefore: 1200, durationAfter: 790, removedSeconds: 410, pauses: 300, fillers: 41, badTakes: 6, captions: 820, zooms: 14, phrases: 5, title: "Café sem erro" },
     });
     const onReview = vi.fn();
     rerender(<AutoEditCard onReview={onReview} />);
     expect(screen.getByText(/20 min → 13 min 10 s/)).toBeInTheDocument();
     expect(screen.getByText("41 “éé” removidos")).toBeInTheDocument();
     expect(screen.getByText("Café sem erro")).toBeInTheDocument();
+    expect(screen.getByText("5 frases animadas")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ver na timeline" }));
     expect(onReview).toHaveBeenCalledOnce();
   });

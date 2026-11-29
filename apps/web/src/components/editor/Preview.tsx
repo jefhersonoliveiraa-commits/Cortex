@@ -133,6 +133,7 @@ import {
   getActiveSubtitles,
   renderSubtitleToCanvas,
   setPreviewSequencePar,
+  setPreviewProjectHeight,
   getPreviewSequencePar,
   drawFrameWithTransform,
   drawFrameWithMasks,
@@ -1587,6 +1588,7 @@ export const Preview: React.FC = () => {
   const programPar = normalizeSequencePar(settings.pixelAspectRatio);
   const programWidth = displayLayoutWidth(settings.width, programPar);
   setPreviewSequencePar(programPar);
+  setPreviewProjectHeight(settings.height);
   const editingFrameDuration = editingFrameDurationMs(settings.frameRate);
 
   const canvasFillMode = project.timeline.backgroundFillMode;

@@ -219,7 +219,7 @@ describe("text preview/export renderer parity", () => {
       3.25,
     );
 
-    expect(renderText).toHaveBeenCalledWith(clip, 1920, 1080, 1.25);
+    expect(renderText).toHaveBeenCalledWith(clip, 1920, 1080, 1.25, { x: 1, y: 1 });
     expect(drawImage).toHaveBeenCalledWith(
       renderedCanvas,
       0,
@@ -269,5 +269,27 @@ describe("SVG graphic preview placement", () => {
     expect(y).toBeCloseTo(520, 10);
     renderShapeClipToCanvas(ctx, clip, 640, 360, 1);
     expect(translate.mock.calls[1][1]).toBeCloseTo(173.3333, 3);
+  });
+});
+
+describe("titles on a reduced-resolution monitor", () => {
+  it("scales title sizes by monitor height / project height", async () => {
+    const mod = await import("./canvas-renderers");
+    const { titleEngine } = await import("@openreel/core");
+    const spy = vi.spyOn(titleEngine, "renderText").mockReturnValue({ canvas: document.createElement("canvas"), width: 540, height: 960, textMetrics: { width: 0, height: 0, lines: [] } } as never);
+    const ctx = { drawImage: vi.fn(), save: vi.fn(), restore: vi.fn() } as unknown as CanvasRenderingContext2D;
+    const clip = {
+      id: "half", trackId: "t", startTime: 0, duration: 2, text: "Oi", keyframes: [],
+      style: { fontFamily: "Inter", fontSize: 72, fontWeight: 700, fontStyle: "normal", color: "#fff", textAlign: "center", verticalAlign: "middle", lineHeight: 1, letterSpacing: 0 },
+      transform: { position: { x: 0.5, y: 0.5 }, scale: { x: 1, y: 1 }, rotation: 0, anchor: { x: 0.5, y: 0.5 }, opacity: 1 },
+    } as never;
+    mod.setPreviewProjectHeight(1920);
+    try {
+      await mod.renderTextClipToCanvas(ctx, clip, 540, 960, 1);
+      expect(spy.mock.calls.at(-1)?.[4]).toEqual({ x: 0.5, y: 0.5 });
+    } finally {
+      mod.setPreviewProjectHeight(0);
+      spy.mockRestore();
+    }
   });
 });
