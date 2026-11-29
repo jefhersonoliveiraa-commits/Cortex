@@ -28,7 +28,8 @@ interface Context {
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai";
 const DEFAULT_MODEL = "gemini-flash-latest";
 /** Tried in order when the main model answers 429/500/503 (each model has its own free quota). */
-const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash"];
+// Gemini 2.5 was shut down on 16/10/2026; these are on the free tier now.
+const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-3.6-flash"];
 const RETRYABLE = new Set([429, 500, 502, 503, 504, 524]);
 /** The main model may think for a while; a fallback only gets a shorter try so the whole reply stays bounded. */
 const FALLBACK_TIMEOUT_MS = 60_000;
@@ -158,7 +159,8 @@ export const onRequest = async (context: Context): Promise<Response> => {
         if (lastTry) throw error;
         continue;
       }
-      if (response.ok || !RETRYABLE.has(response.status)) return response;
+      // 404: that model id is not served (renamed or retired) — try the next one.
+      if (response.ok || !(RETRYABLE.has(response.status) || (response.status === 404 && !lastTry))) return response;
       last = response;
       if (attempt < models.length - 1) await response.body?.cancel().catch(() => undefined);
     }
