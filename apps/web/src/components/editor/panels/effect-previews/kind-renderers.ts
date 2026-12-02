@@ -146,7 +146,7 @@ function scaledStyle(style: TextStyle, scale: number, width: number, text: strin
 }
 
 const cardText = (text: string): string => {
-  const trimmed = text.trim() || "Your Title";
+  const trimmed = text.trim() || "Seu título";
   const lines = trimmed.split("\n").slice(0, 2);
   return lines.map((line) => (line.length > 28 ? `${line.slice(0, 27)}…` : line)).join("\n");
 };

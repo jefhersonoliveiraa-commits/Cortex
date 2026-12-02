@@ -77,7 +77,7 @@ export interface ShaderPreviewPayload {
 export const DEFAULT_TEXT_SHADER_PROGRESS = 0.5;
 
 /** Stand-in title when no text clip is selected. */
-export const DEFAULT_PREVIEW_TEXT = "Your Title";
+export const DEFAULT_PREVIEW_TEXT = "Seu título";
 
 /** Short stable fingerprint of a value, for card ids that must change with the user's text and style. */
 export function fingerprint(value: unknown): string {

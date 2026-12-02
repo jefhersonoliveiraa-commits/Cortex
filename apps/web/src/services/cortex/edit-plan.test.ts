@@ -3,6 +3,7 @@ import {
   buildAiMessages,
   buildCaptionCues,
   buildEditPlan,
+  closeSlivers,
   buildSegments,
   isFiller,
   mapThroughCuts,
@@ -144,5 +145,18 @@ describe("style", () => {
     expect(fixed.zoomScale).toBe(1.3);
     expect(fixed.captionColor).toBe("#ffffff");
     expect(fixed.notes).toBe("");
+  });
+});
+
+describe("closeSlivers", () => {
+  it("joins two cuts that leave a tiny silent piece between them", () => {
+    expect(closeSlivers([{ start: 1, end: 2 }, { start: 2.1, end: 3 }], [])).toEqual([{ start: 1, end: 3 }]);
+  });
+  it("keeps a short piece when a word is spoken in it", () => {
+    const words = [{ start: 2.02, end: 2.09 }];
+    expect(closeSlivers([{ start: 1, end: 2 }, { start: 2.1, end: 3 }], words)).toEqual([{ start: 1, end: 2 }, { start: 2.1, end: 3 }]);
+  });
+  it("keeps pieces of normal length", () => {
+    expect(closeSlivers([{ start: 1, end: 2 }, { start: 2.5, end: 3 }], [])).toEqual([{ start: 1, end: 2 }, { start: 2.5, end: 3 }]);
   });
 });

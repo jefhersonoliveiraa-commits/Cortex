@@ -541,7 +541,7 @@ export function useKeyboardShortcuts() {
         const time = useTimelineStore.getState().playheadPosition;
         void runEdit("Add title", async () => {
           const created = await insertTimelineOverlay(time, 5, (trackId) =>
-            useProjectStore.getState().createTextClip(trackId, time, "New Title", 5, {
+            useProjectStore.getState().createTextClip(trackId, time, "Novo título", 5, {
               fontSize: 96, fontWeight: 800, letterSpacing: -1,
             }),
           );

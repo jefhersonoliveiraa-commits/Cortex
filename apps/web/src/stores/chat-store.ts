@@ -119,6 +119,9 @@ function conversationFromMessages(messages: ChatMessage[]): LoopMessage[] {
   });
 }
 
+/** Córtex: words a reply uses to say an edit was made ("Pronto", "deixei", "tirei"...). */
+const CLAIMS_AN_EDIT = /\b(pronto|feito|fiz|deixei|coloquei|apliquei|removi|tirei|aumentei|mudei|troquei|cortei|adicionei|ajustei|acrescentei|apaguei|done|applied|added|removed|updated)\b/i;
+
 function saveConversationSnapshot(state: ChatState): void {
   if (
     !state.currentConversationId ||
@@ -352,6 +355,9 @@ export const useChatStore = create<ChatState>((set, get) => ({
           && message.toolCalls.some((call) => !editingToolReadOnly(call.name));
         const onlyLooked = !wasAborted && result.committed && !host.committed && message.toolCalls.length > 0
           && message.toolCalls.every((call) => editingToolReadOnly(call.name));
+        // Córtex: a weaker model sometimes answers "Pronto! Deixei como você pediu" without calling any tool.
+        const claimedWithoutTools = !wasAborted && result.committed && !host.committed && message.toolCalls.length === 0
+          && CLAIMS_AN_EDIT.test(finalText);
         const emptyNotice =
           !finalText && result.stoppedReason === "end_turn"
             ? message.toolCalls.length > 0
@@ -361,7 +367,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
         return {
           ...message,
           text: finalText,
-          notice: stopNotice ?? emptyNotice ?? (onlyLooked || madeNoChange
+          notice: stopNotice ?? emptyNotice ?? (onlyLooked || madeNoChange || claimedWithoutTools
             ? "A IA só olhou o projeto e não mudou nada no vídeo. Peça de novo de forma mais direta (ex.: \"aumenta o volume da fala para 0 dB\")."
             : undefined),
           ...(result.committed && host.committed && Number.isFinite(beforeDuration) && Number.isFinite(useProjectStore.getState().project.timeline?.duration)
@@ -486,6 +492,13 @@ export const useChatStore = create<ChatState>((set, get) => ({
       currentConversationId: null,
       conversationStartedAt: null,
     });
+    // Córtex: reopening a project brings back its latest conversation instead of an empty chat.
+    if (projectId) {
+      const latest = useChatHistoryStore.getState().conversations
+        .filter((item) => item.projectId === projectId)
+        .sort((a, b) => b.updatedAt - a.updatedAt)[0];
+      if (latest) get().openConversation(latest.id);
+    }
   },
 
   newChat: () => {

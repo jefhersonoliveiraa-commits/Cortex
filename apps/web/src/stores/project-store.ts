@@ -759,6 +759,19 @@ let autoSaveNotificationsInitialized = false;
  * Create the project store
  */
 const TITLE_ENGINE_SYNC_ACTIONS = new Set<string>([
+  // Córtex: overlays added through actions (the automatic edit's "Frases animadas", the chat AI's
+  // titles, lower thirds) must reach the engines too, or the preview shows them and the export does not.
+  "text/create",
+  "text/remove",
+  "shape/create",
+  "shape/update",
+  "shape/remove",
+  "svg/create",
+  "svg/update",
+  "svg/remove",
+  "sticker/create",
+  "sticker/update",
+  "sticker/remove",
   "text/update",
   "style/applyText",
   "style/restoreText",

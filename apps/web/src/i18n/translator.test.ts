@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { getDictionary, installTranslator, parseDictionary, translateText } from "./translator";
+import { getDictionary, installTranslator, loadFullDictionary, parseDictionary, translateText } from "./translator";
 
 const dict = parseDictionary(`
 # comment
@@ -67,5 +67,17 @@ describe("installTranslator", () => {
     expect(added.textContent).toBe("Novo projeto");
     expect(text.nodeValue).toBe("Desfazer");
     expect(document.querySelector("button")!.getAttribute("title")).toBe("Refazer");
+  });
+});
+
+describe("the complementary dictionary", () => {
+  it("loads on demand and translates what is already on screen", async () => {
+    document.body.innerHTML = `<p>Stem export failed.</p>`;
+    const stop = installTranslator();
+    await loadFullDictionary();
+    expect(document.querySelector("p")?.textContent).toBe("Falha ao exportar as faixas separadas.");
+    expect(getDictionary().exact.size).toBeGreaterThan(8000);
+    stop();
+    document.body.innerHTML = "";
   });
 });

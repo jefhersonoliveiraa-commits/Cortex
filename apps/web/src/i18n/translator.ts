@@ -83,10 +83,31 @@ export function translateText(value: string, dict: Dictionary): string | null {
 const ATTRIBUTES = ["aria-label", "title", "placeholder", "alt", "aria-description", "aria-roledescription"] as const;
 const SKIP = "script,style,textarea,code,pre,[contenteditable='true'],[translate='no'],[data-no-translate]";
 
+// Córtex: the bulk of the dictionary (~7k strings) is its own chunk so the startup bundle stays small.
+// main.tsx waits for it (with a short timeout) before the first render, so nothing flashes in English.
+let extraText = "";
 let dictionary: Dictionary | null = null;
 export function getDictionary(): Dictionary {
-  dictionary ??= parseDictionary(dictionaryText);
+  dictionary ??= parseDictionary(extraText ? `${dictionaryText}\n${extraText}` : dictionaryText);
   return dictionary;
+}
+
+let installedDoc: Document | null = null;
+let fullLoad: Promise<void> | null = null;
+/** Load the complementary dictionary once; whatever is already on screen is translated again. */
+export function loadFullDictionary(): Promise<void> {
+  fullLoad ??= import("./pt-br-extra.txt?raw")
+    .then((module) => {
+      extraText = module.default;
+      dictionary = null;
+      memo.clear();
+      if (installedDoc?.body) translateTree(installedDoc.body);
+    })
+    .catch((error: unknown) => {
+      fullLoad = null;
+      console.warn("[cortex] dicionário complementar não carregou", error);
+    });
+  return fullLoad;
 }
 
 function skipped(element: Element | null): boolean {
@@ -143,6 +164,8 @@ export function translateTree(root: Node, dict: Dictionary = getDictionary()): v
 
 /** Translate the page now and keep translating whatever React renders next. */
 export function installTranslator(doc: Document = document): () => void {
+  installedDoc = doc;
+  void loadFullDictionary();
   const dict = getDictionary();
   translateTree(doc.body, dict);
   const title = translateText(doc.title, dict);
@@ -150,6 +173,7 @@ export function installTranslator(doc: Document = document): () => void {
   doc.documentElement.lang = "pt-BR";
 
   const observer = new MutationObserver((records) => {
+    const dict = getDictionary();
     for (const record of records) {
       if (record.type === "characterData") translateTextNode(record.target as Text, dict);
       else if (record.type === "attributes") {
@@ -170,12 +194,13 @@ export function installTranslator(doc: Document = document): () => void {
   const head = doc.querySelector("title");
   const titleObserver = head
     ? new MutationObserver(() => {
-        const next = translateText(doc.title, dict);
+        const next = translateText(doc.title, getDictionary());
         if (next !== null) doc.title = next;
       })
     : null;
   if (head) titleObserver?.observe(head, { childList: true, characterData: true, subtree: true });
   return () => {
+    if (installedDoc === doc) installedDoc = null;
     observer.disconnect();
     titleObserver?.disconnect();
   };

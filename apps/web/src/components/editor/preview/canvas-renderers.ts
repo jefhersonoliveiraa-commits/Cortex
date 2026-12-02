@@ -1634,8 +1634,14 @@ const renderAnimatedSubtitle = (
     const wordCount = line.text.split(" ").length;
     const lineSegments = frame.segments.slice(segmentIndex, segmentIndex + wordCount);
     segmentIndex += wordCount;
+    // Córtex: a word that pops (scale > 1) grows around its center and used to swallow the
+    // spaces next to it ("entãogente"). Give it the room it grows into and keep the line centered.
+    const grow = (segment: WordSegment) => Math.max(0, segment.scale - 1) * ctx.measureText(segment.text).width;
+    xOffset -= lineSegments.reduce((sum, segment) => sum + grow(segment), 0) / 2;
     for (const segment of lineSegments) {
-      const segmentWidth = ctx.measureText(segment.text + " ").width;
+      const extra = grow(segment);
+      xOffset += extra / 2;
+      const segmentWidth = ctx.measureText(segment.text + " ").width + extra / 2;
 
       ctx.save();
       ctx.globalAlpha = segment.opacity;
