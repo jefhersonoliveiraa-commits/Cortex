@@ -79,6 +79,25 @@ export function mergeRanges(ranges: readonly Range[]): Range[] {
   return out;
 }
 
+/** Kept pieces shorter than this between two cuts read as a flash on screen. */
+export const MIN_KEPT_PIECE = 0.25;
+
+/**
+ * Córtex: two cuts a hair apart left a 0.05–0.2 s piece of video between them (a breath or a click
+ * the audio check kept), which flashes on screen. Join the cuts when no word is spoken in between.
+ */
+export function closeSlivers(cuts: readonly Range[], words: readonly Pick<TimedWord, "start" | "end">[], minKept = MIN_KEPT_PIECE): Range[] {
+  const out: Range[] = [];
+  for (const cut of cuts) {
+    const last = out[out.length - 1];
+    const gap = last ? cut.start - last.end : Infinity;
+    const spokenInGap = last && words.some((w) => w.end > last.end + EPS && w.start < cut.start - EPS);
+    if (last && gap < minKept && !spokenInGap) last.end = Math.max(last.end, cut.end);
+    else out.push({ ...cut });
+  }
+  return out;
+}
+
 export const totalDuration = (ranges: readonly Range[]): number =>
   mergeRanges(ranges).reduce((sum, r) => sum + r.end - r.start, 0);
 
@@ -255,7 +274,7 @@ export function buildEditPlan(
   const spoken = words.length ? words[words.length - 1].end - words[0].start : 0;
   const aiCutsIgnored = spoken > 0 && totalDuration(badTakes) > spoken * MAX_AI_CUT_SHARE;
   if (aiCutsIgnored) badTakes = [];
-  const cuts = mergeRanges([...pauses, ...fillers, ...badTakes]);
+  const cuts = closeSlivers(mergeRanges([...pauses, ...fillers, ...badTakes]), words);
   return {
     cuts,
     aiCuts: aiCutsIgnored ? [] : aiCuts,

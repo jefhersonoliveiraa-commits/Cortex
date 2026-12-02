@@ -11,12 +11,15 @@ import { startRawThumbnailSync } from "./services/raw-thumbnails";
 import { compositionIdFromHash } from "./services/linked-comp-protocol";
 import { segmentWorkerFromHash } from "./services/export-queue/segment-worker-protocol";
 import { installTranslator } from "./i18n/translator";
+import { requestPersistentStorage } from "./services/cortex/persistent-storage";
 import { CrashRecovery } from "./components/CrashRecovery";
 
 performance.mark("openreel:entry");
 
 // Córtex: the whole interface in Brazilian Portuguese, with the Córtex name.
 installTranslator();
+// Córtex: keep her saved projects and videos even when the phone is low on space.
+void requestPersistentStorage();
 
 // Camera RAW is developed off the main thread.
 installRawWorker();

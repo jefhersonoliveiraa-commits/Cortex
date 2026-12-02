@@ -1,5 +1,6 @@
 import { StorageEngine } from "@openreel/core";
 import type { MediaRecord, MediaMetadata } from "@openreel/core";
+import { requestPersistentStorage } from "./cortex/persistent-storage";
 
 const storage = new StorageEngine();
 
@@ -17,6 +18,8 @@ export async function saveMediaBlob(
   };
 
   await storage.saveMedia(record);
+  // Córtex: a video is now stored in the browser; ask again to keep it (the site counts as "used" by now).
+  void requestPersistentStorage();
 }
 
 export async function loadMediaBlob(mediaId: string): Promise<Blob | null> {

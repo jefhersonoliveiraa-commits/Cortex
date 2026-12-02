@@ -110,3 +110,19 @@ export const useAutoEditStore = create<AutoEditState>((set, get) => ({
     }
   },
 }));
+
+// Córtex: the report (and its "Desfazer") belongs to the project it edited. Opening another
+// project must not show it, or "Desfazer" would undo something else in the new project.
+let reportProject: string | null | undefined;
+if (typeof useProjectStore.subscribe === "function") {
+  useProjectStore.subscribe((state) => {
+    const projectId = state.hasOpenProject ? state.project.id : null;
+    if (projectId === reportProject) return;
+    const first = reportProject === undefined;
+    reportProject = projectId;
+    if (first) return;
+    const autoEdit = useAutoEditStore.getState();
+    if (autoEdit.status === "running") autoEdit.cancel();
+    autoEdit.reset();
+  });
+}
