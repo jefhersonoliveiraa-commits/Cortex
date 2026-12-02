@@ -155,6 +155,14 @@ describe("/api/ai", () => {
     expect(fetchMock.mock.calls[2][1].body).toContain('"model":"gemini-flash-lite-latest"');
   });
 
+  it("can be pinned to Inferway for a test", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{"choices":[]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await (await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}', { "X-Cortex-Provider": "inferway" }), env: { GEMINI_API_KEY: "g", INFERWAY_API_KEY: "i" }, params: { path: ["chat", "completions"] } })).text();
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.inferway.ai/v1/chat/completions");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("works with only the Inferway key", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('{"choices":[]}', { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

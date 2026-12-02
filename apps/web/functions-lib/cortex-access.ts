@@ -22,7 +22,7 @@ export function corsHeaders(request: Request): Record<string, string> {
   return {
     "Access-Control-Allow-Origin": origin === self ? origin : self,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-cortex-code",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, x-cortex-code, x-cortex-provider",
     Vary: "Origin",
   };
 }

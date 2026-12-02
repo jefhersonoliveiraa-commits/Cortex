@@ -11,6 +11,15 @@ export function validateAIEndpoint(baseUrl: string): string {
   return url.href.replace(/\/+$/, "");
 }
 /** Córtex: the site's own /api/ai endpoint may need the access cookie; third parties never get it. */
+/** Córtex: lets a test pin the site's AI to one provider (localStorage "cortex.ai.provider" = "inferway"). */
+function cortexProviderHeader(baseUrl: string): Record<string, string> {
+  try {
+    const pinned = sameOrigin(baseUrl) ? window.localStorage.getItem("cortex.ai.provider") : null;
+    return pinned === "inferway" ? { "X-Cortex-Provider": pinned } : {};
+  } catch {
+    return {};
+  }
+}
 function sameOrigin(baseUrl: string): boolean {
   try {
     return typeof window !== "undefined" && new URL(baseUrl).origin === window.location.origin;
@@ -27,7 +36,7 @@ export function makeDirectBYOKClient(options: DirectConnection): LLMClient {
     options.signal?.throwIfAborted();
     let res: Response;
     try {
-      res = await fetch(`${baseUrl}${provider === "anthropic" ? "/messages" : "/chat/completions"}`, { method: "POST", redirect: "error", credentials: sameOrigin(baseUrl) ? "same-origin" : "omit", headers: { "Content-Type": "application/json", ...(provider === "anthropic" ? { "x-api-key": options.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } : options.apiKey ? { Authorization: `Bearer ${options.apiKey}` } : {}) }, body: JSON.stringify(body), signal: options.signal });
+      res = await fetch(`${baseUrl}${provider === "anthropic" ? "/messages" : "/chat/completions"}`, { method: "POST", redirect: "error", credentials: sameOrigin(baseUrl) ? "same-origin" : "omit", headers: { "Content-Type": "application/json", ...cortexProviderHeader(baseUrl), ...(provider === "anthropic" ? { "x-api-key": options.apiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } : options.apiKey ? { Authorization: `Bearer ${options.apiKey}` } : {}) }, body: JSON.stringify(body), signal: options.signal });
     } catch (error) {
       if (options.signal?.aborted) throw error;
       if (isOllamaEndpoint(baseUrl)) throw new Error(OLLAMA_ORIGINS_HINT);

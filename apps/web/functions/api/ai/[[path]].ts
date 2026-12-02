@@ -173,7 +173,9 @@ export const onRequest = async (context: Context): Promise<Response> => {
   const gemini = (model: string): Target => ({ url: `${GEMINI_BASE}/chat/completions`, key, model, inferway: false });
   const [main, ...rest] = [...new Set([resolveModel(env), ...FALLBACK_MODELS])].map(gemini);
   const inferway: Target[] = inferwayKey ? [{ url: `${INFERWAY_BASE}/chat/completions`, key: inferwayKey, model: resolveInferwayModel(env), inferway: true }] : [];
-  const targets = key ? [main, ...inferway, ...rest] : inferway;
+  // "X-Cortex-Provider: inferway" (set from the site via localStorage "cortex.ai.provider") tests Inferway alone.
+  const onlyInferway = inferway.length > 0 && request.headers.get("X-Cortex-Provider") === "inferway";
+  const targets = key && !onlyInferway ? [main, ...inferway, ...rest] : inferway;
   let plainBody: string | null = null;
   const callGemini = async (): Promise<Response> => {
     let last: Response | null = null;
