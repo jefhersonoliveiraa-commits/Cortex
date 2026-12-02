@@ -13,6 +13,7 @@ import { Box, Group, Image, Layers } from "@/icons/lucide-compat";
 import { getCompoundClipId, type Clip, type Track, type TransitionType } from "@openreel/core";
 import { computeLaneInfos, type ClipLaneInfo } from "./clip-lane-info";
 import { useProjectStore } from "../../../stores/project-store";
+import { followClipReorder } from "../../../services/cortex/follow-reorder";
 import { ClipMarkerFlags } from "./ClipMarkerFlags";
 import { useUIStore } from "../../../stores/ui-store";
 import { useEditPointStore } from "../../../stores/edit-point-store";
@@ -824,6 +825,11 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
         try {
           const result = await useProjectStore.getState().moveClips(moves, { coalesceKey: dragBatchKey });
           if (!result.success) await restoreClipOrigins(magneticOrigins);
+          else {
+            // Captions and animated phrases go with the footage they were on.
+            const before = new Map(order.map((item) => [item.id, item.id === clip.id ? magneticOrigins.get(clip.id)?.startTime ?? item.startTime : item.startTime]));
+            await followClipReorder(order.map((item, i) => ({ from: before.get(item.id) ?? moves[i].startTime, to: moves[i].startTime, duration: item.duration })));
+          }
         } catch {
           await restoreClipOrigins(magneticOrigins);
         }

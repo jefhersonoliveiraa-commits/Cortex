@@ -110,8 +110,46 @@ function slimSchema(value: unknown): unknown {
   return out;
 }
 
-export function editingToolDefs(provider: "openai" | "anthropic"): unknown[] {
-  return Object.entries(EDIT_TOOL_SCHEMAS).map(([name, fullSchema]) => {
+/**
+ * Córtex: the heavy tool groups (video effects alone are ~28 KB of schema) go only to turns that ask
+ * for them. Every step of a turn resends the tool list, so sending all 55 tools made each chat
+ * request ~200k tokens and burned the free daily quota in a handful of requests. Anything the
+ * request does not clearly place in a group gets every tool, so a vague ask never loses a tool.
+ */
+const TOOL_GROUPS: Record<string, { tools: string[]; terms: RegExp }> = {
+  videoEffects: {
+    tools: ["add_video_effect", "remove_video_effect", "update_video_effect", "toggle_video_effect", "apply_edit_preset"],
+    terms: /efeit|filtr|\bcor\b|\bcores\b|colori|brilh|contrast|satura|nitid|desfoc|desfoq|\bblur|vinhet|granul|grain|preto e branco|\bp&b|sepia|\blook|cinema|cinemat|bonit|visual|\blut\b|temperatura|exposi|sombra|realce|vibran|glow|brilho|nitidez|predefin|preset|effect|filter|color|vintage|retro|\bvhs|glitch|sharpen|vignette/,
+  },
+  audioEffects: {
+    tools: ["add_audio_effect", "update_audio_effect", "remove_audio_effect", "toggle_audio_effect"],
+    terms: /audio|\bsom\b|\bsons\b|\bvoz\b|ruido|chiado|\beco\b|reverb|grave|agudo|equaliz|compress|normaliz|barulho|microfon|abafad|limpa|ganho|\bgain|noise|sound|voice|\beq\b|\bhum\b|zumbido|sibil/,
+  },
+  transitions: {
+    tools: ["get_transition_options", "add_transition", "update_transition", "remove_transition", "apply_edit_preset"],
+    terms: /transi|passagem|dissolv|\bwipe|entre (?:os|as) (?:clipes|cenas|cortes|partes|videos)|emend|junc|crossfade|transition/,
+  },
+  motion: {
+    tools: ["set_clip_transform", "add_keyframe", "remove_keyframe", "set_clip_keyframes"],
+    terms: /zoom|aproxim|afast|posi[cç]|girar|gira\b|rota|escala|tamanho|keyframe|quadro.chave|anima|enquadr|centraliz|\bcrop|recort|reframe|movimento|mexer a imagem|mover a imagem|ken burns|opacidade|transpar|transform|scale|rotate|position/,
+  },
+};
+/** Asks the always-sent tools cover on their own (cuts, captions, text, volume, speed, tracks, export). */
+const CORE_TERMS = /legend|caption|subtit|\bcort|\bcorta|divid|separ|apag|remov|\btira|exclu|delet|\btexto|titulo|frase|volume|\balto\b|\bbaixo\b|\bmudo\b|silenc|velocid|acelera|devagar|rapid|lent|invert|reverse|marcad|marker|faixa|track|clipe|\bclip|export|salv|duraca|encurt|aument|diminu|move|mover|coloca|adiciona|insere|lista|quant|mostra|trim|split|speed|text\b|fade|sumir|aparec/;
+const GROUPED_TOOLS = new Set(Object.values(TOOL_GROUPS).flatMap((group) => group.tools));
+/** Tools whose names a request clearly needs, or null to send them all. */
+export function selectEditingTools(request: string): Set<string> | null {
+  const text = request.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const groups = Object.values(TOOL_GROUPS).filter((group) => group.terms.test(text));
+  if (!groups.length && !CORE_TERMS.test(text)) return null;
+  const names = new Set(Object.keys(EDIT_TOOL_SCHEMAS).filter((name) => !GROUPED_TOOLS.has(name)));
+  for (const group of groups) group.tools.forEach((name) => names.add(name));
+  return names;
+}
+
+export function editingToolDefs(provider: "openai" | "anthropic", request?: string): unknown[] {
+  const only = request ? selectEditingTools(request) : null;
+  return Object.entries(EDIT_TOOL_SCHEMAS).filter(([name]) => !only || only.has(name)).map(([name, fullSchema]) => {
     const schema = slimSchema(fullSchema);
     const description = SPECIAL_DESCRIPTIONS[name] ?? getTool(name)?.description ?? name;
     return provider === "anthropic" ? { name, description, input_schema: schema } : { type: "function", function: { name, description, parameters: schema } };

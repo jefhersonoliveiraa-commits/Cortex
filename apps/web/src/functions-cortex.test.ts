@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { onRequestPost as transcribe, normalizeWhisperOutput } from "../functions/api/transcribe";
-import { onRequest as ai, rewriteModel, resolveModel, withThoughtSignatures } from "../functions/api/ai/[[path]]";
+import { onRequest as ai, rewriteModel, resolveModel, withThoughtSignatures, withoutGeminiExtras } from "../functions/api/ai/[[path]]";
 import { checkAccess } from "../functions-lib/cortex-access";
 
 const SITE = "https://cortex.pages.dev";
@@ -125,6 +125,42 @@ describe("/api/ai", () => {
     const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { GEMINI_API_KEY: "k" }, params: { path: ["chat", "completions"] } });
     expect(JSON.parse(await res.text())).toEqual({ choices: [{ message: { content: "ok" } }] });
     expect(fetchMock.mock.calls[1][1].body).toContain('"model":"gemini-flash-lite-latest"');
+  });
+
+  it("asks Inferway's free Qwen right after the main Gemini model, without Gemini's signatures", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response('{"error":{"code":429,"message":"quota"}}', { status: 429 }))
+      .mockResolvedValueOnce(new Response('{"choices":[{"message":{"content":"qwen"}}]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const body = JSON.stringify({ model: "cortex", messages: [{ role: "assistant", tool_calls: [{ id: "a", function: { name: "x", arguments: "{}" }, extra_content: { google: { thought_signature: "s" } } }] }] });
+    const res = await ai({ request: post("/api/ai/chat/completions", body), env: { GEMINI_API_KEY: "g", INFERWAY_API_KEY: "i-key" }, params: { path: ["chat", "completions"] } });
+    expect(JSON.parse(await res.text())).toEqual({ choices: [{ message: { content: "qwen" } }] });
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(url).toBe("https://api.inferway.ai/v1/chat/completions");
+    expect(init.headers.Authorization).toBe("Bearer i-key");
+    expect(init.body).toContain('"model":"inferway/qwen3.8-27b-uncensored"');
+    expect(init.body).not.toContain("extra_content");
+    // Gemini never sees the Inferway key, and Inferway never sees Google's.
+    expect(fetchMock.mock.calls[0][1].headers.Authorization).toBe("Bearer g");
+  });
+
+  it("moves on to Flash-Lite when Inferway refuses (bad key or empty wallet)", async () => {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 503 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 402 }))
+      .mockResolvedValueOnce(new Response('{"choices":[]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { GEMINI_API_KEY: "g", INFERWAY_API_KEY: "i" }, params: { path: ["chat", "completions"] } });
+    expect(JSON.parse(await res.text())).toEqual({ choices: [] });
+    expect(fetchMock.mock.calls[2][1].body).toContain('"model":"gemini-flash-lite-latest"');
+  });
+
+  it("works with only the Inferway key", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response('{"choices":[]}', { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await (await ai({ request: post("/api/ai/chat/completions", '{"model":"cortex","messages":[]}'), env: { INFERWAY_API_KEY: "i" }, params: { path: ["chat", "completions"] } })).text();
+    expect(fetchMock.mock.calls[0][0]).toBe("https://api.inferway.ai/v1/chat/completions");
+    expect(withoutGeminiExtras('{"messages":[]}')).toBe('{"messages":[]}');
   });
 
   it("explains an overloaded Gemini in Portuguese when every model is busy", async () => {

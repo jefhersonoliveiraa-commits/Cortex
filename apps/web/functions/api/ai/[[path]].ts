@@ -10,12 +10,17 @@
  *   GEMINI_API_KEY      required — free key from https://aistudio.google.com/apikey
  *   GEMINI_MODEL        optional — defaults to "gemini-flash-latest"
  *   CORTEX_ACCESS_CODE  optional — see functions-lib/cortex-access.ts
+ *   INFERWAY_API_KEY    optional — free daily Qwen quota at https://inferway.ai, tried right after the
+ *                       main Gemini model fails (overloaded, out of quota, timed out)
+ *   INFERWAY_MODEL      optional — defaults to "inferway/qwen3.8-27b-uncensored"
  */
 import { checkAccess, corsHeaders, jsonResponse, type CortexEnv } from "../../../functions-lib/cortex-access";
 
 interface Env extends CortexEnv {
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  INFERWAY_API_KEY?: string;
+  INFERWAY_MODEL?: string;
 }
 
 interface Context {
@@ -31,6 +36,10 @@ const DEFAULT_MODEL = "gemini-flash-latest";
 // Gemini 2.5 was shut down on 16/10/2026; these are on the free tier now.
 const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-3.6-flash"];
 const RETRYABLE = new Set([429, 500, 502, 503, 504, 524]);
+const INFERWAY_BASE = "https://api.inferway.ai/v1";
+const DEFAULT_INFERWAY_MODEL = "inferway/qwen3.8-27b-uncensored";
+/** Inferway also answers 401/402/403 when its key is wrong or the free quota needs the (empty) wallet: move on. */
+const INFERWAY_SKIP = new Set([401, 402, 403, 404, 408, 413, 422]);
 /** The main model may think for a while; a fallback only gets a shorter try so the whole reply stays bounded. */
 const FALLBACK_TIMEOUT_MS = 60_000;
 const PUBLIC_MODEL = "cortex";
@@ -42,6 +51,23 @@ const KEEP_ALIVE_MS = 8_000;
 export function resolveModel(env: Env): string {
   const configured = env.GEMINI_MODEL?.trim();
   return configured && /^[\w.-]+$/.test(configured) ? configured : DEFAULT_MODEL;
+}
+
+export function resolveInferwayModel(env: Env): string {
+  const configured = env.INFERWAY_MODEL?.trim();
+  return configured && /^[\w./-]+$/.test(configured) ? configured : DEFAULT_INFERWAY_MODEL;
+}
+
+/** Gemini's thought signatures ride on tool calls; other providers get the plain OpenAI shape. */
+export function withoutGeminiExtras(body: string): string {
+  if (!body.includes('"extra_content"')) return body;
+  try {
+    const parsed = JSON.parse(body) as { messages?: Array<{ tool_calls?: Array<Record<string, unknown>> }> };
+    for (const message of parsed.messages ?? []) for (const call of message.tool_calls ?? []) delete call.extra_content;
+    return JSON.stringify(parsed);
+  } catch {
+    return body;
+  }
 }
 
 /**
@@ -121,8 +147,9 @@ export const onRequest = async (context: Context): Promise<Response> => {
     return jsonResponse({ error: "not_found" }, 404, request);
   }
 
-  const key = env.GEMINI_API_KEY?.trim();
-  if (!key) {
+  const key = env.GEMINI_API_KEY?.trim() ?? "";
+  const inferwayKey = env.INFERWAY_API_KEY?.trim() ?? "";
+  if (!key && !inferwayKey) {
     return jsonResponse(
       {
         error: { message: "GEMINI_API_KEY não foi configurada no Cloudflare." },
@@ -140,18 +167,27 @@ export const onRequest = async (context: Context): Promise<Response> => {
   const outgoing = withThoughtSignatures(withLightReasoning(body));
   // Córtex: the free Gemini models get "high demand" (503) and per-model quota (429) spikes. Try the
   // configured model, then lighter siblings, with a short pause, before giving up.
-  const models = [...new Set([resolveModel(env), ...FALLBACK_MODELS])];
+  // Córtex: after the main Gemini model, Inferway's free Qwen (when its key is set) answers before the
+  // weaker Gemini Flash-Lite.
+  type Target = { url: string; key: string; model: string; inferway: boolean };
+  const gemini = (model: string): Target => ({ url: `${GEMINI_BASE}/chat/completions`, key, model, inferway: false });
+  const [main, ...rest] = [...new Set([resolveModel(env), ...FALLBACK_MODELS])].map(gemini);
+  const inferway: Target[] = inferwayKey ? [{ url: `${INFERWAY_BASE}/chat/completions`, key: inferwayKey, model: resolveInferwayModel(env), inferway: true }] : [];
+  const targets = key ? [main, ...inferway, ...rest] : inferway;
+  let plainBody: string | null = null;
   const callGemini = async (): Promise<Response> => {
     let last: Response | null = null;
-    for (let attempt = 0; attempt < models.length; attempt++) {
-      if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
-      const lastTry = attempt === models.length - 1;
+    for (let attempt = 0; attempt < targets.length; attempt++) {
+      if (attempt > 0 && !targets[attempt].inferway) await new Promise((resolve) => setTimeout(resolve, 800 * attempt));
+      const target = targets[attempt];
+      const lastTry = attempt === targets.length - 1;
       let response: Response;
       try {
-        response = await fetch(`${GEMINI_BASE}/chat/completions`, {
+        const sent = target.inferway ? (plainBody ??= withoutGeminiExtras(outgoing)) : outgoing;
+        response = await fetch(target.url, {
           method: "POST",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-          body: rewriteModel(outgoing, models[attempt]),
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${target.key}` },
+          body: rewriteModel(sent, target.model),
           signal: AbortSignal.timeout(attempt === 0 ? TIMEOUT_MS : FALLBACK_TIMEOUT_MS),
         });
       } catch (error) {
@@ -160,9 +196,10 @@ export const onRequest = async (context: Context): Promise<Response> => {
         continue;
       }
       // 404: that model id is not served (renamed or retired) — try the next one.
-      if (response.ok || !(RETRYABLE.has(response.status) || (response.status === 404 && !lastTry))) return response;
+      const skip = RETRYABLE.has(response.status) || response.status === 404 || (target.inferway && INFERWAY_SKIP.has(response.status));
+      if (response.ok || !skip || lastTry) return response;
       last = response;
-      if (attempt < models.length - 1) await response.body?.cancel().catch(() => undefined);
+      await response.body?.cancel().catch(() => undefined);
     }
     return last!;
   };

@@ -293,7 +293,11 @@ export const useChatStore = create<ChatState>((set, get) => ({
       set({ status: "error", error: error instanceof Error ? error.message : "Invalid connection settings", abortController: null });
       return;
     }
-    const tools = editingToolDefs(provider === "anthropic" ? "anthropic" : "openai");
+    // Córtex: send only the tool groups this request needs (see selectEditingTools). A short
+    // follow-up ("sim", "de novo") keeps the previous request's groups.
+    const userTexts = get().conversation.flatMap((m) => (m.role === "user" && "content" in m && typeof m.content === "string" ? [m.content] : []));
+    const toolRequest = trimmed.split(/\s+/).length <= 4 && userTexts.length > 1 ? `${userTexts[userTexts.length - 2]} ${trimmed}` : trimmed;
+    const tools = editingToolDefs(provider === "anthropic" ? "anthropic" : "openai", toolRequest);
     const autoConfirm = useSettingsStore.getState().agentAutoConfirm;
     const dryRun = useSettingsStore.getState().agentDryRun;
 

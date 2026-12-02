@@ -27,6 +27,7 @@ Só o **áudio** sai do aparelho (em pedaços de 1 minuto). O vídeo nunca é en
    - `GEMINI_API_KEY` (secret): a chave do passo 1.
    - `CORTEX_ACCESS_CODE` (secret, opcional): uma senha qualquer. Se usar, abra uma vez no celular `https://SEU-SITE/api/acesso?codigo=SUA-SENHA`.
    - `GEMINI_MODEL` (opcional): troca o modelo sem mexer no código. Padrão `gemini-flash-latest`.
+   - `INFERWAY_API_KEY` (secret, opcional): chave do [Inferway](https://inferway.ai). O Qwen grátis (1,5 milhão de tokens por dia) entra quando o Gemini principal falha, antes do Flash-Lite. Não coloque saldo na carteira do Inferway.
    - `CORTEX_LOGIN_USER` e `CORTEX_LOGIN_PASSWORD` (secrets): ligam a tela de login. Sem os dois, o site fica aberto.
      O acesso fica salvo no aparelho por 6 meses; trocar a senha desconecta todo mundo. Para sair: `/sair`.
 6. Rode o deploy de novo para as variáveis valerem.
