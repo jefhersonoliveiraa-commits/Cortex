@@ -57,7 +57,7 @@ describe("Text library preservation", () => {
     expect(view.getAllByRole("button", { name: /^Saved style \d+$/ }).length).toBeLessThan(stored.length);
     expect(view.getByRole("button", { name: "Saved style 60" })).toBeTruthy();
     fireEvent.click(view.getByRole("button", { name: "Save selected text style" }));
-    expect(view.getByRole("button", { name: "New Title" })).toBeTruthy();
+    expect(view.getByRole("button", { name: "Novo título" })).toBeTruthy();
     const saved = JSON.parse(localStorage.getItem(storageKey)!);
     expect(saved).toHaveLength(62);
     expect(saved.slice(0, 61)).toEqual(stored);
@@ -89,7 +89,7 @@ describe("Text library preservation", () => {
 
     const reloaded = render(panel());
     useProjectStore.getState().actionHistory.clear();
-    fireEvent.click(reloaded.getByRole("button", { name: "New Title" }));
+    fireEvent.click(reloaded.getByRole("button", { name: "Novo título" }));
     await waitFor(() => expect(useProjectStore.getState().getAllTextClips()).toHaveLength(2));
     const inserted = useProjectStore.getState().getAllTextClips().find((clip) => clip.id !== original.id)!;
     expect(inserted.style).toEqual(expected);

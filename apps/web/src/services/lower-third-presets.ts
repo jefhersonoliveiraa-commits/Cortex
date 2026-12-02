@@ -9,16 +9,16 @@ export const LOWER_THIRD_PRESETS = [
   {
     id: "simple",
     name: "Simple lower third",
-    text: "Your Name",
-    subtitle: "Title, Company",
+    text: "Seu nome",
+    subtitle: "Cargo, Empresa",
     style: { fontSize: 32, fontWeight: 700, color: "#ffffff", strokeWidth: 0 },
     subtitleStyle: { fontSize: 22, fontWeight: 400, color: "#c4c6cc", strokeWidth: 0 },
   },
   {
     id: "label",
     name: "Label lower third",
-    text: "YOUR NAME",
-    subtitle: "Title, Company",
+    text: "SEU NOME",
+    subtitle: "Cargo, Empresa",
     style: {
       fontSize: 32,
       fontWeight: 700,

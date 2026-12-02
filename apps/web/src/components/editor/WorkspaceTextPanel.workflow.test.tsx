@@ -29,7 +29,7 @@ describe("authored title insertion", () => {
     fireEvent.click(view.getByRole("button", { name }));
     await waitFor(() => expect(useProjectStore.getState().getAllTextClips()).toHaveLength(1));
     const clip = useProjectStore.getState().getAllTextClips()[0];
-    expect(clip).toMatchObject({ text: name === "Breaking" ? "BREAKING" : name, startTime: 2, duration: 5,
+    expect(clip).toMatchObject({ text: name === "Breaking" ? "URGENTE" : "Capítulo um", startTime: 2, duration: 5,
       style: { fontFamily: family, fontWeight: weight, color, strokeWidth: 0 } });
     if (name === "Breaking") expect(clip.style.backgroundColor).toBe("#f5d547");
     expect(useUIStore.getState().selectedItems).toContainEqual({ type: "text-clip", id: clip.id, trackId: clip.trackId });

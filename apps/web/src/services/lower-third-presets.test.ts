@@ -34,8 +34,8 @@ describe("lower-third presets", () => {
       ({ id }) => result.textClips!.find((clip) => clip.id === id)!,
     );
     expect(lines.map((clip) => clip.text)).toEqual([
-      "Your Name",
-      "Title, Company",
+      "Seu nome",
+      "Cargo, Empresa",
     ]);
     expect(
       new Set([existing.trackId, ...lines.map((clip) => clip.trackId)]).size,
@@ -86,8 +86,8 @@ describe("lower-third presets", () => {
       ({ id }) => project.textClips!.find((clip) => clip.id === id)!,
     );
     expect(lines.map((clip) => clip.text)).toEqual([
-      "YOUR NAME",
-      "Title, Company",
+      "SEU NOME",
+      "Cargo, Empresa",
     ]);
     expect(lines[0].style.backgroundColor).toBe("#2bd49a");
     expect(lines[1].style.backgroundColor).toBe("#ffffff");

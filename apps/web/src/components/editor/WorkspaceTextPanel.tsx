@@ -39,7 +39,7 @@ type TitlePreset = { name: string; text: string; style: Partial<TextStyle> };
 const referenceTitles: TitlePreset[] = [
   {
     name: "Bold Title",
-    text: "Your Title",
+    text: "Seu título",
     style: {
       fontSize: 96,
       fontWeight: 800,
@@ -50,7 +50,7 @@ const referenceTitles: TitlePreset[] = [
   },
   {
     name: "Chapter One",
-    text: "Chapter One",
+    text: "Capítulo um",
     style: {
       fontFamily: "Fraunces",
       fontSize: 88,
@@ -61,7 +61,7 @@ const referenceTitles: TitlePreset[] = [
   },
   {
     name: "Minimal",
-    text: "MINIMAL",
+    text: "MINIMALISTA",
     style: {
       fontSize: 56,
       fontWeight: 600,
@@ -72,7 +72,7 @@ const referenceTitles: TitlePreset[] = [
   },
   {
     name: "Breaking",
-    text: "BREAKING",
+    text: "URGENTE",
     style: {
       fontFamily: "Space Grotesk",
       fontSize: 72,
@@ -166,7 +166,7 @@ export function WorkspaceTextPanel({
                 className="workspace-add-text"
                 aria-label="Add plain text"
                 onClick={() => {
-                  void add("New Title", defaultStyle);
+                  void add("Novo título", defaultStyle);
                 }}
               >
                 <span className="workspace-add-text-icon" aria-hidden="true">T</span>
