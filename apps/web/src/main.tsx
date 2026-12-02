@@ -10,7 +10,7 @@ import { installRawWorker } from "./services/raw-worker-client";
 import { startRawThumbnailSync } from "./services/raw-thumbnails";
 import { compositionIdFromHash } from "./services/linked-comp-protocol";
 import { segmentWorkerFromHash } from "./services/export-queue/segment-worker-protocol";
-import { installTranslator } from "./i18n/translator";
+import { installTranslator, loadFullDictionary } from "./i18n/translator";
 import { requestPersistentStorage } from "./services/cortex/persistent-storage";
 import { CrashRecovery } from "./components/CrashRecovery";
 
@@ -131,6 +131,9 @@ async function renderApplication(): Promise<void> {
     }
   }
 
+  // Córtex: the complementary dictionary started loading with installTranslator; wait for it (at most 2.5 s)
+  // so the first screen is already in Portuguese.
+  await Promise.race([loadFullDictionary(), new Promise((resolve) => setTimeout(resolve, 2500))]);
   performance.mark("openreel:first-render");
   ReactDOM.createRoot(root).render(
     <React.StrictMode>
