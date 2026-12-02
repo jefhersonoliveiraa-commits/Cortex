@@ -16,6 +16,7 @@ import { useEditorWorkspaceStore } from "../../stores/editor-workspace-store";
 import { useRouter } from "../../hooks/use-router";
 import { toast } from "../../stores/notification-store";
 import { placeFootageOnTimeline } from "../../services/cortex/place-footage";
+import { CloudProjects } from "./CloudProjects";
 import "./mobile-project-home.css";
 
 const TemplateGallery = lazy(() => import("./TemplateGallery").then(m => ({ default: m.TemplateGallery })));
@@ -218,6 +219,7 @@ export function MobileProjectHome({ initialTab }: { initialTab?: "templates" | "
             <Button variant="ghost" disabled={opening !== null} className="is-ai" onClick={() => void openEditor("ai")}><span><MobileHomeIcon name="ai"/></span><strong>AI edit</strong><small>Describe it, we cut it</small></Button>
             <Button variant="ghost" onClick={() => setTab("templates")}><span><MobileHomeIcon name="templates"/></span><strong>Templates</strong><small>Swap in your clips</small></Button>
           </div>
+          <CloudProjects variant="mobile"/>
           <section className="mobile-project-drafts" aria-label="Drafts">
             <div className="mobile-project-section-title"><h2>Drafts</h2><Button variant="ghost" onClick={() => setShowAll(!showAll)}>{showAll ? "Show less" : "See all"}</Button></div>
             {loading ? <p role="status">Loading drafts…</p> : loadError ? <div role="alert"><p>Drafts could not be loaded.</p><Button variant="ghost" onClick={() => { setLoading(true); setLoadAttempt(value => value + 1); }}>Retry</Button></div> : !visible.length ? <p className="mobile-project-empty">{query ? "No projects match your search." : "Your saved projects will appear here."}</p> : <div className="mobile-project-grid">

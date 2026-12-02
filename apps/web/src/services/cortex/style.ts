@@ -108,6 +108,9 @@ export function loadStyle(): CortexStyle {
 export function saveStyle(style: CortexStyle): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(normalizeStyle(style)));
+    // Córtex sync: the same "Meu estilo" on every device (services/cortex/sync/cloud-sync.ts).
+    localStorage.setItem("cortex-style-updated", String(Date.now()));
+    window.dispatchEvent(new Event("cortex-style-saved"));
   } catch {
     // Storage blocked (private mode): the style simply lasts for this visit.
   }

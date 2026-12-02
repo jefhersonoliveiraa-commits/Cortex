@@ -14,3 +14,15 @@ binding = "AI"
 #   GEMINI_API_KEY      (required for the chat / automatic edit)
 #   GEMINI_MODEL        (optional, default "gemini-flash-latest")
 #   CORTEX_ACCESS_CODE  (optional, protects the free quota; open the site once with ?codigo=XXXX)
+
+# Córtex: cross-device sync (edits, Meu estilo, AI conversations, which Drive file holds each video).
+# Free plan, no card. Tables are created on first use (functions-lib/cortex-sync.ts).
+[[d1_databases]]
+binding = "DB"
+database_name = "cortex-sync"
+database_id = "bd5e122f-3a17-49bf-bef1-4996f16e493e"
+
+# Google Drive (videos go straight from the browser to a "Córtex" folder in her Drive) needs two
+# secrets in Cloudflare → Pages → cortex → Settings → Variables and Secrets:
+#   GOOGLE_CLIENT_ID      OAuth client of type "Web application"
+#   GOOGLE_CLIENT_SECRET  its secret

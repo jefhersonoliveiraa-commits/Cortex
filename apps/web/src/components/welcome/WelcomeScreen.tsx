@@ -47,6 +47,10 @@ const TemplateGallery = lazy(() =>
     default: module.TemplateGallery,
   })),
 );
+// Córtex: projects started on another device (cloud sync); its own chunk, off the startup path.
+const CloudProjects = lazy(() =>
+  import("./CloudProjects").then((module) => ({ default: module.CloudProjects })),
+);
 const RecentProjects = lazy(() =>
   import("./RecentProjects").then((module) => ({
     default: module.RecentProjects,
@@ -417,6 +421,12 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ initialTab }) => {
               })}
             </div>
 
+            {/* Also on a first visit: a new computer is exactly where she continues a phone edit. */}
+            <div className="mx-auto mb-4 w-full max-w-md">
+              <Suspense fallback={null}>
+                <CloudProjects variant="desktop" />
+              </Suspense>
+            </div>
             {creating && (
               <p role="status" className="mb-4 text-center text-xs text-fg-3">
                 Saving current work and creating project...

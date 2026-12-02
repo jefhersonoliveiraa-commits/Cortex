@@ -517,6 +517,25 @@ export class AutoSaveManager {
     });
   }
 
+  /** Córtex sync: the newest saved snapshot of a project (any slot), as stored. */
+  async latestSnapshot(projectId: string): Promise<{ id: string; data: string; timestamp: number; name: string } | null> {
+    const saves = await this.checkForRecovery(projectId);
+    const newest = saves.filter((save) => save.projectId === projectId).sort((a, b) => b.timestamp - a.timestamp)[0];
+    if (!newest) return null;
+    const record = await this.getRecord(newest.id);
+    return record ? { id: record.id, data: record.data, timestamp: record.timestamp, name: record.projectName } : null;
+  }
+
+  /**
+   * Córtex sync: store a project that came from another device as its newest snapshot, without
+   * touching the pending edits of whatever project is open here. Returns the snapshot id.
+   */
+  async storeSnapshot(project: Project): Promise<string> {
+    const slot = this.currentSlot;
+    await this.save(project, serializeProjectForAutoSave(project));
+    return `${project.id}-slot-${slot}`;
+  }
+
   async forceSave(project: Project): Promise<void> {
     this.pendingProject = project;
     this.isDirty = true;
