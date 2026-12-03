@@ -348,7 +348,7 @@ async function pushChat(projectId: string): Promise<void> {
 async function pullChat(projectId: string): Promise<void> {
   try {
     const { status, body } = await api<{ value?: unknown }>(`/api/sync/kv/${encodeURIComponent(`chat:${projectId}`)}`);
-    if (status !== 200 || !Array.isArray(body.value)) return;
+    if (status !== 200 || !Array.isArray(body.value)) return; // nothing saved for this project yet
     const store = useChatHistoryStore.getState();
     for (const remote of body.value as Array<Parameters<typeof store.saveConversation>[0]>) {
       if (!remote || typeof remote !== "object" || remote.projectId !== projectId || !Array.isArray(remote.messages)) continue;
@@ -381,8 +381,10 @@ async function pushStyle(): Promise<void> {
 async function pullStyle(): Promise<void> {
   try {
     const { status, body } = await api<{ value?: unknown; updatedAt?: number }>("/api/sync/kv/style");
-    if (status !== 200 || !body.value || !body.updatedAt) {
-      if (status === 404 && localStorage.getItem(STYLE_KEY)) void pushStyle();
+    if (status !== 200) return;
+    if (!body.value || !body.updatedAt) {
+      // The cloud has no style yet: this device's becomes the shared one.
+      if (localStorage.getItem(STYLE_KEY)) void pushStyle();
       return;
     }
     if (body.updatedAt > styleTime()) {

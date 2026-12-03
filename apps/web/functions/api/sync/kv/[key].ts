@@ -1,6 +1,6 @@
 /**
  * Córtex: /api/sync/kv/:key — small shared values ("Meu estilo", the AI conversations of a project).
- *   GET  { value, updatedAt } or 404
+ *   GET  { value, updatedAt } (value null when nothing was saved yet)
  *   PUT  { value, updatedAt }; the newest write wins
  */
 import { handle, json, param, readJson, ready, SyncError, type SyncContext } from "../../../../functions-lib/cortex-sync";
@@ -17,7 +17,8 @@ export const onRequestGet = ({ env, params }: Ctx): Promise<Response> =>
     const key = validKey(param(params.key));
     const db = await ready(env);
     const row = await db.prepare("SELECT value, updated_at FROM kv WHERE key = ?").bind(key).first<{ value: string; updated_at: number }>();
-    if (!row) return json({ value: null, updatedAt: 0 }, 404);
+    // Nothing saved yet is a normal answer, not an error (a 404 showed up red in the console).
+    if (!row) return json({ value: null, updatedAt: 0 });
     return json({ value: JSON.parse(row.value), updatedAt: row.updated_at });
   });
 
