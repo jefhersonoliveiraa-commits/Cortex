@@ -55,11 +55,16 @@ export const DEFAULT_CORTEX_STYLE: CortexStyle = {
   notes: "",
 };
 
-/** Longest silence kept between words, and how much breath is left at each cut (seconds). */
-export const PACE_SETTINGS: Record<CortexPace, { maxPause: number; breath: number }> = {
-  calmo: { maxPause: 0.8, breath: 0.25 },
-  normal: { maxPause: 0.5, breath: 0.16 },
-  rapido: { maxPause: 0.3, breath: 0.08 },
+/**
+ * Longest silence kept between words, how much breath is left at each cut, and how much is kept
+ * after the last word before a cut (seconds). The tail is longer than the breath: a word fades
+ * out instead of stopping, and the transcription marks its end early, so a short tail clipped the
+ * last syllable and the cut felt like it came before she finished the sentence.
+ */
+export const PACE_SETTINGS: Record<CortexPace, { maxPause: number; breath: number; tail: number }> = {
+  calmo: { maxPause: 0.8, breath: 0.25, tail: 0.3 },
+  normal: { maxPause: 0.5, breath: 0.16, tail: 0.22 },
+  rapido: { maxPause: 0.3, breath: 0.08, tail: 0.15 },
 };
 
 const STORAGE_KEY = "cortex-style";

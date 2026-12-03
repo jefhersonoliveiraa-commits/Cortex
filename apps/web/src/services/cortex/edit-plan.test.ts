@@ -31,6 +31,9 @@ describe("filler words", () => {
   it("flags hesitations but keeps real words", () => {
     for (const word of ["éé", "ééé,", "ahn", "hum", "hmm", "Hãã"]) expect(isFiller(word)).toBe(true);
     for (const word of ["é", "tipo", "né", "então", "humano", "ah!"]) expect(isFiller(word)).toBe(word === "ah!");
+    // "um" is the article: cutting it chopped her sentences in the middle.
+    for (const word of ["um", "Um", "uma"]) expect(isFiller(word)).toBe(false);
+    expect(isFiller("ummm")).toBe(true);
   });
 });
 
@@ -39,7 +42,7 @@ describe("pauses", () => {
     const words = speak("oi gente tudo bem", 0, { 1: 2 });
     const cuts = pauseCuts(words, style);
     expect(cuts).toHaveLength(1);
-    expect(cuts[0].start).toBeCloseTo(words[1].end + 0.08, 5);
+    expect(cuts[0].start).toBeCloseTo(words[1].end + 0.22, 5);
     expect(cuts[0].end).toBeCloseTo(words[2].start - 0.08, 5);
   });
 

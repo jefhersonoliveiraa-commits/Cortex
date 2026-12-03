@@ -125,6 +125,40 @@ describe("runTurn", () => {
     expect(result.committed).toBe(true);
   });
 
+  it("asks once for a shorter reply when an atomic turn is cut off", async () => {
+    const host = new HeadlessHost(makeProjectWithClip());
+    const seen: LoopMessage[][] = [];
+    const replies: LLMResponse[] = [
+      { text: "", stopReason: "max_tokens", toolUses: [] },
+      { text: "Encontrei 2 cortes secos.", stopReason: "end_turn", toolUses: [] },
+    ];
+    const llm: LLMClient = { complete: async (input) => { seen.push([...input.messages]); return replies.shift()!; } };
+    const result = await runTurn({ host, llm, tools, messages: userMsg("find abrupt cuts"), atomic: true });
+    expect(result.text).toBe("Encontrei 2 cortes secos.");
+    expect(result.committed).toBe(true);
+    expect(seen[1].at(-1)).toMatchObject({ role: "user", content: expect.stringContaining("cut off") });
+    expect(result.messages.some((m) => m.role === "user" && m.content.includes("cut off"))).toBe(false);
+  });
+
+  it("gives up an atomic turn cut off twice", async () => {
+    const host = new HeadlessHost(makeProjectWithClip());
+    const events: AgentEvent[] = [];
+    const result = await runTurn({
+      host,
+      llm: new MockLLMClient([
+        { text: "", stopReason: "max_tokens", toolUses: [] },
+        { text: "", stopReason: "max_tokens", toolUses: [] },
+      ]),
+      tools,
+      messages: userMsg("edit"),
+      atomic: true,
+      onEvent: (event) => events.push(event),
+    });
+    expect(result.stoppedReason).toBe("error");
+    expect(result.committed).toBe(false);
+    expect(JSON.stringify(events)).toMatch(/truncated/);
+  });
+
   it("gates destructive tools and honors rejection", async () => {
     const host = new HeadlessHost(makeProjectWithClip());
     const script: LLMResponse[] = [

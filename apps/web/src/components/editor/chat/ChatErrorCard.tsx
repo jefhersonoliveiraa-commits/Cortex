@@ -129,6 +129,25 @@ function formatChatError(rawError: string): ChatErrorPresentation {
     };
   }
 
+  // Córtex: the agent loop's own failures are in English; she only reads Portuguese.
+  if (/response was truncated|token budget reached/.test(searchable)) {
+    return {
+      title: "A resposta da IA ficou longa demais",
+      message:
+        "A IA tentou responder tudo de uma vez e foi cortada no meio, então nada foi alterado. Peça uma parte do vídeo por vez (ex.: \"confere os cortes dos primeiros 5 minutos\").",
+      action: null,
+      details: raw,
+    };
+  }
+  if (/pending changes were discarded/.test(searchable)) {
+    return {
+      title: "A IA não conseguiu terminar",
+      message: "Uma das edições da IA deu erro e ela não conseguiu corrigir, então nada foi alterado no vídeo. Tente de novo, pedindo uma coisa de cada vez.",
+      action: null,
+      details: raw,
+    };
+  }
+
   return {
     title: "A IA não conseguiu terminar",
     message: upstream ?? raw,

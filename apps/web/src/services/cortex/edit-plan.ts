@@ -56,9 +56,10 @@ const EPS = 1e-6;
 
 /**
  * Words she says while thinking, not content. "é" alone and "tipo"/"né" are real Portuguese
- * words in most sentences, so only unambiguous hesitations are listed.
+ * words in most sentences, so only unambiguous hesitations are listed. "um" alone is the article
+ * ("um vídeo"), so cutting it chopped sentences in the middle: only a drawn-out "umm" is a filler.
  */
-const FILLER = /^(?:é{2,}|e{2,}h*|ah+n*|an+h+|hã+|hu+m+|hm+|uh+m*|um+|eh+)$/iu;
+const FILLER = /^(?:é{2,}|e{2,}h*|ah+n*|an+h+|hã+|hu+m+|hm+|uh+m*|umm+|eh+)$/iu;
 
 export function isFiller(word: string): boolean {
   return FILLER.test(word.toLowerCase().replace(/[^\p{L}]/gu, ""));
@@ -131,18 +132,18 @@ export function buildSegments(words: readonly TimedWord[], maxWords = 14): Segme
 
 /** Pauses longer than the pace allows, leaving a little breath on each side. */
 export function pauseCuts(words: readonly TimedWord[], style: CortexStyle, bounds?: Range): Range[] {
-  const { maxPause, breath } = PACE_SETTINGS[style.pace];
+  const { maxPause, breath, tail } = PACE_SETTINGS[style.pace];
   const cuts: Range[] = [];
   const half = breath / 2;
   if (bounds && words.length) {
     // Dead air before the first word and after the last one.
     if (words[0].start - bounds.start > maxPause) cuts.push({ start: bounds.start, end: words[0].start - half });
     const last = words[words.length - 1];
-    if (bounds.end - last.end > maxPause) cuts.push({ start: last.end + half, end: bounds.end });
+    if (bounds.end - last.end > maxPause) cuts.push({ start: last.end + tail, end: bounds.end });
   }
   for (let i = 0; i + 1 < words.length; i += 1) {
     const gap = words[i + 1].start - words[i].end;
-    if (gap > maxPause) cuts.push({ start: words[i].end + half, end: words[i + 1].start - half });
+    if (gap > maxPause && gap - tail - half > 0.05) cuts.push({ start: words[i].end + tail, end: words[i + 1].start - half });
   }
   return cuts;
 }
