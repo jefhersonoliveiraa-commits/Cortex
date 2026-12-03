@@ -123,6 +123,9 @@ describe("cloud sync API", () => {
     await write({ pace: "calmo" }, 100);
     const res = (await (await getKv({ request: req("/api/sync/kv/style"), env, params: { key: "style" } })).json()) as { value: unknown };
     expect(res.value).toEqual({ pace: "rapido" });
+    const empty = await getKv({ request: req("/api/sync/kv/chat:p9"), env, params: { key: "chat:p9" } });
+    expect(empty.status).toBe(200);
+    expect(await empty.json()).toEqual({ value: null, updatedAt: 0 });
     expect((await putKv({ request: req("/api/sync/kv/other", "PUT", { value: 1, updatedAt: 1 }), env, params: { key: "other" } })).status).toBe(400);
   });
 

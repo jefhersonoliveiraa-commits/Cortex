@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { AutoEditCard } from "./AutoEditCard";
 import { useAutoEditStore } from "../../stores/auto-edit-store";
+import { useDryCutsStore } from "../../stores/dry-cuts-store";
 import { useProjectStore } from "../../stores/project-store";
 import { DEFAULT_CORTEX_STYLE } from "../../services/cortex/style";
 
@@ -9,6 +10,7 @@ beforeEach(() => {
   localStorage.clear();
   useProjectStore.getState().createNewProject("Teste");
   useAutoEditStore.setState({ status: "idle", progress: null, report: null, error: null, style: { ...DEFAULT_CORTEX_STYLE } });
+  useDryCutsStore.setState({ status: "idle", progress: null, report: null, error: null, projectId: null });
 });
 
 describe("AutoEditCard", () => {
@@ -52,5 +54,22 @@ describe("AutoEditCard", () => {
     useAutoEditStore.setState({ status: "error", error: "Importe o vídeo bruto primeiro (botão + ou Novo projeto)." });
     render(<AutoEditCard />);
     expect(screen.getByRole("alert")).toHaveTextContent("Importe o vídeo bruto");
+  });
+  it("fixes dry cuts from one button and offers Desfazer", () => {
+    const start = vi.fn().mockResolvedValue(undefined);
+    useDryCutsStore.setState({ start });
+    const { rerender } = render(<AutoEditCard />);
+    fireEvent.click(screen.getByRole("button", { name: "Consertar cortes secos" }));
+    expect(start).toHaveBeenCalledOnce();
+
+    useDryCutsStore.setState({ status: "done", report: { fixes: new Array(46).fill({}), addedSeconds: 7.15, skipped: [] } });
+    rerender(<AutoEditCard />);
+    expect(screen.getByText(/46 cortes secos consertados\. O vídeo ficou 7,2 s mais longo\./)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Desfazer" })).toBeInTheDocument();
+
+    useDryCutsStore.setState({ report: { fixes: [], addedSeconds: 0, skipped: [] } });
+    rerender(<AutoEditCard />);
+    expect(screen.getByText(/Nenhum corte seco encontrado/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Desfazer" })).toBeNull();
   });
 });

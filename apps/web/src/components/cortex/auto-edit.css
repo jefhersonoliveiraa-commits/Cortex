@@ -163,3 +163,14 @@
 .cortex-auto-cuts small { font-size: 12px; color: #a1a4ac; }
 .cortex-auto-cuts li > button { flex-shrink: 0; min-height: 44px; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .cortex-auto-cuts > summary::after { transition: none; } }
+
+/* "Consertar cortes secos" */
+.cortex-auto .cortex-dry {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+.cortex-auto .cortex-dry .cortex-auto-secondary { width: 100%; }

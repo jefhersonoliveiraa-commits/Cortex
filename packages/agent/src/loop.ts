@@ -53,6 +53,10 @@ export interface RunTurnResult {
 
 const isReadOnly = (name: string): boolean => getTool(name)?.readOnly ?? false;
 
+/** Sent once when an atomic turn's reply hit the output limit. */
+export const TRUNCATION_NUDGE =
+  "Your previous reply was cut off at the output limit. Answer again more briefly: keep any text short and make fewer, smaller tool calls per step.";
+
 const DATA_URL_PREFIX = /^data:([^;,]+)?(?:;[^,]*)?,/;
 
 function stripDataUrlPrefix(dataUrl: string): {
@@ -149,10 +153,20 @@ export async function runTurn(input: RunTurnInput): Promise<RunTurnResult> {
           usage,
         };
       }
-      const response = await llm.complete({ system, messages, tools });
+      let response = await llm.complete({ system, messages, tools });
       checkCancelled();
+      if (input.atomic && response.stopReason === "max_tokens") {
+        // A cut-off reply can hold half a tool call. Ask once more for a shorter answer (the nudge is
+        // not kept in the transcript) before giving up on the turn.
+        if (response.usage) {
+          usage.inputTokens += response.usage.inputTokens;
+          usage.outputTokens += response.usage.outputTokens;
+        }
+        response = await llm.complete({ system, messages: [...messages, { role: "user", content: TRUNCATION_NUDGE }], tools });
+        checkCancelled();
+        if (response.stopReason === "max_tokens") throw new Error("The model response was truncated; pending changes were discarded.");
+      }
       lastText = response.text;
-      if (input.atomic && response.stopReason === "max_tokens") throw new Error("The model response was truncated; pending changes were discarded.");
       if (response.usage) {
         usage.inputTokens += response.usage.inputTokens;
         usage.outputTokens += response.usage.outputTokens;

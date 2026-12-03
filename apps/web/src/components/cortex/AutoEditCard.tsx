@@ -4,8 +4,9 @@
  */
 import { useId, useState, type ReactNode } from "react";
 import { Button, Progress, Switch, Textarea, ToggleGroup, ToggleGroupItem } from "@openreel/ui";
-import { Check, ChevronDown, Loader2, Scissors, Undo2 } from "lucide-react";
+import { AudioLines, Check, ChevronDown, Loader2, Scissors, Undo2 } from "lucide-react";
 import { useAutoEditStore } from "../../stores/auto-edit-store";
+import { useDryCutsStore } from "../../stores/dry-cuts-store";
 import { useProjectStore } from "../../stores/project-store";
 import type { AutoEditStage } from "../../services/cortex/auto-edit";
 import type { CortexCaptionLook, CortexPace, CortexPhraseAmount, CortexStyle } from "../../services/cortex/style";
@@ -72,6 +73,7 @@ export function AutoEditCard({ onReview }: { onReview?: () => void }) {
             Corta pausas, “éé” e takes repetidos, coloca legenda, zoom e frases animadas nos momentos fortes. Dá para desfazer com um toque.
           </p>
           {status === "error" && <ErrorView />}
+          <DryCutsTool disabled={!hasOpenProject} />
           {status === "idle" && lastCuts !== null && (
             <Button variant="ghost" className="cortex-auto-style-toggle" onClick={() => useAutoEditStore.getState().showReport()}>
               Ver o resumo da última edição{lastCuts > 0 ? ` (${lastCuts} cortes da IA)` : ""}
@@ -93,6 +95,61 @@ export function AutoEditCard({ onReview }: { onReview?: () => void }) {
         </>
       )}
     </section>
+  );
+}
+
+/** "Consertar cortes secos": gives back the bit of voice a cut chopped, as one undoable step. */
+function DryCutsTool({ disabled }: { disabled: boolean }) {
+  const status = useDryCutsStore((s) => s.status);
+  const progress = useDryCutsStore((s) => s.progress);
+  const report = useDryCutsStore((s) => s.report);
+  const error = useDryCutsStore((s) => s.error);
+  if (status === "running") {
+    return (
+      <div className="cortex-dry">
+        <p className="cortex-auto-hint" role="status" aria-live="polite">{progress?.message ?? "Ouvindo os cortes…"}</p>
+        <Progress aria-label="Progresso da conferência dos cortes" value={Math.round((progress?.fraction ?? 0) * 100)} className="cortex-auto-progress" />
+        <Button variant="secondary" className="cortex-auto-secondary" onClick={() => useDryCutsStore.getState().cancel()}>
+          Cancelar
+        </Button>
+      </div>
+    );
+  }
+  if (status === "done" && report) {
+    const fixed = report.fixes.length;
+    return (
+      <div className="cortex-dry" role="status">
+        <p className="cortex-auto-title">
+          {fixed
+            ? `${plural(fixed, "corte seco consertado", "cortes secos consertados")}. O vídeo ficou ${report.addedSeconds.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} s mais longo.`
+            : "Nenhum corte seco encontrado. A fala não é cortada no meio em nenhum ponto."}
+        </p>
+        {report.skipped.length > 0 && (
+          <p className="cortex-auto-note">Não consegui ouvir: {report.skipped.join(", ")}. Reconecte esses arquivos e confira de novo.</p>
+        )}
+        <div className="cortex-auto-actions">
+          {fixed > 0 && (
+            <Button variant="secondary" className="cortex-auto-secondary" onClick={() => void useDryCutsStore.getState().undo()}>
+              <Undo2 size={16} aria-hidden />
+              Desfazer
+            </Button>
+          )}
+          <Button variant="ghost" className="cortex-auto-secondary" onClick={() => useDryCutsStore.getState().dismiss()}>
+            Ok
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="cortex-dry">
+      <Button variant="secondary" className="cortex-auto-secondary" disabled={disabled} onClick={() => void useDryCutsStore.getState().start()}>
+        <AudioLines size={16} aria-hidden />
+        Consertar cortes secos
+      </Button>
+      <p className="cortex-auto-hint">Ouve cada corte e devolve o pedacinho da fala que ficou cortado no meio. Dá para desfazer.</p>
+      {status === "error" && error && <p className="cortex-auto-error" role="alert">{error}</p>}
+    </div>
   );
 }
 

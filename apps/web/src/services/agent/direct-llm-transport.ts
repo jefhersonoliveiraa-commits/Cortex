@@ -57,5 +57,7 @@ export function makeDirectBYOKClient(options: DirectConnection): LLMClient {
     if (!raw || typeof raw !== "object" || (provider === "openai" && !("choices" in raw)) || (provider === "anthropic" && !("content" in raw))) throw new Error("The endpoint returned an unsupported response. Choose the correct API adapter and a tool-capable model.");
     return raw;
   }, { signal: options.signal, retries: 2 });
-  return makeClientFromSend({ provider, model: options.model.trim(), maxTokens: 4096, send });
+  // Córtex: Gemini counts its thinking in the output limit, so 4096 cut long answers (a request over a
+  // 20-minute timeline with hundreds of clips) before the edit was written. Gemini Flash allows 65k.
+  return makeClientFromSend({ provider, model: options.model.trim(), maxTokens: sameOrigin(baseUrl) ? 16384 : 4096, send });
 }
