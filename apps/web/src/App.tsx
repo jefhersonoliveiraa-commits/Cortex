@@ -26,6 +26,8 @@ import { useSceneDetectionDialogStore } from "./stores/scene-detection-dialog-st
 
 // Polls accepted KieAI generations; loads after first paint so the poller and the KieAI client are not in the startup chunk.
 const KieAIPollerHost = lazy(() => import("./hooks/KieAIPollerHost"));
+// Córtex: cross-device sync (edits to D1, videos to her Google Drive); loads after first paint.
+const CloudSyncStatus = lazy(() => import("./components/CloudSyncStatus").then((m) => ({ default: m.CloudSyncStatus })));
 
 const LazyEditorInterface = lazy(() =>
   loadEditorModule().then((m) => ({ default: m.EditorInterface })),
@@ -304,6 +306,9 @@ function App() {
         </Suspense>
       )}
       <ToastContainer />
+      <Suspense fallback={null}>
+        <CloudSyncStatus />
+      </Suspense>
       <Suspense fallback={null}>
         {(hasOpenedScriptView || activeModal === "scriptView") && (
           <ScriptViewDialog
