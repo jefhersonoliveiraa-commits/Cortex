@@ -88,7 +88,9 @@ function EmptyState({
         </ShadcnButton>
       )}
       {hasOpenProject && ready && !compact && (
-        <div className="mt-4 w-full space-y-1.5">
+        // Córtex: in the lean interface these ideas live in the ⚙ menu ("Mais ideias de edição"); the
+        // composer chips already offer quick ones, so the empty chat is not a wall of buttons.
+        <div className="ui-pro mt-4 w-full space-y-1.5">
           {SUGGESTIONS.map((s) => (
             <ShadcnButton
               key={s}
@@ -199,7 +201,7 @@ export function ChatPanel({ onClose }: { onClose?: () => void }): JSX.Element {
                 <Undo2 />
                 Undo last AI turn
               </DropdownMenuItem>
-              {phone && <><DropdownMenuSeparator/><DropdownMenuLabel>More edit ideas</DropdownMenuLabel>{SUGGESTIONS.map(text => <DropdownMenuItem key={text} disabled={busy || !hasOpenProject} onSelect={() => setDraft(text)}>{text}</DropdownMenuItem>)}</>}
+              <DropdownMenuSeparator/><DropdownMenuLabel>More edit ideas</DropdownMenuLabel>{SUGGESTIONS.map(text => <DropdownMenuItem key={text} disabled={busy || !hasOpenProject} onSelect={() => setDraft(text)}>{text}</DropdownMenuItem>)}
               {totalTokens > 0 && (
                 <DropdownMenuLabel className="text-[11px] font-normal text-fg-muted">
                   {tokenLabel} tokens · {usage.inputTokens} in ·{" "}

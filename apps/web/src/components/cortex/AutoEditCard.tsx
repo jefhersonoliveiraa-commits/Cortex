@@ -4,7 +4,7 @@
  */
 import { useId, useState, type ReactNode } from "react";
 import { Button, Progress, Switch, Textarea, ToggleGroup, ToggleGroupItem } from "@openreel/ui";
-import { AudioLines, Check, ChevronDown, Loader2, Scissors, Undo2 } from "lucide-react";
+import { AudioLines, Check, ChevronDown, Loader2, Scissors, SlidersHorizontal, Undo2 } from "lucide-react";
 import { useAutoEditStore } from "../../stores/auto-edit-store";
 import { useDryCutsStore } from "../../stores/dry-cuts-store";
 import { useProjectStore } from "../../stores/project-store";
@@ -61,34 +61,40 @@ export function AutoEditCard({ onReview }: { onReview?: () => void }) {
         <DoneView onReview={onReview} />
       ) : (
         <>
+          {/* Córtex: compact by default so the chat keeps the room. The explanations live in the
+              buttons' tooltips and screen-reader descriptions instead of two paragraphs. */}
           <Button
             className="cortex-auto-primary"
             disabled={!hasOpenProject}
+            aria-describedby={`${styleId}-auto`}
+            title="Corta pausas, “éé” e takes repetidos, coloca legenda, zoom e frases animadas. Dá para desfazer com um toque."
             onClick={() => void useAutoEditStore.getState().start()}
           >
-            <Scissors size={18} strokeWidth={2.2} aria-hidden />
+            <Scissors size={17} strokeWidth={2.2} aria-hidden />
             Editar vídeo completo
           </Button>
-          <p className="cortex-auto-hint">
-            Corta pausas, “éé” e takes repetidos, coloca legenda, zoom e frases animadas nos momentos fortes. Dá para desfazer com um toque.
-          </p>
+          <span id={`${styleId}-auto`} className="sr-only">Corta pausas, “éé” e takes repetidos, coloca legenda, zoom e frases animadas nos momentos fortes. Dá para desfazer com um toque.</span>
           {status === "error" && <ErrorView />}
-          <DryCutsTool disabled={!hasOpenProject} />
+          <div className="cortex-auto-row">
+            <DryCutsButton disabled={!hasOpenProject} />
+            <Button
+              variant="ghost"
+              className="cortex-auto-chip"
+              aria-expanded={styleOpen}
+              aria-controls={styleId}
+              onClick={() => setStyleOpen((open) => !open)}
+            >
+              <SlidersHorizontal size={15} aria-hidden />
+              Meu estilo
+              <ChevronDown size={15} aria-hidden className="cortex-auto-chevron" />
+            </Button>
+          </div>
+          <DryCutsTool />
           {status === "idle" && lastCuts !== null && (
-            <Button variant="ghost" className="cortex-auto-style-toggle" onClick={() => useAutoEditStore.getState().showReport()}>
+            <Button variant="ghost" className="cortex-auto-link" onClick={() => useAutoEditStore.getState().showReport()}>
               Ver o resumo da última edição{lastCuts > 0 ? ` (${lastCuts} cortes da IA)` : ""}
             </Button>
           )}
-          <Button
-            variant="ghost"
-            className="cortex-auto-style-toggle"
-            aria-expanded={styleOpen}
-            aria-controls={styleId}
-            onClick={() => setStyleOpen((open) => !open)}
-          >
-            Meu estilo
-            <ChevronDown size={16} aria-hidden className="cortex-auto-chevron" />
-          </Button>
           <div id={styleId} hidden={!styleOpen}>
             <StyleEditor />
           </div>
@@ -99,7 +105,29 @@ export function AutoEditCard({ onReview }: { onReview?: () => void }) {
 }
 
 /** "Consertar cortes secos": gives back the bit of voice a cut chopped, as one undoable step. */
-function DryCutsTool({ disabled }: { disabled: boolean }) {
+function DryCutsButton({ disabled }: { disabled: boolean }) {
+  const status = useDryCutsStore((s) => s.status);
+  const id = useId();
+  return (
+    <>
+      <Button
+        variant="ghost"
+        className="cortex-auto-chip"
+        disabled={disabled || status === "running"}
+        aria-describedby={id}
+        title="Ouve cada corte e devolve o pedacinho da fala que ficou cortado no meio. Dá para desfazer."
+        onClick={() => void useDryCutsStore.getState().start()}
+      >
+        <AudioLines size={15} aria-hidden />
+        Consertar cortes secos
+      </Button>
+      <span id={id} className="sr-only">Ouve cada corte e devolve o pedacinho da fala que ficou cortado no meio. Dá para desfazer.</span>
+    </>
+  );
+}
+
+/** Progress, result or error of "Consertar cortes secos"; nothing while idle. */
+function DryCutsTool() {
   const status = useDryCutsStore((s) => s.status);
   const progress = useDryCutsStore((s) => s.progress);
   const report = useDryCutsStore((s) => s.report);
@@ -141,16 +169,8 @@ function DryCutsTool({ disabled }: { disabled: boolean }) {
       </div>
     );
   }
-  return (
-    <div className="cortex-dry">
-      <Button variant="secondary" className="cortex-auto-secondary" disabled={disabled} onClick={() => void useDryCutsStore.getState().start()}>
-        <AudioLines size={16} aria-hidden />
-        Consertar cortes secos
-      </Button>
-      <p className="cortex-auto-hint">Ouve cada corte e devolve o pedacinho da fala que ficou cortado no meio. Dá para desfazer.</p>
-      {status === "error" && error && <p className="cortex-auto-error" role="alert">{error}</p>}
-    </div>
-  );
+  if (status === "error" && error) return <p className="cortex-auto-error" role="alert">{error}</p>;
+  return null;
 }
 
 function RunningView() {
