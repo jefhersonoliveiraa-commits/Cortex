@@ -66,6 +66,7 @@ function readCanResetSelectedTransform(): boolean {
 import { exportTimelineInterchange, openTimelineImport, useInterchangeExportPickerStore } from "../../services/timeline-interchange";
 import { useWorkspaceLayoutStore, layoutsEqual } from "../../stores/workspace-layout-store";
 import { getQuickExportPresets, type QuickExportPresetId } from "../../services/quick-export-presets";
+import { useInterfaceModeStore } from "../../stores/interface-mode-store";
 
 const AboutDialog = lazy(() => import("./AboutDialog").then((m) => ({ default: m.AboutDialog })));
 
@@ -104,6 +105,7 @@ export function EditorMenuBar({
   const liveSection = useEditorWorkspaceStore((s) => s.section);
   const liveMixer = useUIStore((s) => s.panels.audioMixer?.visible ?? false);
   const liveChat = useUIStore((s) => s.panels.agentChat?.visible ?? false);
+  const leanInterface = useInterfaceModeStore((s) => s.mode === "enxuta");
   const layoutChanged = !!activeWorkspace && !layoutsEqual(activeWorkspace.layout, { ...liveLayout, section: liveSection, mixerOpen: liveMixer, chatOpen: liveChat });
   const command = (id: string) => () => keyboardShortcuts.runCommand(id);
   const ui = () => useUIStore.getState();
@@ -333,6 +335,14 @@ export function EditorMenuBar({
       { label: "Manage plugins…", description: "Install effect plugins (.orplugin)", action: () => usePluginManagerStore.getState().setOpen(true) },
     ],
     View: [
+      {
+        label: leanInterface ? "Mostrar todas as ferramentas" : "Voltar para a interface enxuta",
+        description: leanInterface
+          ? "Mostra as ferramentas avançadas de corte, máscaras, proxies e controles de trilha"
+          : "Esconde as ferramentas avançadas; elas continuam nos menus e em “Mais”",
+        action: () => useInterfaceModeStore.getState().toggle(),
+      },
+      null,
       {
         label: "AI assist",
         action: () => ui().setPanelVisible("agentChat", true),

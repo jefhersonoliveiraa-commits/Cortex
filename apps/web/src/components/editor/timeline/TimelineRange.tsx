@@ -70,7 +70,7 @@ export function TimelineRangeActions({
     markPreviewRange(edge, duration, frameRate);
   };
   return (
-    <div className="workspace-timeline-range-actions">
+    <div className="workspace-timeline-range-actions ui-pro">
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button

@@ -21,7 +21,7 @@ export const MOBILE_MAIN_TOOLS: readonly MobileTool[] = [
   { id: "text", label: "Text", icon: "text" },
   { id: "captions", label: "Captions", icon: "captions" },
   { id: "effects", label: "Effects", icon: "effects" },
-  { id: "find", label: "Find tool", icon: "search" },
+  { id: "find", label: "Mais", icon: "tmpl" },
 ];
 
 export const MOBILE_CLIP_TOOLS: readonly MobileTool[] = [

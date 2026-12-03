@@ -92,6 +92,12 @@ export function MobileEditorTools({ onPanel }: { onPanel: (panel: CompactPanel) 
 
   const onTool = (id: MobileToolId) => {
     if (unavailable.includes(id)) return;
+    if (id === "edit" && ids.length === 0) {
+      // Córtex: "Editar" goes straight to the clip tools (dividir, velocidade, volume…) for the clip
+      // under the playhead, like CapCut. "Mais" is the place for the full tool list.
+      const found = clipUnderPlayhead();
+      if (found) { useUIStore.getState().select({ type: "clip", id: found.clipId, trackId: found.trackId }); return; }
+    }
     if (id === "find" || id === "edit") { setToolsOpen(true); return; }
     setRecent(previous => [id, ...previous.filter(item => item !== id)].slice(0, 4));
     if (id === "timeline" || id === "chat" || id === "inspector") { onPanel(id); return; }

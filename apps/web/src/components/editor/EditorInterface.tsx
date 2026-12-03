@@ -47,6 +47,7 @@ import { startAudioRackSync } from "../../services/audio-rack-sync";
 import { startAudioOutputService } from "../../services/audio-output-service";
 import { startLinkedCompHost } from "../../services/linked-comp-host";
 import "./editor-responsive.css";
+import "./cortex-interface.css";
 
 // Spotlight tours: loaded on the web build (first-run auto-start) or when a tour is requested; never on the desktop first-paint path.
 const TourHost = React.lazy(() => import("./tour/TourHost"));
@@ -105,8 +106,8 @@ const MultiCameraDialog = React.lazy(() =>
 // Compact mode: timeline takes most of the height, leaving a small preview.
 const COMPACT_TIMELINE_VH = 80;
 
-// The reference rail has 52 px of content plus its 1 px separator.
-const RAIL_WIDTH = 53;
+// The labelled rail has 63 px of content plus its 1 px separator.
+const RAIL_WIDTH = 64;
 
 const MIN_STAGE_W = 380;
 const RESIZE_HANDLE = 1;

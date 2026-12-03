@@ -8,6 +8,7 @@ import { useProjectStore } from "../../../stores/project-store";
 import { useTimelineStore } from "../../../stores/timeline-store";
 import { useUIStore } from "../../../stores/ui-store";
 import { createEmptyProject } from "../../../stores/project/project-helpers";
+import { useInterfaceModeStore } from "../../../stores/interface-mode-store";
 function Harness() {
   useKeyboardShortcuts();
   return (
@@ -23,6 +24,7 @@ beforeEach(() => {
     hasOpenProject: true,
   });
   useEditorWorkspaceStore.setState({ timelineTool: "select" });
+  useInterfaceModeStore.getState().setMode("completa");
   useTimelineStore.setState({
     playbackLockedReason: null,
     trackHeight: 62,
@@ -60,6 +62,18 @@ describe("trim tool shortcuts and toolbar", () => {
     expect(useEditorWorkspaceStore.getState().timelineTool).toBe("slide");
     fireEvent.click(view.getByRole("button", { name: "Rate stretch (Shift+R)" }));
     expect(useEditorWorkspaceStore.getState().timelineTool).toBe("stretch");
+  });
+});
+describe("lean interface", () => {
+  it("keeps select, blade, split and delete on the bar and moves the pro trim tools into Mais", () => {
+    useInterfaceModeStore.getState().setMode("enxuta");
+    const view = render(<Harness />);
+    expect(view.getByRole("button", { name: "Selection tool (V)" })).toBeInTheDocument();
+    expect(view.getByRole("button", { name: "Blade tool (B)" })).toBeInTheDocument();
+    expect(view.queryByRole("button", { name: "Rolling edit (Shift+N)" })).toBeNull();
+    fireEvent.keyDown(window, { key: "R", shiftKey: true });
+    expect(useEditorWorkspaceStore.getState().timelineTool).toBe("stretch");
+    expect(view.getByRole("button", { name: "More timeline tools" })).toHaveAttribute("data-pro-tool-active", "true");
   });
 });
 describe("authored timeline toolbar tools", () => {

@@ -5,7 +5,6 @@
 .mobile-tool-dock .mobile-tool-icon { display: inline-flex; height: 26px; align-items: center; flex-shrink: 0; }
 .mobile-tool-dock .mobile-tool-icon svg { width: 22px; height: 22px; }
 .mobile-tool-dock .mobile-tool-label { font-size: 11px; font-weight: 500; white-space: nowrap; }
-.mobile-tool-dock .is-find { color: #2bd49a; }
 .mobile-tool-dock .is-danger { color: #f27b7f; }
 .mobile-tool-dock.has-selection { height: 106px; padding-bottom: 10px; }
 .mobile-tool-dock.has-selection .mobile-tool-row { height: 51px; }
@@ -20,8 +19,6 @@
 .editor-phone[data-platform="android"] .mobile-tool-button { padding-top: 12px; }
 .editor-phone[data-platform="android"] .mobile-tool-icon { width: 56px; height: 32px; border-radius: 16px; justify-content: center; }
 .editor-phone[data-platform="android"] .mobile-tool-label { font-size: 12px; }
-.editor-phone[data-platform="android"] .is-find { color: #c4f5e2; }
-.editor-phone[data-platform="android"] .is-find .mobile-tool-icon { background: #1e3a30; }
 .editor-phone[data-platform="android"] .mobile-tool-dock.has-selection { height: 117px; }
 .editor-phone[data-platform="android"] .has-selection .mobile-tool-row { height: 62px; }
 .editor-phone[data-platform="android"] .mobile-clip-heading > span { text-align: left; font-size: 15px; font-weight: 500; }

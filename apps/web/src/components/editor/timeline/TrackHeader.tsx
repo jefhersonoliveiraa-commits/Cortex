@@ -314,7 +314,7 @@ export const TrackHeader: React.FC<TrackHeaderProps> = React.memo(function Track
               <DropdownMenuSeparator />{trackActions("dropdown")}
             </DropdownMenuContent>
           </DropdownMenu>}
-          <div hidden={compact} className="workspace-track-controls flex items-center gap-2.5 shrink-0">
+          <div hidden={compact} data-attention={track.muted || track.solo || track.hidden || track.locked || undefined} className="workspace-track-controls flex items-center gap-2.5 shrink-0">
             {track.groupId && (
               <Link2
                 size={13}

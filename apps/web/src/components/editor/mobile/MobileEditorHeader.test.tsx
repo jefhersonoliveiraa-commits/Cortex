@@ -31,6 +31,6 @@ describe("mobile editor header", () => {
     fireEvent.click(screen.getByRole("button", {name: "Export"}));
     expect(ai).toHaveBeenCalledOnce(); expect(exported).toHaveBeenCalledOnce();
     expect(screen.getByText("Editing menu retained")).toBeInTheDocument();
-    expect(screen.getByRole("button", {name: "Project menu"})).toHaveTextContent("Golden Hour1080p · 30 fps · Saved");
+    expect(screen.getByRole("button", {name: "Project menu"})).toHaveTextContent("Golden HourSaved");
   });
 });
