@@ -404,6 +404,7 @@ export const ExportQueueButton: React.FC<{ className?: string }> = ({ className 
       className={cn("relative", className)}
       aria-label="Export queue"
       aria-pressed={open}
+      data-busy={active > 0 || open || undefined}
       title="Export queue"
       onClick={() => useExportQueueStore.getState().setPanelOpen(!open)}
     >

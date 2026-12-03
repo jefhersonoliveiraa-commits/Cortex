@@ -98,6 +98,7 @@ import { AUTOMATION_LANES_HEIGHT } from "./timeline/track-automation-geometry";
 import { RemotePlayheads } from "./timeline/RemotePresence";
 import { placeSequenceOnTimeline } from "../../services/sequence-commands";
 import { addMarkerAtPlayhead, addRangeMarker, editMarker } from "../../services/marker-commands";
+import { useInterfaceModeStore } from "../../stores/interface-mode-store";
 
 const TRACK_LAYER_FILTERS: readonly {
   id: TrackLayerFilter;
@@ -1086,10 +1087,17 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
     <DropdownMenuItem key={item.label} onSelect={() => void item.onClick()}>{item.icon}{item.label}</DropdownMenuItem>,
   );
 
-  const timelineToolbar = (
-      <div className="workspace-timeline-toolbar">
-        <TLTool title="Selection tool (V)" active={tool === "select"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("select")}><MousePointer2 size={17} /></TLTool>
-        <TLTool title="Blade tool (B)" active={tool === "blade"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("blade")}><Scissors size={16} /></TLTool>
+  // Córtex: in the lean interface the pro trim tools and toggles live in "Mais ferramentas" (same
+  // buttons, same shortcuts), so the bar keeps select, blade, snap, marker, split and delete.
+  const lean = useInterfaceModeStore((s) => s.mode === "enxuta");
+  // Córtex: the phone gesture hint teaches once; after the first clip she taps it stays out of the way.
+  const [timelineHintSeen, setTimelineHintSeen] = useState(() => { try { return localStorage.getItem("cortex.timeline-hint-seen") === "1"; } catch { return false; } });
+  useEffect(() => {
+    if (!phone || timelineHintSeen || selectedClipIds.length === 0) return;
+    setTimelineHintSeen(true);
+    try { localStorage.setItem("cortex.timeline-hint-seen", "1"); } catch { /* private mode: the hint just returns next time */ }
+  }, [phone, timelineHintSeen, selectedClipIds.length]);
+  const advancedEditTools = (<>
         <TLTool title="Ripple trim (R)" active={tool === "ripple"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("ripple")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3v18M8 8l-4 4 4 4M16 8l4 4-4 4" /></svg></TLTool>
         <TLTool title="Slip (Y)" active={tool === "slip"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("slip")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7.5 6h9A1.5 1.5 0 0 1 18 7.5v9a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 16.5v-9A1.5 1.5 0 0 1 7.5 6zM2 12h3M19 12h3" /></svg></TLTool>
         <TLTool title="Rolling edit (Shift+N)" active={tool === "roll"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("roll")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v16M8 9l-4 3 4 3M16 9l4 3-4 3M4 12h16" /></svg></TLTool>
@@ -1100,10 +1108,20 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
         <TLTool title="Track select backward (Shift+A)" active={tool === "trackSelectBackward"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("trackSelectBackward")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M20 5v14M16 12H4M8 8l-4 4 4 4" /></svg></TLTool>
         <TLTool title="Hand tool (H)" active={tool === "hand"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("hand")}><Hand size={16} /></TLTool>
         <TLTool title="Zoom tool (Z)" active={tool === "zoom"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("zoom")}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="11" cy="11" r="6.5" /><path d="M20.5 20.5 16 16M11 8.5v5M8.5 11h5" /></svg></TLTool>
-        <span className="workspace-toolbar-divider" />
-        <TLTool title={snapSettings.enabled ? "Snap on (N)" : "Snap off (N)"} active={snapSettings.enabled} onClick={toggleSnap}><Magnet size={16} /></TLTool>
+  </>);
+  const advancedToggles = (<>
         <TLTool title={scrubAudio ? "Audio scrubbing on" : "Audio scrubbing off"} active={scrubAudio} onClick={toggleScrubAudio}>{scrubAudio ? <Volume2 size={16} /> : <VolumeX size={16} />}</TLTool>
         <TLTool title="Linked selection" active={linkedSelection} onClick={() => useEditorWorkspaceStore.getState().setLinkedSelection(!linkedSelection)}><Link2 size={16} /></TLTool>
+  </>);
+
+  const timelineToolbar = (
+      <div className="workspace-timeline-toolbar">
+        <TLTool title="Selection tool (V)" active={tool === "select"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("select")}><MousePointer2 size={17} /></TLTool>
+        <TLTool title="Blade tool (B)" active={tool === "blade"} onClick={() => useEditorWorkspaceStore.getState().setTimelineTool("blade")}><Scissors size={16} /></TLTool>
+        {!lean && advancedEditTools}
+        <span className="workspace-toolbar-divider" />
+        <TLTool title={snapSettings.enabled ? "Snap on (N)" : "Snap off (N)"} active={snapSettings.enabled} onClick={toggleSnap}><Magnet size={16} /></TLTool>
+        {!lean && advancedToggles}
         <TLTool title="Add marker (M)" onClick={() => { void addMarkerAtPlayhead(); }}><Bookmark size={16} /></TLTool>
         <TLTool title="Split (S)" onClick={handleSplit} disabled={splittableSelectedClipIds.length === 0}><Columns2 size={16} /></TLTool>
         <TLTool title="Delete (Del)" onClick={handleDelete} disabled={editableClipIds.length===0}><Trash2 size={16} /></TLTool>
@@ -1114,9 +1132,16 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
           <DropdownMenuContent side="top" align="start" className="w-48">{addTrackMenu}</DropdownMenuContent>
         </DropdownMenu>
         <ShadcnPopover>
-          <PopoverTrigger asChild><ShadcnButton variant="ghost" size="icon-sm" aria-label="More timeline tools"><MoreHorizontal size={16} /></ShadcnButton></PopoverTrigger>
+          <PopoverTrigger asChild><ShadcnButton variant="ghost" size="icon-sm" aria-label="More timeline tools" data-pro-tool-active={lean && tool !== "select" && tool !== "blade" ? "true" : undefined} className={lean && tool !== "select" && tool !== "blade" ? "text-accent bg-accent-soft" : undefined}><MoreHorizontal size={16} /></ShadcnButton></PopoverTrigger>
           <PopoverContent side="top" align="start" aria-label="More timeline tools" className={cn("w-[720px] max-w-[calc(100vw-24px)] p-0", phone && "mobile-timeline-advanced-popover")}>
-          <div className="workspace-timeline-advanced">      <div className="flex items-center h-12 px-4 gap-4 bg-bg-1 border-b border-border shrink-0 relative z-50">
+          <div className="workspace-timeline-advanced">
+          {lean && <div className="workspace-timeline-lean-tools" role="group" aria-label="Ferramentas de corte avançadas">
+            <span className="workspace-timeline-lean-title">Ferramentas avançadas</span>
+            {advancedEditTools}
+            <span className="workspace-toolbar-divider" />
+            {advancedToggles}
+          </div>}
+      <div className="flex items-center h-12 px-4 gap-4 bg-bg-1 border-b border-border shrink-0 relative z-50">
         <TLTool onClick={undo} disabled={!canUndo()} title="Undo (⌘Z)">
           <Undo2 size={16} aria-hidden />
         </TLTool>
@@ -1493,8 +1518,8 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
       </div></div>
           </PopoverContent>
         </ShadcnPopover>
-        <RenderCacheControls />
-        <div className="workspace-timeline-summary">{tracks.length} tracks · {project.timeline.duration > 0 ? `${tracks.reduce((sum,track) => sum+track.clips.length,0)+(project.textClips?.length??0)+(project.shapeClips?.length??0)+(project.svgClips?.length??0)+(project.stickerClips?.length??0)} clips` : "empty"}</div>
+        <span className="ui-pro ui-pro-group"><RenderCacheControls /></span>
+        <div className="workspace-timeline-summary ui-pro">{tracks.length} tracks · {project.timeline.duration > 0 ? `${tracks.reduce((sum,track) => sum+track.clips.length,0)+(project.textClips?.length??0)+(project.shapeClips?.length??0)+(project.svgClips?.length??0)+(project.stickerClips?.length??0)} clips` : "empty"}</div>
         <Slider aria-label="Timeline zoom" className="workspace-timeline-zoom" min={ZOOM_PRESETS.MIN} max={ZOOM_PRESETS.MAX} value={[pixelsPerSecond]} onValueChange={([value]) => setZoom(value)} />
       </div>
   );
@@ -1906,7 +1931,7 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
           <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("cortex:open-tool", { detail: "audio" }))}><Plus size={14} aria-hidden />Áudio</button>
           <button type="button" onClick={() => window.dispatchEvent(new CustomEvent("cortex:open-tool", { detail: "text" }))}><Plus size={14} aria-hidden />Texto</button>
         </div>
-        <div className="mobile-timeline-hint" style={{ top: Math.max(200, totalTracksHeight + 130) }}>Arraste para andar · Segure um clipe para mover · Pince para zoom</div>
+        {!timelineHintSeen && <div className="mobile-timeline-hint" style={{ top: Math.max(200, totalTracksHeight + 130) }}>Arraste para andar · Segure um clipe para mover · Pince para zoom</div>}
       </>}
       {!compact && <StereoOutputMeters />}
     </div>

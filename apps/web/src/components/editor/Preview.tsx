@@ -8814,11 +8814,9 @@ export const Preview: React.FC = () => {
       {/* ── Panel bar header (mockup: 'Player') ───────────────── */}
       {!isMaximized && !isFullscreen && (
         <div className="workspace-preview-header">
-          <MonitorTabs active="program" /><span>Timeline 1</span>
+          <span className="ui-pro ui-pro-group"><MonitorTabs active="program" /><span>Timeline 1</span></span>
           <div className="workspace-preview-options">
-            <MaskPenButton />
-            <ObjectMaskButton />
-            <ProxyToggleButton />
+            <span className="ui-pro ui-pro-group"><MaskPenButton /><ObjectMaskButton /><ProxyToggleButton /></span>
             {settings.colorManagement === "aces" && (
               <span
                 data-testid="aces-badge"
@@ -8850,7 +8848,7 @@ export const Preview: React.FC = () => {
               </span>
             )}
             <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="secondary" aria-label="Preview Zoom" className="workspace-preview-choice"><span>{zoomLevel === 1 ? "Fit" : `${Math.round(zoomLevel*100)}%`} <span aria-hidden="true">▾</span></span></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent>{ZOOM_OPTIONS.map((opt) => <DropdownMenuItem key={opt.value} onSelect={() => setZoomLevel(opt.value)}>{opt.value === 1 ? "Fit" : opt.label}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
-            <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="secondary" aria-label="Playback quality" className="workspace-preview-choice"><span>{playbackQuality === "full" ? "Full res" : PREVIEW_QUALITY_OPTIONS.find((o) => o.value === playbackQuality)?.label ?? "Auto"} <span aria-hidden="true">▾</span></span></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent>{PREVIEW_QUALITY_OPTIONS.map((opt) => <DropdownMenuItem key={opt.value} onSelect={() => setPlaybackQuality(opt.value)}>{opt.label}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
+            <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="secondary" aria-label="Playback quality" className="workspace-preview-choice ui-pro"><span>{playbackQuality === "full" ? "Full res" : PREVIEW_QUALITY_OPTIONS.find((o) => o.value === playbackQuality)?.label ?? "Auto"} <span aria-hidden="true">▾</span></span></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent>{PREVIEW_QUALITY_OPTIONS.map((opt) => <DropdownMenuItem key={opt.value} onSelect={() => setPlaybackQuality(opt.value)}>{opt.label}</DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
             <DropdownMenu><DropdownMenuTrigger asChild><ShadcnButton variant="ghost" aria-label="Preview options" className="workspace-preview-guides text-accent bg-accent-soft"><PreviewTransportIcon name="guides" size={16} strokeWidth={1.8} /></ShadcnButton></DropdownMenuTrigger><DropdownMenuContent align="end">
               <DropdownMenuLabel>Preview</DropdownMenuLabel>
               <DropdownMenuItem disabled={Boolean(playbackLockedReason) || exportState.isExporting || actualEndTime <= 0} onSelect={handleSkipBack}>Skip back 5s</DropdownMenuItem>
@@ -8998,7 +8996,7 @@ export const Preview: React.FC = () => {
         onMouseMove={interactionMode !== "none" ? handleMouseMove : undefined}
         onMouseUp={handleMouseUp}
       >
-        <div className="workspace-preview-meta"><span>{settings.width}×{settings.height} · {Math.round(previewFrameSize.width / programWidth * 100)}%</span><LivePlayhead>{(livePosition) => <span>{previewLabelAt(previewLabelIndex, livePosition)}</span>}</LivePlayhead></div>
+        <div className="workspace-preview-meta ui-pro"><span>{settings.width}×{settings.height} · {Math.round(previewFrameSize.width / programWidth * 100)}%</span><LivePlayhead>{(livePosition) => <span>{previewLabelAt(previewLabelIndex, livePosition)}</span>}</LivePlayhead></div>
         <EmptyProjectStart />
         {scopesVisible && (
           <React.Suspense fallback={null}>

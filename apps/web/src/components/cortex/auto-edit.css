@@ -174,3 +174,43 @@
   border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
 }
 .cortex-auto .cortex-dry .cortex-auto-secondary { width: 100%; }
+
+/* Compact idle card: one primary action, two small chips, no paragraphs. */
+.cortex-auto[data-status="idle"],
+.cortex-auto[data-status="error"] { gap: 8px; padding: 10px; border-radius: 14px; }
+.cortex-auto[data-status="idle"] .cortex-auto-primary,
+.cortex-auto[data-status="error"] .cortex-auto-primary { min-height: 44px; font-size: 14.5px; }
+.cortex-auto-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.cortex-auto .cortex-auto-chip {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--cortex-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cortex-text);
+  font-size: 13px;
+  font-weight: 550;
+  white-space: nowrap;
+  transition: transform 160ms var(--cortex-ease), background-color 160ms ease;
+}
+.cortex-auto .cortex-auto-chip:active:not(:disabled) { transform: scale(0.97); }
+.cortex-auto .cortex-auto-chip[aria-expanded="true"] { background: var(--bg-3, #2a2c31); }
+.cortex-auto-chip[aria-expanded="true"] .cortex-auto-chevron { transform: rotate(180deg); }
+@media (hover: hover) and (pointer: fine) {
+  .cortex-auto .cortex-auto-chip:hover:not(:disabled) { background: var(--bg-3, #2a2c31); }
+}
+.cortex-auto .cortex-auto-link {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0 4px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--cortex-text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

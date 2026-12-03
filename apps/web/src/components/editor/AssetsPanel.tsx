@@ -1368,9 +1368,8 @@ export const AssetsPanel: React.FC = () => {
               </div>
               <div className="workspace-chips">{[["all","All"],["video","Video"],["audio","Audio"],["image","Images"]].map(([value,label]) => <ShadcnButton key={value} variant="ghost" aria-pressed={mediaFilter===value} onClick={() => setMediaFilter(value)}>{label}</ShadcnButton>)}</div>
             </div>
-            <ProjectPanelBar data={panelData} selectionCount={mediaSelectionCount} />
-            <ProxyIngestPanel />
-            <SequencesSection
+            <div className="ui-pro ui-pro-group"><ProjectPanelBar data={panelData} selectionCount={mediaSelectionCount} /><ProxyIngestPanel /></div>
+            <div className={missingAssetsCount > 0 ? "ui-pro-group" : "ui-pro ui-pro-group"}><SequencesSection
               data={panelData}
               trailing={missingAssetsCount > 0 ? (
                 <div className="flex min-w-0 items-center gap-1" data-testid="missing-assets-bar">
@@ -1397,7 +1396,7 @@ export const AssetsPanel: React.FC = () => {
                   </PanelButton>
                 </div>
               ) : null}
-            />
+            /></div>
 
             {panelView === "list" && mediaItems.length > 0 ? (
               <div

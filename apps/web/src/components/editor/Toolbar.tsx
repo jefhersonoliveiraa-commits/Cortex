@@ -311,7 +311,7 @@ export const Toolbar: React.FC = () => {
         <Input aria-label="Project name" value={projectNameDraft} onChange={(e) => setProjectNameDraft(e.target.value)}
           onBlur={commitProjectName}
           onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); else if (e.key === "Escape") { cancelProjectNameCommit.current = true; setProjectNameDraft(project.name); e.currentTarget.blur(); } }} />
-        <span className="workspace-project-meta">{project.settings.width}×{project.settings.height} · {project.settings.frameRate} fps</span>
+        <span className="workspace-project-meta ui-pro">{project.settings.width}×{project.settings.height} · {project.settings.frameRate} fps</span>
         <WorkspaceSaveStatus />
       </div>
       <div className="workspace-actions">
@@ -323,9 +323,9 @@ export const Toolbar: React.FC = () => {
           <ShadcnButton variant="ghost" size="icon" aria-label="Undo" onClick={() => void useProjectStore.getState().undo()}><EditorHeaderIcon kind="undo" /></ShadcnButton>
           <ShadcnButton variant="ghost" size="icon" aria-label="Redo" onClick={() => void useProjectStore.getState().redo()}><EditorHeaderIcon kind="redo" /></ShadcnButton>
         </div>
-        <ExportQueueButton className="workspace-queue h-7 w-7 text-fg-2" />
+        <ExportQueueButton className="workspace-queue h-7 w-7 text-fg-2 ui-pro" />
         <CollaboratorAvatars compact />
-        <ShadcnButton variant="ghost" className="workspace-collab" data-testid="collab-button" data-connection={collabConnection} aria-label="Collaborate" title="Edit this project with other people" onClick={openCollabDialog}>
+        <ShadcnButton variant="ghost" className="workspace-collab ui-pro" data-testid="collab-button" data-connection={collabConnection} aria-label="Collaborate" title="Edit this project with other people" onClick={openCollabDialog}>
           {collabConnection === "off" ? "Collaborate" : collabConnection === "live" ? "Live" : collabConnection === "offline" ? "Offline" : "Joining…"}
         </ShadcnButton>
         <ShadcnButton variant="secondary" className="workspace-share" title="Back up or package this project" aria-label="Project backup" onClick={() => setIsShareOpen(true)}>Backup</ShadcnButton>

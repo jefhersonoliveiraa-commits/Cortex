@@ -40,11 +40,11 @@ describe("mobile editing tools", () => {
     selectVideo();
     render(<MobileEditorTools onPanel={vi.fn()}/>);
     fireEvent.click(screen.getByRole("button", { name: "Back to main tools" }));
-    fireEvent.click(screen.getByRole("button", { name: "Find tool" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Search tools" }), { target: { value: "reset transform" } });
     fireEvent.click(screen.getByRole("button", { name: "Reset clip transform" }));
     await waitFor(() => expect(useProjectStore.getState().getClip("video")?.transform.position).toEqual({ x: 0, y: 0 }));
-    fireEvent.click(screen.getByRole("button", { name: "Find tool" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mais" }));
     expect(screen.getByRole("button", { name: "Reset clip transform" })).toBeDisabled();
     await act(async () => { await useProjectStore.getState().undo(); });
     expect(useProjectStore.getState().getClip("video")?.transform.position).toEqual({ x: 20, y: -8 });
@@ -90,4 +90,11 @@ describe("mobile editing tools", () => {
     expect(useProjectStore.getState().getTextClip(title!.id)?.text).toBe("Golden Hour");
   });
 
+  it("Edit with nothing selected opens the clip tools for the clip under the playhead", () => {
+    useTimelineStore.setState({ playheadPosition: 0 });
+    render(<MobileEditorTools onPanel={vi.fn()}/>);
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    expect(useUIStore.getState().getSelectedClipIds()).toEqual(["video"]);
+    expect(screen.getByRole("button", { name: "Split" })).toBeInTheDocument();
+  });
 });
