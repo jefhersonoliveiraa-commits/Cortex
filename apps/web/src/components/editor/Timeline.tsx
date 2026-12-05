@@ -82,6 +82,7 @@ import {
   type TrackLayerFilter,
 } from "./timeline/track-layer-filter";
 import { getTrackDragAutoScrollDelta } from "./timeline/track-drag-auto-scroll";
+import { useTimelineEdgeAutoScroll } from "./timeline/edge-auto-scroll";
 import {
   moveLinkedCaptions,
 } from "../../utils/linked-caption-edit";
@@ -283,7 +284,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
   const {
     pixelsPerSecond,
     scrollX: viewportScrollX,
-    scrollY,
     viewportWidth,
     setScrollX,
     setScrollY,
@@ -301,7 +301,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
   } = useTimelineStore(useShallow(state => ({
     pixelsPerSecond: state.pixelsPerSecond,
     scrollX: state.scrollX,
-    scrollY: state.scrollY,
     viewportWidth: state.viewportWidth,
     setScrollX: state.setScrollX,
     setScrollY: state.setScrollY,
@@ -355,6 +354,8 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
   const scrubAudio = useScrubAudioStore((s) => s.enabled);
   const toggleScrubAudio = useScrubAudioStore((s) => s.toggle);
   const tool = useEditorWorkspaceStore(s => s.timelineTool);
+  // Córtex: drags near the edge (selection box, clip move/trim, playhead scrub) scroll the timeline.
+  const edgeAutoScroll = useTimelineEdgeAutoScroll(containerRef, tracksRef, { phone, tool });
   const navTools = useTimelineNavTools(tracksRef, !phone);
   const [showLayersPanel, setShowLayersPanel] = useState(false);
   const [trackLayerQuery, setTrackLayerQuery] = useState("");
@@ -823,6 +824,22 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
     await editTimelineSelection(explicitClipIds, trimStart ? "trim-start" : "trim-end", useTimelineStore.getState().playheadPosition);
   }, [explicitClipIds]);
 
+  // Stable identities: the ruler's drag effect re-subscribes (and drops its pending seek) whenever
+  // these change, which happened on every render while the timeline scrolled under the drag.
+  const handleRulerSeek = useCallback((time: number) => {
+    const el = tracksRef.current;
+    // While the edge auto-scroll runs, the playhead stays at the visible edge instead of jumping
+    // to wherever the pointer is past it.
+    if (!phone && el && edgeAutoScroll.isRulerDragActive()) {
+      const first = el.scrollLeft / pixelsPerSecond;
+      const last = (el.scrollLeft + el.clientWidth - 2) / pixelsPerSecond;
+      time = Math.max(first, Math.min(last, time));
+    }
+    getPlaybackBridge().scrubTo(time);
+  }, [phone, pixelsPerSecond, edgeAutoScroll]);
+  const handleRulerScrubStart = useCallback(() => getPlaybackBridge().startScrubbing(), []);
+  const handleRulerScrubEnd = useCallback(() => getPlaybackBridge().endScrubbing(), []);
+
   const handleBackgroundClick = useCallback(() => {
     if (suppressNextBackgroundClickRef.current) {
       suppressNextBackgroundClickRef.current = false;
@@ -839,10 +856,13 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
       const rect = tracksRef.current?.getBoundingClientRect();
       if (!rect) return;
 
-      // Convert viewport coordinates to timeline coordinates by accounting for scroll position
-      const x = e.clientX - rect.left + scrollX;
-      const y = e.clientY - rect.top + scrollY;
+      // Convert viewport coordinates to timeline coordinates by accounting for scroll position.
+      // Read the live scroll: edge auto-scroll moves it between store updates.
+      const el = tracksRef.current!;
+      const x = e.clientX - rect.left + el.scrollLeft - timelineInset;
+      const y = e.clientY - rect.top + el.scrollTop;
 
+      edgeAutoScroll.enable({ vertical: true });
       setIsBoxSelecting(true);
       setSelectionBox({
         startX: x,
@@ -852,26 +872,23 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
         additive: e.shiftKey || e.metaKey || e.ctrlKey,
       });
     },
-    [phone, scrollX, scrollY],
+    [phone, timelineInset, edgeAutoScroll],
   );
 
+  // Listens on the window so the box keeps growing when the pointer leaves the tracks (and while the
+  // edge auto-scroll replays the pointer position).
   const handleBoxSelectionMove = useCallback(
-    (e: React.MouseEvent) => {
-      if (!isBoxSelecting || !selectionBox) return;
+    (e: MouseEvent) => {
+      const el = tracksRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const maxX = el.scrollWidth - timelineInset;
+      const x = Math.max(0, Math.min(maxX, e.clientX - rect.left + el.scrollLeft - timelineInset));
+      const y = Math.max(0, Math.min(el.scrollHeight, e.clientY - rect.top + el.scrollTop));
 
-      const rect = tracksRef.current?.getBoundingClientRect();
-      if (!rect) return;
-
-      const x = e.clientX - rect.left + scrollX;
-      const y = e.clientY - rect.top + scrollY;
-
-      setSelectionBox({
-        ...selectionBox,
-        currentX: x,
-        currentY: y,
-      });
+      setSelectionBox((box) => box && { ...box, currentX: x, currentY: y });
     },
-    [isBoxSelecting, selectionBox, scrollX, scrollY],
+    [timelineInset],
   );
 
   const handleBoxSelectionEnd = useCallback(() => {
@@ -936,8 +953,12 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
 
     const handleMouseUp = () => handleBoxSelectionEnd();
     document.addEventListener("mouseup", handleMouseUp);
-    return () => document.removeEventListener("mouseup", handleMouseUp);
-  }, [isBoxSelecting, handleBoxSelectionEnd]);
+    window.addEventListener("mousemove", handleBoxSelectionMove);
+    return () => {
+      document.removeEventListener("mouseup", handleMouseUp);
+      window.removeEventListener("mousemove", handleBoxSelectionMove);
+    };
+  }, [isBoxSelecting, handleBoxSelectionEnd, handleBoxSelectionMove]);
 
   const handleDropMedia = useCallback(
     async (trackId: string, mediaId: string, startTime: number) => {
@@ -1577,18 +1598,9 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
                 onMarkerEdit={editMarker}
                 onMarkerRemove={removeMarker}
                 onMarkerUpdate={updateMarker}
-                onSeek={(time) => {
-                  const bridge = getPlaybackBridge();
-                  bridge.scrubTo(time);
-                }}
-                onScrubStart={() => {
-                  const bridge = getPlaybackBridge();
-                  bridge.startScrubbing();
-                }}
-                onScrubEnd={() => {
-                  const bridge = getPlaybackBridge();
-                  bridge.endScrubbing();
-                }}
+                onSeek={handleRulerSeek}
+                onScrubStart={handleRulerScrubStart}
+                onScrubEnd={handleRulerScrubEnd}
               />
             </div>
           </div>
@@ -1684,7 +1696,6 @@ export const Timeline: React.FC<{ onOpenMedia?: () => void }> = () => {
               setScrollY(nextScrollTop);
             }}
             onMouseDown={handleBoxSelectionStart}
-            onMouseMove={handleBoxSelectionMove}
             onDragOver={(e) => {
               e.preventDefault();
               if (draggedTrackId) {

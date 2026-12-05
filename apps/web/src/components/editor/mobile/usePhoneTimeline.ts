@@ -70,10 +70,25 @@ export function usePhoneTimeline(
         // Playback moves the view 60x per second: a timeline render each quarter screen is enough.
         const step = state.playbackState === "playing" ? Math.max(80, width / 4) : 0.5;
         if (Math.abs(state.scrollX - target) > step) state.setScrollX(target);
-      } else if (state.playbackState === "playing") {
-        const margin = Math.min(Math.max(width * 0.12, 60), 220);
-        if (target > state.scrollX + width - margin || target < state.scrollX) {
-          element.scrollLeft = Math.max(0, target - margin);
+      } else {
+        // Córtex: read the live scroll (the store lags a frame behind an edge auto-scroll) and the
+        // visible width of the tracks themselves.
+        const left = element.scrollLeft;
+        const visible = element.clientWidth || width;
+        const margin = Math.min(Math.max(visible * 0.12, 60), 220);
+        // Mounting or switching from the phone keeps the restored view; only a later move follows.
+        const moved = !Number.isNaN(last.playhead) && state.playheadPosition !== last.playhead;
+        last = { playhead: state.playheadPosition, zoom: state.pixelsPerSecond };
+        if (state.playbackState === "playing") {
+          // Continuous scroll, like Final Cut's "Scroll Timeline Continuously" and Premiere's
+          // smooth scroll: the playhead walks to the middle of the view, then stays there while
+          // the timeline runs under it. Restarting behind the view (loop) jumps back to it.
+          const centred = Math.max(0, target - visible / 2);
+          if (target > left + visible / 2 || target < left) element.scrollLeft = centred;
+        } else if (moved && (target < left || target > left + visible)) {
+          // Paused: the playhead was dragged or seeked off screen (preview bar, keyboard, AI).
+          // Bring it back with the least scroll, so a drag past the edge glides instead of jumping.
+          element.scrollLeft = Math.max(0, target < left ? target - margin : target - visible + margin);
         }
       }
     };
