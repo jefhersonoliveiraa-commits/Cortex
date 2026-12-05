@@ -14,6 +14,7 @@ import {
   prepareTimelineToolEdit,
   sideOfTrack,
   type TimelineToolMode,
+  type Project,
 } from "@openreel/core";
 import { v4 as uuidv4 } from "uuid";
 import { useProjectStore } from "../../../stores/project-store";
@@ -33,6 +34,20 @@ const isToolMode = (mode: string): mode is TimelineToolMode =>
 const locked = () =>
   Boolean(useTimelineStore.getState().playbackLockedReason) ||
   useUIStore.getState().exportState.isExporting;
+/**
+ * Córtex: the track that holds her talking-head footage: "Main"/"Principal" when it has clips,
+ * otherwise the lowest picture track with clips (V1). Only its media clips ripple on a plain trim.
+ */
+export function isMainFootageClip(project: Project, clipId: string): boolean {
+  const tracks = project.timeline.tracks;
+  const owner = tracks.find((track) => track.clips.some((clip) => clip.id === clipId));
+  if (!owner || owner.locked || sideOfTrack(owner) === "audio") return false;
+  const named = tracks.find((track) => /^(main|principal)$/i.test(track.name.trim()) && track.clips.length > 0);
+  if (named) return named.id === owner.id;
+  const picture = tracks.filter((track) => sideOfTrack(track) !== "audio" && track.clips.length > 0);
+  return picture[picture.length - 1]?.id === owner.id;
+}
+
 export function useTimelineToolGesture(
   lane: RefObject<HTMLDivElement | null>,
   pixelsPerSecond: number,
@@ -129,10 +144,17 @@ export function useTimelineToolGesture(
     // Alt-drag on a clip's trim handle (Selection tool): trim only this side of
     // a linked pair, the basis of J-cuts and L-cuts.
     const altSplit = event.altKey && mode === "select" && Boolean(edge);
-    if (!isToolMode(mode) && !altSplit) return;
     if (!element || !lane.current?.contains(element) || event.button !== 0)
       return;
     const id = element.dataset.timelineItemId!;
+    // Córtex: on the main footage track, the Selection tool's trim handles ripple like CapCut's
+    // main track: lengthening a cut pushes the later clips, captions and texts, shortening it
+    // pulls them back, instead of being blocked by the next clip or leaving a gap.
+    const mainTrim =
+      mode === "select" && Boolean(edge) && !event.altKey &&
+      isMainFootageClip(useProjectStore.getState().project, id);
+    if (!isToolMode(mode) && !altSplit && !mainTrim) return;
+    const tool: TimelineToolMode = altSplit ? "roll" : mainTrim ? "ripple" : (mode as TimelineToolMode);
     // Edge tools never edit from the clip body; only their trim handles do.
     if (EDGE_MODES.includes(mode) && !edge) {
       event.stopPropagation();
@@ -146,7 +168,7 @@ export function useTimelineToolGesture(
       // Alt on the Rate Stretch tool switches ripple off for a multi-selection.
       context = prepare(
         id,
-        altSplit ? "roll" : (mode as TimelineToolMode),
+        tool,
         edge ?? "right",
         altSplit,
         !(mode === "stretch" && event.altKey),
@@ -179,7 +201,11 @@ export function useTimelineToolGesture(
       return (
         !locked() &&
         state.hasOpenProject &&
-        state.project === context.owner &&
+        // Córtex: compare the edited content, not the project object: on the phone the store
+        // swaps in a new project object (same tracks, same edit stamp) while a finger is down,
+        // which silently dropped every touch trim.
+        state.project.textClips === context.owner.textClips &&
+        state.project.timeline.subtitles === context.owner.timeline.subtitles &&
         state.actionExecutor === context.executor &&
         state.project.timeline.tracks === context.tracks &&
         state.project.modifiedAt === context.modifiedAt
@@ -197,7 +223,7 @@ export function useTimelineToolGesture(
       }
       const value = context.prepared.preview(delta());
       const rate = context.owner.settings.frameRate;
-      const readout = describeToolPreview(altSplit ? "roll" : (mode as TimelineToolMode), value, rate);
+      const readout = describeToolPreview(tool, value, rate);
       if (altSplit) {
         const own = context.owner.timeline.tracks.find(
           (track) => track.id === context.prepared.primary.trackId,

@@ -7363,3 +7363,5 @@ Writes ProRes 4444 XQ (10-bit 4:4:4) ⇒ Grava ProRes 4444 XQ (10 bits 4:4:4)
 Your key stays on this computer. Only your prompt and a text summary of your project are sent. ⇒ Sua chave fica neste computador. Só o seu pedido e um resumo em texto do projeto são enviados.
 Your key stays on this computer. Tick Remember on this device to keep it in your system keychain. Test sends a short request to your provider. ⇒ Sua chave fica neste computador. Marque Lembrar neste dispositivo para guardá-la no chaveiro do sistema. Testar envia uma solicitação curta ao seu provedor.
 Your title is on the timeline. Select it to change the words, font and colour. ⇒ Seu título está na timeline. Selecione-o para mudar as palavras, a fonte e a cor.
+# Córtex: rótulo ao aparar a trilha principal (empurra o resto).
+Ripple trim {0} · {1} ⇒ Aparar e empurrar {0} · {1}
