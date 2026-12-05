@@ -3,6 +3,7 @@ import { useChannelWaveform } from "./use-channel-waveform";
 import { setDragResolvesOverlap } from "../../../stores/project/drag-placement";
 import { useEditorWorkspaceStore } from "../../../stores/editor-workspace-store";
 import { useTimelineTouchGesture, listenTimelineGesture } from "./touch-gestures";
+import { TIMELINE_SCROLL_SELECTOR, timelineScrollLeft } from "./edge-auto-scroll";
 import { TimelineTouchMoveHandle } from "./TimelineTouchMoveHandle";
 import { pinTimelineClip } from "./visible-clips";
 import { moveLinkedCaptions } from "../../../utils/linked-caption-edit";
@@ -206,6 +207,8 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
   const dropModifiersRef = useRef({ altKey: false, metaKey: false, ctrlKey: false });
   const trimStartRef = useRef<{
     mouseX: number;
+    /** Córtex: timeline scroll at grab time, so an edge auto-scroll extends the trim. */
+    scrollLeft?: number;
     startTime: number;
     duration: number;
   }>({
@@ -595,6 +598,7 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
       setTrimEdge(edge);
       trimStartRef.current = {
         mouseX: e.clientX,
+        scrollLeft: timelineScrollLeft(e.target as Element),
         startTime: clip.startTime,
         duration: clip.duration,
       };
@@ -950,7 +954,8 @@ const ClipComponentImpl: React.FC<ClipComponentProps> = ({
     if (!isTrimming || !trimEdge || !onTrimClip) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      const deltaX = e.clientX - trimStartRef.current.mouseX;
+      const deltaX = e.clientX - trimStartRef.current.mouseX
+        + timelineScrollLeft(document.querySelector(TIMELINE_SCROLL_SELECTOR)) - (trimStartRef.current.scrollLeft ?? 0);
       const deltaTime = deltaX / pixelsPerSecond;
 
       if (trimEdge === "left") {

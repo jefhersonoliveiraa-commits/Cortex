@@ -143,4 +143,19 @@ describe("phone timeline navigation", () => {
     ] });
     expect(useTimelineStore.getState().pixelsPerSecond).toBe(24);
   });
+  it("desktop: brings a paused playhead back into view only when it is seeked off screen", () => {
+    mount(false);
+    // View 120..510 px at 80 px/s; the playhead starts at 6 s = 480 px (visible).
+    act(() => useTimelineStore.getState().seekTo(5));
+    expect(viewport.current.scrollLeft).toBe(120);
+    act(() => useTimelineStore.getState().seekTo(10)); // 800 px: past the right edge
+    expect(viewport.current.scrollLeft).toBeGreaterThan(800 - 390);
+    expect(viewport.current.scrollLeft).toBeLessThan(800);
+    act(() => useTimelineStore.getState().seekTo(0.5)); // 40 px: past the left edge
+    expect(viewport.current.scrollLeft).toBe(0);
+    // A manual scroll away from a still playhead is not undone.
+    viewport.current.scrollLeft = 900;
+    act(() => useTimelineStore.getState().setScrollX(900));
+    expect(viewport.current.scrollLeft).toBe(900);
+  });
 });

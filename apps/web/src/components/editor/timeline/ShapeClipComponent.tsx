@@ -1,5 +1,6 @@
 import { trackIdAtOffset } from "./track-hit-test";
 import { useTimelineTouchGesture, listenTimelineGesture } from "./touch-gestures";
+import { TIMELINE_SCROLL_SELECTOR, timelineScrollLeft } from "./edge-auto-scroll";
 import { TimelineTouchMoveHandle } from "./TimelineTouchMoveHandle";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { flushSync } from "react-dom";
@@ -59,6 +60,8 @@ const ShapeClipComponentImpl: React.FC<ShapeClipComponentProps> = ({
   const snapSettings = useUIStore((state) => state.snapSettings);
   const trimStartRef = useRef<{
     mouseX: number;
+    /** Córtex: timeline scroll at grab time, so an edge auto-scroll extends the trim. */
+    scrollLeft?: number;
     startTime: number;
     duration: number;
   }>({
@@ -116,6 +119,7 @@ const ShapeClipComponentImpl: React.FC<ShapeClipComponentProps> = ({
     beginTimingGesture("Trim graphic clip");
     trimStartRef.current = {
       mouseX: e.clientX,
+        scrollLeft: timelineScrollLeft(e.target as Element),
       startTime: shapeClip.startTime,
       duration: shapeClip.duration,
     };
@@ -205,7 +209,8 @@ const ShapeClipComponentImpl: React.FC<ShapeClipComponentProps> = ({
     if (!isTrimming) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      const deltaX = e.clientX - trimStartRef.current.mouseX;
+      const deltaX = e.clientX - trimStartRef.current.mouseX
+        + timelineScrollLeft(document.querySelector(TIMELINE_SCROLL_SELECTOR)) - (trimStartRef.current.scrollLeft ?? 0);
       const deltaTime = deltaX / pixelsPerSecond;
 
       if (isTrimming === "left") {
