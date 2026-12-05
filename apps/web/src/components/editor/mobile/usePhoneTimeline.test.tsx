@@ -158,4 +158,14 @@ describe("phone timeline navigation", () => {
     act(() => useTimelineStore.getState().setScrollX(900));
     expect(viewport.current.scrollLeft).toBe(900);
   });
+  it("desktop: during playback the playhead walks to the middle, then the timeline scrolls under it", () => {
+    mount(false);
+    viewport.current.scrollLeft = 0;
+    act(() => useTimelineStore.setState({ playbackState: "playing", playheadPosition: 1 })); // 80 px: left half
+    expect(viewport.current.scrollLeft).toBe(0);
+    act(() => useTimelineStore.setState({ playheadPosition: 10 })); // 800 px: past the middle (195 px)
+    expect(viewport.current.scrollLeft).toBe(800 - 195);
+    act(() => useTimelineStore.setState({ playheadPosition: 10.5 }));
+    expect(viewport.current.scrollLeft).toBe(840 - 195);
+  });
 });
